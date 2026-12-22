@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#1b1030">
+<title>Bubble-Breaker</title>
+<style>
+:root{--bg:#1b1030;--card:#291a45;--line:#44306b;--ink:#f8f3ff;--mute:#b9a9d6;--pop:#ffcf33;--popink:#2a1a00;--hot:#ff7a90}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+main{flex:1;overflow-y:auto;overflow-x:hidden}
+section{padding:16px 16px 28px}
+h1{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+h2{font-size:18px;margin:26px 0 8px}
+p.sub{color:var(--mute)}
+#stage{position:relative;background:#000;aspect-ratio:16/9;margin:0 -16px;overflow:hidden}
+#stage video,#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#stage .msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px;background:var(--bg);color:var(--mute)}
+.bubs3{display:flex;gap:10px;height:44px;align-items:center}.bubs3 i{width:18px;height:18px;border-radius:50%;background:#ffcf33;animation:hop .9s ease-in-out infinite alternate}.bubs3 i:nth-child(2){background:#ff7a90;animation-delay:.2s}.bubs3 i:nth-child(3){background:#4fe0c8;animation-delay:.4s}
+@keyframes hop{from{transform:translateY(9px) scale(.8)}to{transform:translateY(-9px) scale(1.1)}}
+@keyframes float{from{transform:translateY(calc(var(--y) - 7px))}to{transform:translateY(calc(var(--y) + 7px))}}
+@keyframes breathe{from{box-shadow:0 0 0 10px #ffcf3330,0 0 0 22px #ffcf3318}to{box-shadow:0 0 0 16px #ffcf3326,0 0 0 38px #ffcf330d}}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.fx i{position:absolute;border-radius:50%}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
+.float{padding:0;border-radius:50%;animation:float var(--s) ease-in-out var(--d) infinite alternate}
+.float span{display:grid;place-items:center;width:var(--z);height:var(--z);border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff9 0 7%,transparent 9%),var(--c);color:#1b1030;font-size:13px;font-weight:750;transition:scale .15s}
+.float:active span{scale:.88}
+#time{width:100%;max-width:340px;color:var(--mute);font-size:15px;text-align:left}#time output{color:var(--ink);font-weight:750;margin-left:auto}#time .info{font-size:14px}
+#era{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;display:block;cursor:pointer}
+#era::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--pop) var(--p),var(--line) var(--p))}
+#era::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-height:640px){#bbot{display:none!important}}
+#v-zufall{display:flex;flex-direction:column;min-height:100%}#v-zufall[hidden]{display:none}#find{margin:0 0 14px}
+#start{flex:1;display:grid;justify-items:center;align-content:space-evenly;text-align:center;gap:10px;padding:4px 0}
+#go{width:172px;height:172px;margin:22px 0 20px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff8 0 6%,transparent 8%),var(--pop);color:var(--popink);font-size:22px;font-weight:800;line-height:1.15;animation:breathe 2.4s ease-in-out infinite alternate;transition:scale .15s}
+#go:active{scale:.93}
+#watch{--tone:#ffcf33}#stage{box-shadow:0 22px 70px -26px var(--tone);transition:box-shadow .8s}
+#screen{position:absolute;inset:0}
+#title{font-size:21px;line-height:1.25;font-weight:750;margin:16px 0 4px;overflow-wrap:anywhere}
+#meta{color:var(--mute);overflow-wrap:anywhere}
+.btn,.chips button,#bubs button{transition:scale .15s,background .2s,color .2s}.btn:active,.chips button:active,#bubs button:active{scale:.95}
+.btn{background:var(--card);border-radius:14px;padding:10px 16px;font-weight:650}
+.main{background:var(--pop);color:var(--popink)}
+#bubs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 26px}#bubs button{border:2px dashed var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font-size:14px}#bubs .full{border:0;background:var(--c);color:#1b1030;font-weight:750}
+.link{color:var(--pop);overflow-wrap:anywhere}details form{padding:0 16px;margin-top:6px}details form input[type=text]{background:var(--bg)}details .quiet{margin:0 16px}
+details{background:var(--card);border-radius:14px;margin-top:14px}summary{padding:14px 16px;font-weight:650;cursor:pointer}#ytkey,#aihelp{margin-top:24px}details ol{padding:0 16px 0 36px}details li{margin-bottom:8px}details p{padding:4px 16px 14px;color:var(--mute)}details h3{font-size:16px;padding:6px 16px}
+.line{display:flex;align-items:center;gap:6px}.line h1{margin:0;font-size:22px}
+.i{flex:none;width:44px;height:44px;margin:-8px 0;display:grid;place-items:center;font:700 13px/1 Georgia,serif;color:var(--mute);position:relative}.i::before{content:"";position:absolute;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%}.i[aria-expanded=true]{color:var(--pop)}
+.info{color:var(--mute);font-size:15px;padding:4px 0 10px}.info ol{padding-left:20px}.info li,.info p{margin-bottom:6px}.info h3{font-size:15px;color:var(--ink);margin:10px 0 6px}
+.opt{border-bottom:1px solid var(--line);padding:4px 0}.opt .line{min-height:50px}.opt select{margin-left:auto;width:auto;max-width:52%;border:0;background:none;min-height:44px;padding:0 0 0 8px;color:var(--pop);font-weight:650;text-align:right;text-align-last:right}.opt option{background:var(--card);color:var(--ink)}
+.big{width:100%;min-height:56px;font-size:19px;margin-top:16px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px}.tools button{display:grid;justify-items:center;align-content:center;gap:5px;min-height:60px;padding:0;font-size:12.5px;color:var(--mute);transition:scale .15s,color .2s}.tools button:active{scale:.92}.tools button[aria-pressed=true]{color:var(--hot)}.tools button[aria-pressed=true] svg{fill:currentColor}.tools button[aria-expanded=true]{color:var(--pop)}.tools button:disabled{opacity:.45}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#menu{border-top:1px solid var(--line);margin-top:4px}#menu button{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);min-height:48px}
+.back{display:flex;align-items:center;gap:4px;color:var(--mute);margin:-8px 0 4px -6px;padding-right:12px}
+.sq{padding:0;width:48px;flex:none;display:grid;place-items:center}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}.ib svg{width:20px;height:20px}.ib.add{border-radius:50%;background:var(--pop);color:var(--popink)}.ib:disabled{color:var(--pop);background:none}
+#add .i{margin:2px -8px 0 -4px}.aicard{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:12px;border-left:4px solid var(--tone)}.aicard p{margin-bottom:10px}.aicard b{color:var(--pop)}.aicard small{color:var(--mute);font-size:13px;display:block}#watch .quiet{margin-top:6px}
+#skip{display:none}
+#stage:fullscreen{aspect-ratio:auto;width:100%;height:100%;margin:0}
+#stage:fullscreen #skip{display:block;position:absolute;top:14px;right:14px;background:#1b1030cc;border-radius:12px;padding:10px 16px;font-weight:700;z-index:2}
+.on{color:var(--hot)}
+.quiet{color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:8px 0;margin-right:18px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item img,.item .ph{width:84px;height:48px;border-radius:8px;object-fit:cover;background:var(--card);flex:none}
+.item .t{flex:1;min-width:0}
+.item b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.item small{color:var(--mute);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .btn{padding:8px 13px;flex:none}
+.tap{text-align:left;padding:0}
+.sw{width:52px;height:30px;min-height:30px;border-radius:15px;background:var(--line);position:relative;flex:none}
+.sw::before{content:"";position:absolute;inset:-8px}
+.sw::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--ink);top:3px;left:3px;transition:left .15s}
+.sw[aria-checked=true]{background:var(--pop)}.sw[aria-checked=true]::after{left:25px;background:var(--popink)}
+form{display:flex;gap:8px;margin-top:14px}
+input[type=text],select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;width:100%;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chips button{background:var(--card);border-radius:22px;padding:8px 15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{color:var(--mute);margin-top:10px}
+nav{--i:0;position:relative;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 0 4px;background:#221439}
+nav::before{content:"";position:absolute;top:8px;left:calc(20%*var(--i) + 10% - 26px);width:52px;height:30px;border-radius:15px;background:var(--pop);transition:left .32s cubic-bezier(.3,1.3,.5,1)}
+nav button{position:relative;min-width:0;padding:0;min-height:56px;display:grid;justify-items:center;align-content:center;gap:5px;font-weight:650;color:var(--mute);font-size:13px;transition:color .2s}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:color .2s}
+nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] svg{color:var(--popink)}
+#toast{position:fixed;left:16px;right:16px;bottom:82px;max-width:608px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:600;z-index:9}
+</style>
+</head>
+<body>
+<main id="main">
+  <section id="v-zufall">
+    <form id="find" role="search"><input type="text" id="q" enterkeyhint="search" autocomplete="off" placeholder="Stichwort oder Satz" aria-label="Nach Videos suchen"><button class="btn">Suchen</button></form>
+    <div id="start"><div class="cloud" id="btop"></div>
+      <button id="go">Überrasch mich</button><p class="sub" id="gosub"></p>
+      <div id="time" data-info><div class="line"><label for="era">Aus welcher Zeit?</label><output id="eraout" for="era"></output><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><input type="range" id="era" min="0" step="1"><p class="info" hidden>Sobald du eine Zeit wählst, kommen nur Videos, bei denen ein Jahr angegeben ist. Alte Filme kommen fast alle von archive.org. Bei YouTube und PeerTube zählt das Jahr, in dem das Video hochgeladen wurde.</p></div>
+      <div class="cloud" id="bbot"></div></div>
+    <div id="watch" hidden>
+      <button class="back" id="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg><span>Zur Box</span></button>
+      <div id="stage"><div id="screen"></div><button id="skip">Nächstes</button></div>
+      <div id="title"></div><div id="meta"></div>
+      <button class="btn main big" id="next">Nächstes</button>
+      <div class="tools">
+        <button id="later" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16L12 16l-5.5 4z"/></svg><span>Später</span></button>
+        <button id="like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg><span>Gefällt mir</span></button>
+        <button id="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2 5.500 5.500 2-5.500 2-2 5.500-2-5.500-5.500-2 5.500-2z"/><path d="M19 17v4M17 19h4"/></svg><span>Erklären</span></button>
+        <button id="full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
+        <button id="more" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="19" cy="12" r="1.300" fill="currentColor"/></svg><span>Mehr</span></button>
+      </div>
+      <div id="menu" hidden><button id="again">Neue Überraschung</button><button id="open">Original öffnen</button><button id="never">Quelle abschalten</button></div>
+      <div id="ai" aria-live="polite"></div>
+      <div id="chain"></div>
+      <div id="queue"></div>
+    </div>
+  </section>
+  <section id="v-quellen" hidden>
+    <div data-info><div class="line"><h1>Deine Quellen</h1><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div>
+    <p class="info" hidden>Aus allem, was an ist, wird gezogen. Tippe auf einen Namen, um hineinzuschauen.</p></div>
+    <div data-info><form id="add"><input type="text" id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Link einfügen" aria-label="Link zu einem Kanal oder Video"><button class="btn main sq" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></form>
+    <p class="note" id="addnote" role="status"></p>
+    <div class="info" hidden><p>Kanal oder Video von YouTube, PeerTube, archive.org, media.ccc.de, Wikimedia Commons oder ein Video-RSS-Feed.</p>
+      <h3>YouTube geht am schnellsten so</h3>
+      <ol><li>Öffne in der YouTube-App ein Video oder einen Kanal, den du magst.</li><li>Tippe auf „Teilen“ und dann auf „Mehr“.</li><li>Wähle „Bubble-Breaker“. Der Kanal ist jetzt eine Quelle.</li></ol>
+      <p>So bekommst du die 15 neuesten Videos eines Kanals.</p></div></div>
+    <div id="mine"></div>
+    <details id="ytkey"><summary>Ganz YouTube freischalten (kostenlos)</summary>
+      <p style="padding-top:4px">Mit einem eigenen Schlüssel von Google durchsucht die App ganz YouTube, kennt alle Videos deiner Kanäle und weiß, wie lang sie sind. Einmal einrichten dauert ein paar Minuten.</p>
+      <ol>
+        <li>Öffne <a class="link" target="_blank" rel="noopener" href="https://console.cloud.google.com/projectcreate">die Google-Konsole</a>, melde dich mit deinem Google-Konto an und lege ein Projekt an. Der Name ist egal.</li>
+        <li>Öffne <a class="link" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">die Seite der YouTube Data API v3</a> und tippe auf „Aktivieren“.</li>
+        <li>Öffne <a class="link" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/credentials">die Anmeldedaten</a>, tippe auf „Anmeldedaten erstellen“ und dann auf „API-Schlüssel“. Fragt Google nach einer Einschränkung, wähle „YouTube Data API v3“.</li>
+        <li>Kopiere den Schlüssel und füge ihn hier ein.</li>
+      </ol>
+      <form id="keyform"><input type="text" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Schlüssel einfügen" aria-label="YouTube-Schlüssel"><button class="btn main">Prüfen</button></form>
+      <button class="quiet" id="keyoff" hidden>Schlüssel löschen</button>
+      <p id="keynote" role="status"></p>
+      <p>Der Schlüssel bleibt auf deinem Handy und geht nur an Google. Gib ihn niemandem weiter. Google erlaubt damit 100 Suchen am Tag.</p>
+    </details>
+  </section>
+  <section id="v-entdecken" hidden>
+    <div data-info><div class="line"><h1>Deine Blase diese Woche</h1><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><p class="sub" id="bubsum"></p><p class="info" hidden>Bunt ist, was du schon geschaut hast. Tippe auf ein Thema, dann startet eine Playlist dazu.</p></div><div id="bubs"></div>
+    <div data-info><div class="line"><h1>Neue Quellen finden</h1><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><p class="info" hidden>Kanäle von unabhängigen Videoseiten, die du wahrscheinlich nicht kennst. Name antippen: reinschauen. Plus: als Quelle merken.</p></div>
+    <div class="chips" id="topics"></div><div id="found"></div>
+  </section>
+  <section id="v-gemerkt" hidden><h1>Gemerkt</h1><div id="saved"></div></section>
+  <section id="v-optionen" hidden><h1>Einstellungen</h1>
+    <h2>Playlist</h2>
+    <div class="opt" data-info><div class="line"><label for="count">Umfang</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="count"><option value="5">5 Videos</option><option value="10">10 Videos</option><option value="20">20 Videos</option><option value="m30">30 Minuten</option><option value="m60">1 Stunde</option><option value="m120">2 Stunden</option><option value="m240">4 Stunden</option><option value="0">Endlos</option></select></div><p class="info" hidden>Bei einer Zeit sucht die App Videos, die zusammen ungefähr so lange laufen, zum Beispiel für eine Zugfahrt.</p></div>
+    <div class="opt" data-info><div class="line"><label for="len">Videolänge</label><select id="len"><option value="all">Egal</option><option value="mini">Unter 3 Min.</option><option value="short">Unter 10 Min.</option><option value="mid">10 bis 30 Min.</option><option value="long">Über 30 Min.</option></select></div></div>
+    <div class="opt" data-info><div class="line"><label for="auto">Nach einem Video</label><select id="auto"><option value="yes">Weiter</option><option value="no">Anhalten</option></select></div></div>
+    <div class="opt" data-info><div class="line"><label for="mode">Start</label><select id="mode"><option value="win">In der App</option><option value="full">Vollbild</option></select></div></div>
+    <h2>Auswahl</h2>
+    <div class="opt" data-info><div class="line"><label for="steer">Gegensteuern</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="steer"><option value="yes">An</option><option value="no">Aus</option></select></div><p class="info" hidden>Ist es an, bringt „Überrasch mich“ öfter Themen, die du sonst selten schaust. Ist es aus, entscheidet reiner Zufall.</p></div>
+    <div class="opt" data-info><div class="line"><label for="lang">Videosprache</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="lang"><option value="all">Alle</option><option value="de">Deutsch</option><option value="deen">Deutsch + Englisch</option></select></div><p class="info" hidden>Gilt für das PeerTube-Netz und teilweise für YouTube. Die anderen Quellen nennen keine Sprache.</p></div>
+    <h2>App</h2>
+    <div class="opt" data-info><div class="line"><label for="ui">Sprache</label><select id="ui"><option value="auto">Wie das Handy</option><option value="de">Deutsch</option><option value="en">English</option></select></div></div>
+    <div class="opt" data-info><div class="line"><label for="aimode">KI-Erklärung</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="aimode"><option value="old">Automatisch</option><option value="tap">Auf Tippen</option></select></div><p class="info" hidden>Automatisch heißt: Bei alten Videos erscheint die Erklärung von selbst. Sonst tippst du unter dem Video auf „Erklären“.</p></div>
+    <details id="aihelp"><summary>KI-Schlüssel einrichten (kostenlos)</summary>
+      <p>Eine KI von Google erklärt dir alte Videos: was damals los war und wie man es heute sieht. Dafür brauchst du einen eigenen kostenlosen Schlüssel.</p>
+      <ol>
+        <li>Öffne <a class="link" target="_blank" rel="noopener" href="https://aistudio.google.com/api-keys">Google AI Studio</a> und melde dich mit deinem Google-Konto an.</li>
+        <li>Tippe auf „API-Schlüssel erstellen“.</li>
+        <li>Kopiere den Schlüssel und füge ihn hier ein.</li>
+      </ol>
+      <form id="aiform"><input type="text" id="aik" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Schlüssel einfügen" aria-label="KI-Schlüssel"><button class="btn main">Prüfen</button></form>
+      <button class="quiet" id="aioff" hidden>Schlüssel löschen</button>
+      <p id="ainote" role="status"></p>
+      <p>Damit es kostenlos bleibt: Richte bei Google für dieses Projekt keine Abrechnung ein. Ist das Tageslimit erreicht, macht die KI einfach Pause.</p>
+      <p>Du musst mindestens 18 sein. Die App schickt nur Angaben zum Video und deine Suchwörter an Google, Google darf sie im kostenlosen Kontingent auswerten. Gib deshalb nichts Privates in die Suche ein.</p>
+    </details></section>
+</main>
+<nav id="nav"><button data-v="zufall" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2z" fill="currentColor"/></svg><span>Zufall</span></button><button data-v="quellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Quellen</span></button><button data-v="entdecken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="14.5" r="5"/><circle cx="16.5" cy="7.5" r="3.5"/><circle cx="18" cy="17.5" r="1.8"/></svg><span>Entdecken</span></button><button data-v="gemerkt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16L12 16l-5.5 4z"/></svg><span>Gemerkt</span></button><button data-v="optionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg><span>Optionen</span></button></nav>
+<div id="toast" role="status" hidden></div>
+<script src="lang.js"></script><script src="core.js"></script><script src="ui.js"></script>
+</body>
+</html>

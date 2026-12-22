@@ -1,0 +1,261 @@
+'use strict';
+const $ = id => document.getElementById(id);
+function h(t, p, ...k) { const e = document.createElement(t); for (const [a, b] of Object.entries(p || {})) { if (a.startsWith('on')) e.addEventListener(a.slice(2), b); else if (a in e && a !== 'role') e[a] = b; else e.setAttribute(a, b); } e.append(...k.filter(x => x != null)); return e; }
+let toastT; const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3800); };
+const why = e => e instanceof Hint ? e.message : tx`Das hat nicht geklappt. Die Seite antwortet gerade nicht.`;
+const mins = d => !d ? '' : d < 60 ? tx`${d} Sek.` : tx`${Math.round(d / 60)} Min.`;
+let cur = null, ticket = 0;
+
+const PATH = { x: '<path d="M7 7l10 10M17 7L7 17"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.500L19 7.500"/>' };
+const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${PATH[n]}</svg>`; return t.content.firstChild; };
+document.addEventListener('click', e => { // kleines i: Erklärung auf- und zuklappen
+  const b = e.target.closest('.i'); if (!b) return; const p = b.closest('[data-info]').querySelector('.info'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) rise(p);
+});
+
+/* ---------- Farben und Bewegung ---------- */
+const TONES = ['#ffcf33', '#ff7a90', '#4fe0c8', '#6cb2ff', '#ff9d4d', '#c79bff', '#a8e05f'];
+const tone = k => { const i = TOPICS.findIndex(t => t[0] === k); return TONES[(i < 0 ? 0 : i) % TONES.length]; };
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const move = (e, f, o) => calm.matches || !e.animate ? null : e.animate(f, { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards', ...o });
+const rise = (e, delay = 0) => move(e, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { delay });
+const cascade = box => [...box.children].slice(0, 14).forEach((e, i) => rise(e, i * 35));
+function burst(el, color) { // Blase platzt: Ring dehnt sich, Tropfen fliegen
+  if (calm.matches) return; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, R = r.width / 2;
+  const fx = h('div', { className: 'fx' }); document.body.append(fx);
+  const ring = h('i', { style: `left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;border:${R / 5}px solid ${color};background:none` }); fx.append(ring);
+  move(ring, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.9)', opacity: 0, borderWidth: '0px' }], { duration: 520, fill: 'both' });
+  for (let i = 0; i < 22; i++) {
+    const a = i / 22 * 6.283 + Math.random() * .3, d = R * (1.3 + Math.random() * 1.5), z = 7 + Math.random() * R / 6;
+    const p = h('i', { style: `left:${x + Math.cos(a) * R * .8 - z / 2}px;top:${y + Math.sin(a) * R * .8 - z / 2}px;width:${z}px;height:${z}px;background:${i % 3 ? pickOne(TONES) : color}` }); fx.append(p);
+    move(p, [{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 30}px) scale(.2)`, opacity: 0 }], { duration: 560 + Math.random() * 380, fill: 'both' });
+  }
+  setTimeout(() => fx.remove(), 1000);
+}
+function drawBox() { // Startseite: sechs bunte Themenblasen, bei jedem Besuch andere
+  const mk = t => { const b = h('button', { className: 'float', style: `--c:${tone(t[0])};--d:${-Math.random() * 6}s;--s:${5 + Math.random() * 3}s;--y:${rnd(16) - 8}px;--z:${86 + rnd(14)}px`, 'aria-label': tx`Playlist zu ${tr(t[0])}`, onclick: () => { burst(b, tone(t[0])); topicList(t); } }, h('span', {}, tr(t[0]))); return b; };
+  const l = shuffle(TOPICS.filter(t => tr(t[0]).length < 11)).slice(0, 6).map(mk);
+  $('btop').replaceChildren(...l.slice(0, 3)); $('bbot').replaceChildren(...l.slice(3));
+  l.forEach((b, i) => move(b.firstChild, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 520, delay: i * 45, easing: 'cubic-bezier(.3,1.5,.5,1)' }));
+}
+const watching = () => { $('start').hidden = true; $('find').hidden = true; $('watch').hidden = false; };
+function goBox() { $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); rise($('start')); $('main').scrollTop = 0; }
+
+let tab = 'zufall';
+function show(v) {
+  const all = [...$('nav').children], i = all.findIndex(b => b.dataset.v === v), was = all.findIndex(b => b.dataset.v === tab);
+  for (const b of all) { const on = b.dataset.v === v; on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); $('v-' + b.dataset.v).hidden = !on; }
+  $('nav').style.setProperty('--i', i); tab = v;
+  if (i !== was) move($('v-' + v), [{ opacity: 0, transform: `translateX(${i > was ? 26 : -26}px)` }, { opacity: 1, transform: 'none' }]);
+  if (v !== 'zufall') { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
+  if (v === 'quellen') drawSources(); if (v === 'gemerkt') drawSaved(); if (v === 'entdecken') { drawBubble(); drawTopics(); }
+  $('main').scrollTop = 0;
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
+
+/* ---------- Abspielen ---------- */
+function ytCmd(f) { const i = $('screen').querySelector('iframe'); if (i && cur && cur.kind === 'yt') i.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: [] }), 'https://www.youtube.com'); }
+addEventListener('message', e => {
+  if (e.origin !== 'https://www.youtube.com' || !cur || cur.kind !== 'yt') return;
+  try { const d = JSON.parse(e.data); if (d.info && d.info.playerState === 0 && !cur.ended) { cur.ended = true; ended(); } } catch {}
+});
+const busy = m => $('screen').replaceChildren(h('div', { className: 'msg' }, h('div', { className: 'bubs3' }, h('i'), h('i'), h('i')), m));
+function frame(u) {
+  return h('iframe', { src: u, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowfullscreen: '', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => e.target.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*') });
+}
+function play(v) {
+  cur = v; S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); save();
+  watching();
+  if (v.play.src) {
+    const m = h('video', { controls: true, controlslist: 'nofullscreen', autoplay: true, playsInline: true, poster: v.poster || '' });
+    m.onended = () => cur === v && ended();
+    m.onerror = () => { if (cur !== v) return; if (v.play.embed) $('screen').replaceChildren(frame(v.play.embed)); else { toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); next(); } };
+    m.src = v.play.src; $('screen').replaceChildren(m); m.play().catch(() => {});
+  } else $('screen').replaceChildren(frame(v.play.embed));
+  $('watch').style.setProperty('--tone', tone(topicOf(v))); move($('screen'), [{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 450 }); rise($('title'), 60); rise($('meta'), 110);
+  $('title').textContent = v.title;
+  $('meta').textContent = [...new Set([v.by, v.from && tr(v.from.name), /^(ia|ccc|nasa)$/.test(v.kind) && v.year || '', mins(v.dur)])].filter(Boolean).join(' · ');
+  $('never').hidden = !(v.from && S.sources.some(s => sid(s) === v.from.id));
+  $('chain').replaceChildren(); $('ai').replaceChildren(); $('ask').disabled = false; menu(false); marks(); $('main').scrollTop = 0;
+  if (S.aikey && S.ai[LANG + ':' + v.key]) explain(); else if (S.aikey && S.set.ai === 'old' && isOld(v)) setTimeout(() => cur === v && !$('ai').firstChild && explain(true), 6000); // Kontingent schonen: nicht bei schnellem Durchzappen
+  setTimeout(() => { if (cur === v) { S.log.push({ t: Date.now(), k: topicOf(v) }); save(); } }, 15000); // erst zählen, wenn wirklich geguckt wird
+}
+
+/* ---------- Playlist ---------- */
+// list: { items, pos, max (0 = endlos), run, err }. Wird im Hintergrund aufgefüllt, während das erste Video schon läuft.
+let list = null;
+const AHEAD = 4;
+const total = l => l.items.reduce((a, v) => a + (v.dur || 0), 0);
+const fresh = () => ({ items: [], pos: -1, drop: [], max: timed() ? 0 : +S.set.count, mins: timed() ? +S.set.count.slice(1) : 0 });
+async function fill(l) {
+  if (l.run || l.fixed) return; l.run = true;
+  while (l === list && (l.mins ? !l.max && total(l) < l.mins * 54 :l.max ? l.items.length < l.max : l.items.length - l.pos < AHEAD + 1)) {
+    try { const v = l.q ? await fromSearch(l) : await draw(new Set([...l.items.map(x => x.key), ...l.drop])); if (l !== list) break; l.err = null; if (!v) { l.max = l.items.length; break; } if (l.mins && total(l) + v.dur > l.mins * 66) { l.drop.push(v.key); if (l.drop.length < 12) continue; if (l.items.length) break; } l.items.push(v); }
+    catch (e) { l.err = e; break; }
+    drawQueue(); if (l.wake) l.wake();
+  }
+  if (l.mins && !l.err) l.max = l.items.length;
+  l.run = false; if (l === list) drawQueue(); if (l.wake) l.wake();
+}
+async function fromSearch(l) { // nächster abspielbarer Treffer, null = keine mehr
+  l.pool ||= await searchBoth(l.q, l.words);
+  while (l.pool.length && l === list) { const v = l.pool.shift(); try { const play = await resolve(v); if (await measured(v, play)) return { ...v, play }; } catch {} }
+  if (l.items.length) return null; throw new Hint(tx`Zu „${l.q}“ war nichts abspielbar.`);
+}
+const topicList = t => { $('q').value = tr(t[0]); search(tr(t[0]), t); };
+function search(q, words) {
+  if (S.set.mode === 'full') { watching(); goFull(); }
+  return begin({ ...fresh(), q, words });
+}
+$('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) { $('q').blur(); search(q); } };
+function begin(l) { list = l; watching(); return step(l.pos + 1); }
+function surprise() {
+  watching();
+  if (S.set.mode === 'full') goFull();
+  cool.clear(); return begin(fresh());
+}
+async function step(pos) {
+  const l = list, t = ++ticket; if (!l) return surprise();
+  cur = null; $('title').textContent = ''; $('meta').textContent = ''; $('chain').replaceChildren(); $('ai').replaceChildren(); $('ask').disabled = true; marks();
+  if (l.max && pos >= l.max || l.fixed && pos >= l.items.length) return finish();
+  l.pos = pos; busy(l.q ? tx`Suche „${l.q}“ …` : tx`Suche etwas Neues …`); fill(l);
+  while (!l.items[pos] && l.run) { await new Promise(r => l.wake = r); l.wake = null; if (t !== ticket) return; }
+  if (t !== ticket) return;
+  let v = l.items[pos];
+  if (!v) { if (pos > 0 && l.max && l.items.length) return finish(); return void $('screen').replaceChildren(h('div', { className: 'msg' }, why(l.err), h('button', { className: 'btn', onclick: () => { cool.clear(); step(pos); } }, tx`Nochmal versuchen`), l.q ? h('button', { className: 'btn main', onclick: surprise }, tx`Überrasch mich`) : null)); }
+  if (!v.play) { try { v = l.items[pos] = { ...v, play: await resolve(v) }; } catch { if (t !== ticket) return; toast(tx`„${v.title}“ ist nicht mehr abrufbar.`); return step(pos + 1); } if (t !== ticket) return; }
+  play(v); fill(l); drawQueue();
+}
+const next = () => list ? step(list.pos + 1) : surprise();
+const ended = () => { if (S.set.auto === 'yes') next(); };
+function finish() { list.pos = list.items.length; drawQueue(); $('screen').replaceChildren(h('div', { className: 'msg' }, tx`Playlist zu Ende.`, list.q ? h('button', { className: 'btn', onclick: () => search(list.q, list.words) }, tx`Nochmal suchen`) : null, h('button', { className: 'btn main', onclick: surprise }, tx`Überrasch mich`))); }
+function drawQueue() {
+  const l = list; if (!l) return; const neu = l.items.length > (l.shown || 0); l.shown = l.items.length;
+  const rest = l.items.map((v, i) => [v, i]).filter(([, i]) => i > l.pos), left = l.max ? l.max - l.items.length : 0;
+  $('queue').replaceChildren(...(rest.length || l.run ? [h('h2', {}, !l.max && !l.fixed ? tx`Als Nächstes` : l.mins ? tx`Als Nächstes (${l.pos + 1} von ${l.items.length}, zusammen ${mins(total(l))})` : tx`Als Nächstes (${l.pos + 1} von ${l.max || l.items.length})`),
+    ...rest.map(([v, i]) => h('div', { className: 'item' }, thumb(v.poster), h('button', { className: 't tap', onclick: () => step(i) }, h('b', {}, v.title), h('small', {}, [v.by, mins(v.dur)].filter(Boolean).join(' · '))),
+      h('button', { className: 'ib', 'aria-label': tx`${v.title} aus der Playlist nehmen`, onclick: () => { const k = l.items.indexOf(v); if (k > l.pos) l.items.splice(k, 1); if (l.mins && !l.q) { l.max = 0; l.drop = [v.key]; } if (l.fixed || l.q) { if (l.max) l.max = l.items.length; drawQueue(); } else fill(l), drawQueue(); } }, icon('x')))),
+    l.run && l.mins && !l.max ? h('p', { className: 'note' }, tx`Weitere Videos werden gesucht …`) : l.run && left > 0 ? h('p', { className: 'note' }, left === 1 ? tx`Noch ein Video wird gesucht …` : tx`Noch ${left} werden gesucht …`) : null].filter(Boolean) : []));
+  if (neu) { const e = [...$('queue').querySelectorAll('.item')].pop(); if (e) rise(e); }
+}
+const retune = () => { if (list && !list.fixed && !list.q) { list.items.length = Math.min(list.items.length, list.pos + 1); Object.assign(list, fresh(), { items: list.items, pos: list.pos }); if (cur) fill(list); drawQueue(); } }; // Quellen oder Filter geändert: Rest neu ziehen
+
+/* ---------- Vollbild ---------- */
+function goFull() { const e = $('stage'); if (document.fullscreenElement || !e.requestFullscreen) return; e.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); }
+$('full').onclick = goFull; $('skip').onclick = () => next();
+function playList(vs, i = 0) { show('zufall'); begin({ items: vs.map(({ play, ...v }) => v), pos: i - 1, max: 0, fixed: true }); }
+async function playFrom(s) {
+  show('zufall'); const t = ++ticket; cur = null; $('queue').replaceChildren(); list = null; $('title').textContent = tr(s.name); $('meta').textContent = ''; $('chain').replaceChildren(); $('ai').replaceChildren(); $('ask').disabled = true; watching(); busy(tx`Schaue rein …`);
+  try { const v = await drawFrom(s); if (t === ticket) { play(v); addOffer(s); } } catch (e) { if (t === ticket) { toast(e instanceof Hint ? e.message : tx`Hier kam kein passendes Video.`); next(); } }
+}
+$('go').onclick = () => { burst($('go'), '#ffcf33'); surprise(); }; $('box').onclick = goBox; $('again').onclick = surprise; $('next').onclick = () => next();
+$('open').onclick = () => cur && window.open(cur.page, '_blank', 'noopener');
+$('never').onclick = () => { const s = cur && S.sources.find(x => cur.from && sid(x) === cur.from.id); if (!s) return; s.on = false; save(); retune(); toast(tx`${tr(s.name)} ist aus. Unter „Quellen“ kannst du sie wieder anschalten.`); next(); };
+
+/* ---------- KI-Einordnung ---------- */
+async function explain(quiet) {
+  const v = cur; if (!v) return;
+  if (!S.aikey) { show('optionen'); $('aihelp').open = true; $('aihelp').scrollIntoView({ block: 'start' }); toast(tx`Richte zuerst den kostenlosen KI-Schlüssel ein.`); return; }
+  $('ask').disabled = true; if (!S.ai[LANG + ':' + v.key]) $('ai').replaceChildren(h('p', { className: 'note' }, tx`Die KI schaut sich die Angaben an …`));
+  try {
+    const r = await aiContext(v); if (cur !== v) return;
+    const part = (n, x) => x ? h('p', {}, h('b', {}, n + ' '), x) : null;
+    const card = h('div', { className: 'aicard' }, part(tx`Damals`, r.a), part(tx`Heute`, r.b), part(tx`Achte mal darauf`, r.c), !v.year && r.y ? h('p', {}, tx`Geschätzt um ${r.y}`) : null, h('div', { 'data-info': '' }, h('div', { className: 'line' }, h('small', {}, tx`KI, kann falsch sein`), h('button', { className: 'i', type: 'button', 'aria-label': tx`Erklärung`, 'aria-expanded': 'false' }, 'i')), h('p', { className: 'info', hidden: true }, tx`Die KI kennt nur Titel und Beschreibung. Das Video selbst hat sie nicht gesehen.`)));
+    $('ai').replaceChildren(card); rise(card);
+  } catch (e) { if (cur !== v) return; $('ask').disabled = false; $('ai').replaceChildren(...(quiet === true ? [] : [h('p', { className: 'note' }, why(e))])); }
+}
+$('ask').onclick = () => explain();
+const menu = on => { $('menu').hidden = !on; $('more').setAttribute('aria-expanded', String(on)); };
+$('more').onclick = () => { menu($('menu').hidden); if (!$('menu').hidden) rise($('menu')); };
+function aiState(m) { $('ainote').textContent = m || (S.aikey ? tx`KI-Schlüssel ist aktiv.` : ''); $('aiform').hidden = !!S.aikey; $('aioff').hidden = !S.aikey; }
+$('aiform').onsubmit = async e => { e.preventDefault(); $('ainote').textContent = tx`Prüfe den Schlüssel …`; try { await setAiKey($('aik').value.trim()); $('aik').value = ''; aiState(tx`Passt! Die KI-Einordnung ist bereit.`); } catch (x) { $('ainote').textContent = why(x); } };
+$('aioff').onclick = () => { S.aikey = ''; save(); aiState(tx`Schlüssel ist gelöscht.`); }; aiState();
+$('ui').value = S.set.ui; $('ui').onchange = e => { S.set.ui = e.target.value; save(); location.reload(); };
+
+/* ---------- Gefällt mir -> Kette ---------- */
+const inList = k => !!cur && S[k].some(l => l.key === cur.key);
+function marks() { for (const [k, id, on, off] of [['likes', 'like', tx`Gemocht`, tx`Gefällt mir`], ['later', 'later', tx`Gespeichert`, tx`Später`]]) { const l = inList(k), b = $(id); b.disabled = !cur; b.setAttribute('aria-pressed', l); b.lastElementChild.textContent = l ? on : off; } }
+function toggle(k) { const was = inList(k), { play: _, ended: __, ...keep } = cur; S[k] = was ? S[k].filter(l => l.key !== cur.key) : [keep, ...S[k]]; save(); marks(); return !was; }
+const pop = e => move(e, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 300 });
+$('later').onclick = () => { pop($('later')); if (cur && toggle('later')) toast(tx`Liegt unter „Gemerkt“ für später.`); };
+$('like').onclick = async () => {
+  if (!cur) return; const v = cur;
+  pop($('like')); if (!toggle('likes')) { $('chain').replaceChildren(); return; }
+  if (v.channel) addOffer(v.channel);
+  const box = h('div', {}, h('p', { className: 'note' }, tx`Suche ähnliche Kanäle …`)); $('chain').append(box);
+  try {
+    const w = keywords(v), l = w.length ? await discover(w, v.channel && sid(v.channel)) : []; if (cur !== v) return;
+    box.replaceChildren(...(l.length ? [h('h2', {}, tx`Von hier aus weiter`), ...l.map(card)] : [h('p', { className: 'note' }, tx`Dazu habe ich keine ähnlichen Kanäle gefunden.`)])); cascade(box);
+  } catch (e) { if (cur === v) box.replaceChildren(h('p', { className: 'note' }, why(e))); }
+};
+const has = s => S.sources.some(x => sid(x) === sid(s));
+function addSource(s) {
+  if (has(s)) { toast(tx`${tr(s.name)} ist schon dabei.`); return false; }
+  const { n, sample, poster, ...k } = s; S.sources.unshift({ ...k, on: true }); save(); retune(); toast(tx`${tr(s.name)} ist jetzt eine Quelle.`); return true;
+}
+const addBtn = s => { const b = h('button', { className: 'ib add', 'aria-label': tx`${s.name} als Quelle merken`, onclick: () => { addSource(s); done(); } }, icon('plus')), done = () => { b.disabled = true; b.className = 'ib'; b.replaceChildren(icon('check')); }; if (has(s)) done(); return b; };
+function addOffer(s) { if (!has(s)) $('chain').prepend(h('div', {}, h('h2', {}, tx`Mehr davon?`), h('div', { className: 'item' }, h('div', { className: 't' }, h('b', {}, tr(s.name)), h('small', {}, tr(s.note || ''))), addBtn(s)))); }
+const thumb = u => u ? h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.replaceWith(h('div', { className: 'ph' })) }) : h('div', { className: 'ph' });
+const card = s => h('div', { className: 'item' }, thumb(s.poster), h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, s.name), h('small', {}, s.sample || s.note)), addBtn(s));
+
+/* ---------- Quellen ---------- */
+function drawSources() {
+  const row = s => h('div', { className: 'item' },
+    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, tr(s.note || ''))),
+    s.preset ? null : h('button', { className: 'ib', 'aria-label': tx`${tr(s.name)} entfernen`, onclick: () => { S.sources = S.sources.filter(x => x !== s); save(); retune(); drawSources(); } }, icon('x')),
+    h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
+  const own = S.sources.filter(s => !s.preset), pre = S.sources.filter(s => s.preset);
+  $('mine').replaceChildren(...(own.length ? [h('h2', {}, tx`Von dir`), ...own.map(row)] : []), h('h2', {}, tx`Von Anfang an dabei`), ...pre.map(row));
+}
+async function addLink(text) {
+  const n = $('addnote'); n.textContent = tx`Schaue mir den Link an …`;
+  try { const s = await fromLink(text); addSource(s); $('url').value = ''; n.textContent = ''; drawSources(); }
+  catch (e) { n.textContent = why(e); }
+}
+function keyState(m) { $('keynote').textContent = m || (S.ytkey ? tx`Schlüssel ist aktiv.` : ''); $('keyform').hidden = !!S.ytkey; $('keyoff').hidden = !S.ytkey; }
+$('keyform').onsubmit = async e => { e.preventDefault(); $('keynote').textContent = tx`Prüfe den Schlüssel …`; try { await setYtKey($('key').value.trim()); $('key').value = ''; keyState(tx`Passt! „Ganz YouTube“ ist jetzt eine deiner Quellen.`); retune(); drawSources(); } catch (x) { $('keynote').textContent = why(x); } };
+$('keyoff').onclick = () => { dropYtKey(); keyState(tx`Schlüssel ist gelöscht.`); retune(); drawSources(); }; keyState();
+$('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
+const goText = () => { const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; };
+for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'aimode']) { const f = k === 'aimode' ? 'ai' : k; $(k).value = S.set[f]; $(k).onchange = e => { S.set[f] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (!/^(mode|auto|aimode)$/.test(k)) retune(); }; }
+
+const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); };
+$('era').max = ERAS.length - 1; $('era').value = S.set.era; eraText();
+$('era').oninput = e => { S.set.era = +e.target.value; eraText(); pop($('eraout')); };
+$('era').onchange = () => { save(); resetPools(); };
+goText();
+
+/* ---------- Entdecken ---------- */
+function drawBubble() {
+  const w = week(), n = [...w.values()].reduce((a, b) => a + b, 0), hit = TOPICS.filter(t => w.get(t[0])).length;
+  const top = [...w].filter(x => x[0] !== 'Sonstiges').sort((a, b) => b[1] - a[1])[0];
+  $('bubsum').textContent = !n ? tx`Noch leer. Schau ein paar Videos, dann füllt sich das hier.` : (n === 1 ? tx`Ein Video, ${hit} von ${TOPICS.length} Themen.` : tx`${n} Videos, ${hit} von ${TOPICS.length} Themen.`) + (n >= 6 && top && top[1] / n >= .4 ? ' ' + tx`Ziemlich viel ${tr(top[0])}.` + (S.set.steer === 'yes' ? ' ' + tx`„Überrasch mich“ steuert jetzt gegen.` : '') : '');
+  $('bubs').replaceChildren(...[...TOPICS].sort((a, b) => (w.get(b[0]) || 0) - (w.get(a[0]) || 0)).map(t => { const c = w.get(t[0]) || 0; return h('button', { className: c ? 'full' : '', style: `--c:${tone(t[0])};` + (c ? `font-size:${Math.min(24, 14 + c * 2)}px` : ''), 'aria-label': tx`${tr(t[0])}, ${c} gesehen, Playlist starten`, onclick: e => { burst(e.currentTarget, tone(t[0])); show('zufall'); topicList(t); } }, tr(t[0])); }));
+  cascade($('bubs'));
+}
+let topicT = 0;
+function drawTopics() {
+  if ($('topics').childElementCount) return;
+  const run = async (b, words) => {
+    const t = ++topicT; for (const x of $('topics').children) x.setAttribute('aria-pressed', x === b);
+    $('found').replaceChildren(h('p', { className: 'note' }, tx`Suche Kanäle …`));
+    try { const l = await discover(words); if (t === topicT) $('found').replaceChildren(...(l.length ? l.map(card) : [h('p', { className: 'note' }, tx`Hier ist gerade nichts dabei. Probier ein anderes Thema.`)])); if (t === topicT) cascade($('found')); }
+    catch (e) { if (t === topicT) $('found').replaceChildren(h('p', { className: 'note' }, why(e))); }
+  };
+  const words = t => S.set.lang === 'de' ? [t[0]] : t;
+  const r = h('button', { 'aria-pressed': 'false', onclick: () => run(r, words(pickOne(TOPICS))) }, tx`Zufälliges Thema`);
+  $('topics').append(r, ...shuffle(TOPICS).slice(0, 11).map(t => { const b = h('button', { 'aria-pressed': 'false', onclick: () => run(b, words(t)) }, tr(t[0])); return b; }));
+  r.click();
+}
+function drawSaved() {
+  const part = (k, name, empty) => [h('h2', {}, name), ...(S[k].length ? [h('button', { className: 'btn main', onclick: () => playList(S[k]) }, tx`Alle abspielen`),
+    ...S[k].map((v, i) => h('div', { className: 'item' }, thumb(v.poster), h('button', { className: 't tap', onclick: () => playList(S[k], i) }, h('b', {}, v.title), h('small', {}, v.by)),
+      h('button', { className: 'ib', 'aria-label': tx`${v.title} entfernen`, onclick: () => { S[k] = S[k].filter(x => x !== v); save(); drawSaved(); marks(); } }, icon('x'))))] : [h('p', { className: 'sub' }, empty)])];
+  $('saved').replaceChildren(...part('later', tx`Später ansehen`, tx`Noch nichts gespeichert.`), ...part('likes', tx`Gefällt mir`, tx`Noch nichts dabei.`));
+}
+/* von der Android-Hülle aufgerufen */
+window.BB = {
+  share(t) { show('quellen'); addLink(t); },
+  back() { if (document.fullscreenElement) { document.exitFullscreen(); return true; } if ($('v-zufall').hidden) { show('zufall'); return true; } if (!$('watch').hidden) { goBox(); return true; } return false; },
+  pause() { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
+};
+drawBox();
