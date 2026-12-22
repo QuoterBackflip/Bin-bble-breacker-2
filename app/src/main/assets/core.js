@@ -24,6 +24,26 @@ const DB = {
   set(k, v) { try { localStorage.setItem('bb.' + k, JSON.stringify(v)); } catch {} }
 };
 const TOPICS = [['Weltraum','space'],['Meer','ocean'],['Musik','live music'],['Geschichte','history'],['Handwerk','workshop'],['Tiere','animals'],['Trickfilm','animation'],['Kochen','cooking'],['Technik','technology'],['Reisen','travel'],['Kunst','art'],['Natur','nature'],['Eisenbahn','railway'],['Garten','garden'],['Philosophie','philosophy'],['Retro-Spiele','retro gaming'],['Fotografie','photography'],['Fahrrad','bicycle'],['Theater','theatre'],['Kurzfilm','short film'],['Wissenschaft','science'],['Stadt','city'],['Berge','mountain'],['Interview','interview']];
+// Videosprachen: eigener Name, Kürzel bei archive.org, Themenwörter in der Reihenfolge von TOPICS
+const SPEECH = {
+  de: ['Deutsch', 'ger OR deu OR German OR Deutsch'], en: ['English', 'eng OR English'],
+  es: ['Español', 'spa OR Spanish', 'espacio|mar|música|historia|artesanía|animales|animación|cocina|tecnología|viajes|arte|naturaleza|tren|jardín|filosofía|videojuegos retro|fotografía|bicicleta|teatro|cortometraje|ciencia|ciudad|montaña|entrevista'],
+  fr: ['Français', 'fre OR fra OR French', "espace|mer|musique|histoire|artisanat|animaux|animation|cuisine|technologie|voyage|art|nature|train|jardin|philosophie|jeux rétro|photographie|vélo|théâtre|court métrage|science|ville|montagne|interview"],
+  it: ['Italiano', 'ita OR Italian', 'spazio|mare|musica|storia|artigianato|animali|animazione|cucina|tecnologia|viaggi|arte|natura|treno|giardino|filosofia|retrogaming|fotografia|bicicletta|teatro|cortometraggio|scienza|città|montagna|intervista'],
+  pt: ['Português', 'por OR Portuguese', 'espaço|mar|música|história|artesanato|animais|animação|culinária|tecnologia|viagem|arte|natureza|trem|jardim|filosofia|jogos retrô|fotografia|bicicleta|teatro|curta-metragem|ciência|cidade|montanha|entrevista'],
+  pl: ['Polski', 'pol OR Polish', 'kosmos|morze|muzyka|historia|rzemiosło|zwierzęta|animacja|gotowanie|technologia|podróże|sztuka|przyroda|kolej|ogród|filozofia|retro gry|fotografia|rower|teatr|film krótkometrażowy|nauka|miasto|góry|wywiad'],
+  tr: ['Türkçe', 'tur OR Turkish', 'uzay|deniz|müzik|tarih|el sanatları|hayvanlar|animasyon|yemek|teknoloji|seyahat|sanat|doğa|tren|bahçe|felsefe|retro oyun|fotoğraf|bisiklet|tiyatro|kısa film|bilim|şehir|dağ|röportaj'],
+  ru: ['Русский', 'rus OR Russian', 'космос|море|музыка|история|ремесло|животные|мультфильм|кулинария|техника|путешествия|искусство|природа|железная дорога|сад|философия|ретро игры|фотография|велосипед|театр|короткометражка|наука|город|горы|интервью'],
+  ar: ['العربية', 'ara OR Arabic', 'الفضاء|البحر|موسيقى|تاريخ|حرف يدوية|حيوانات|رسوم متحركة|طبخ|تكنولوجيا|سفر|فن|طبيعة|قطار|حديقة|فلسفة|ألعاب قديمة|تصوير|دراجة|مسرح|فيلم قصير|علوم|مدينة|جبال|مقابلة'],
+  id: ['Bahasa Indonesia', 'ind OR Indonesian', 'luar angkasa|laut|musik|sejarah|kerajinan|hewan|animasi|memasak|teknologi|perjalanan|seni|alam|kereta api|kebun|filsafat|game retro|fotografi|sepeda|teater|film pendek|sains|kota|gunung|wawancara'],
+  hi: ['हिन्दी', 'hin OR Hindi', 'अंतरिक्ष|समुद्र|संगीत|इतिहास|हस्तशिल्प|जानवर|एनिमेशन|खाना|तकनीक|यात्रा|कला|प्रकृति|रेल|बगीचा|दर्शन|पुराने गेम|फोटोग्राफी|साइकिल|नाटक|लघु फिल्म|विज्ञान|शहर|पहाड़|साक्षात्कार'],
+  ja: ['日本語', 'jpn OR Japanese', '宇宙|海|音楽|歴史|工芸|動物|アニメーション|料理|技術|旅行|芸術|自然|鉄道|庭|哲学|レトロゲーム|写真|自転車|演劇|短編映画|科学|都市|山|インタビュー']
+};
+const spoken = () => S.set.lang === 'all' ? null : S.set.lang === 'deen' ? ['de', 'en'] : [S.set.lang];
+function topicWords(t) { // Suchwörter eines Themas in den gewählten Sprachen
+  const l = spoken(); if (!l) return t;
+  return l.map(x => x === 'de' ? t[0] : x === 'en' ? t[1] : SPEECH[x][2].split('|')[TOPICS.indexOf(t)]);
+}
 const PRESETS = [
   { kind: 'sepia', ref: '', name: 'PeerTube-Netz', note: 'Unabhängige Videoseiten weltweit', on: true },
   { kind: 'archive', ref: 'collection:prelinger', name: 'Prelinger-Archiv', note: 'Alte Lehr- und Werbefilme', url: 'https://archive.org/details/prelinger', on: true },
@@ -37,11 +57,12 @@ const PRESETS = [
   { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false }
 ];
 const sid = s => s.kind + '|' + s.ref;
-const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', era: 0, ui: 'auto', ai: 'old', ...DB.get('set', {}) }, log: DB.get('log', []), ytkey: DB.get('ytkey', ''), aikey: DB.get('aikey', ''), ai: DB.get('ai', {}) };
-const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('ytkey', S.ytkey); DB.set('aikey', S.aikey); DB.set('ai', Object.fromEntries(Object.entries(S.ai).slice(-200))); };
+const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', era: 0, ui: 'auto', ai: 'old', ...DB.get('set', {}) }, log: DB.get('log', []), ytkey: DB.get('ytkey', ''), aikey: DB.get('aikey', ''), ai: DB.get('ai', {}), trash: DB.get('trash', []), junk: DB.get('junk', {}) };
+const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('ytkey', S.ytkey); DB.set('aikey', S.aikey); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); DB.set('ai', Object.fromEntries(Object.entries(S.ai).slice(-200))); };
 { const old = DB.get('presets', null), had = new Set(old || S.sources.map(sid)); // neue Startquellen auch bei schon benutzter App ergänzen, gelöschte nicht zurückholen
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
   DB.set('presets', PRESETS.map(sid)); }
+if (S.set.lang !== 'deen' && !SPEECH[S.set.lang]) S.set.lang = 'all';
 if (S.set.mode === 'tv') S.set.mode = 'win';
 
 /* ---------- Themen: was war diese Woche dran, was fehlt ---------- */
@@ -79,7 +100,10 @@ function ptItem(v, host) {
     channel: ch.name ? { kind: 'ptchan', ref: h + '/' + ch.name, name: plain(ch.displayName || ch.name), note: h, url: `https://${h}/c/${ch.name}` } : null };
 }
 const durQ = () => ({ all: '', mini: '&durationMax=179', short: '&durationMax=599', mid: '&durationMin=600&durationMax=1800', long: '&durationMin=1801' })[S.set.len] || '';
-const langQ = () => ({ all: '', de: '&languageOneOf[]=de', deen: '&languageOneOf[]=de&languageOneOf[]=en' })[S.set.lang] || '';
+const langQ = () => (spoken() || []).map(x => '&languageOneOf[]=' + x).join('');
+const iaLang = () => spoken() ? ` AND language:(${spoken().map(x => SPEECH[x][1]).join(' OR ')})` : '';
+// Welche Quellen können zur gewählten Sprache etwas sagen? Eigene Kanäle und Feeds sind bewusst gewählt und bleiben.
+const inLang = s => { const l = spoken(); return !l || !s.preset || /^(sepia|archive|ptinst|ytall)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
 const eraQ = () => { const e = era(); return e ? `&startDate=${e.from}-01-01T00:00:00.000Z&endDate=${e.to}-12-31T23:59:59.000Z` : ''; };
 const sepia = (q, start, count) => get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(q)}&start=${start}&count=${count}&nsfw=false${durQ()}${langQ()}${eraQ()}`);
 async function paged(url, cache) { // zufällige Seite einer PeerTube-Liste
@@ -120,7 +144,7 @@ async function commonsList(q, sort) {
   }
 
 const needApp = () => { if (!NATIVE) throw new Hint(tx`YouTube läuft nur in der installierten App.`); };
-const tagged = (l, t) => l.map(v => v && { ...v, topic: t[0] });
+const tagged = (l, t) => t ? l.map(v => v && { ...v, topic: t[0] }) : l;
 /* ---------- YouTube mit eigenem Schlüssel: ganze Kanäle, Längen, Suche ---------- */
 async function yt(path, q, key = S.ytkey) {
   try { return await get(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...q, key })}`); }
@@ -142,7 +166,7 @@ async function ytItems(ids) { // Länge und Abspielbarkeit für bis zu 50 Videos
   return out;
 }
 const ytLen = () => ({ mini: { videoDuration: 'short' }, long: { videoDuration: 'long' } })[S.set.len] || {};
-const ytSearch = (q, more = {}) => yt('search', { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'moderate', maxResults: 50, q, ...ytLen(), ...(era() ? { publishedAfter: era().from + '-01-01T00:00:00Z', publishedBefore: Math.min(era().to + 1, new Date().getFullYear() + 1) + '-01-01T00:00:00Z' } : {}), ...(S.set.lang === 'de' ? { relevanceLanguage: 'de' } : {}), ...more }).then(d => ytItems(arr(d.items).map(x => x.id.videoId).filter(Boolean)));
+const ytSearch = (q, more = {}) => yt('search', { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'moderate', maxResults: 50, q, ...ytLen(), ...(era() ? { publishedAfter: era().from + '-01-01T00:00:00Z', publishedBefore: Math.min(era().to + 1, new Date().getFullYear() + 1) + '-01-01T00:00:00Z' } : {}), ...(spoken() && spoken().length === 1 ? { relevanceLanguage: spoken()[0] } : {}), ...more }).then(d => ytItems(arr(d.items).map(x => x.id.videoId).filter(Boolean)));
 async function ytPages(ref, c) { // blättert nach und nach durch den ganzen Kanal
   const pl = ref.startsWith('UC') ? 'UU' + ref.slice(2) : ref, ids = [];
   if (c.done) { c.done = false; c.tok = ''; }
@@ -154,17 +178,17 @@ async function ytPages(ref, c) { // blättert nach und nach durch den ganzen Kan
 }
 
 const PROV = {
-  ytall: async () => { needApp(); const t = pickTopic(); return tagged(await ytSearch(S.set.lang === 'de' ? t[0] : pickOne(t), { order: pickOne(['relevance', 'date', 'rating']) }), t); },
+  ytall: async () => { needApp(); const t = pickTopic(); return tagged(await ytSearch(pickOne(topicWords(t)), { order: pickOne(['relevance', 'date', 'rating']) }), t); },
   sepia: async (s, c) => {
-    const t = pickTopic(), q = S.set.lang === 'de' ? t[0] : pickOne(t), k = 'n' + q + durQ() + langQ();
-    if (c[k] == null) { const d = await sepia(q, 0, 20); c[k] = d.total || 0; if (c[k] <= 20) return tagged(arr(d.data).map(v => ptItem(v)), t); }
-    return tagged(arr((await sepia(q, rnd(Math.max(1, Math.min(c[k], 1000) - 19)), 20)).data).map(v => ptItem(v)), t);
+    const t = pickTopic(), rare = spoken() && spoken().some(x => SPEECH[x][2]), q = rare && Math.random() < .5 ? '' : pickOne(topicWords(t)), k = 'n' + q + durQ() + langQ();
+    if (c[k] == null) { const d = await sepia(q, 0, 20); c[k] = d.total || 0; if (c[k] <= 20) return tagged(arr(d.data).map(v => ptItem(v)), q ? t : null); }
+    return tagged(arr((await sepia(q, rnd(Math.max(1, Math.min(c[k], 1000) - 19)), 20)).data).map(v => ptItem(v)), q ? t : null);
   },
   ptchan: async (s, c) => { const [h, n] = s.ref.split('/'); return (await paged(p => `https://${h}/api/v1/video-channels/${enc(n)}/videos?start=${p}&count=20&nsfw=false`, c)).map(v => ptItem(v, h)); },
   ptacc: async (s, c) => { const [h, n] = s.ref.split('/'); return (await paged(p => `https://${h}/api/v1/accounts/${enc(n)}/videos?start=${p}&count=20&nsfw=false`, c)).map(v => ptItem(v, h)); },
-  ptinst: async (s, c) => (await paged(p => `https://${s.ref}/api/v1/videos?start=${p}&count=20&nsfw=false&isLocal=true`, c)).map(v => ptItem(v, s.ref)),
+  ptinst: async (s, c) => (await paged(p => `https://${s.ref}/api/v1/videos?start=${p}&count=20&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`, c)).map(v => ptItem(v, s.ref)),
   archive: async (s, c) => {
-    const q = `(${s.ref}) AND mediatype:movies${iaEra()}`;
+    const q = `(${s.ref}) AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''}`;
     if (c.n == null) c.n = (await iaQ(q, 1, 1)).numFound;
     return arr((await iaQ(q, 1 + rnd(Math.max(1, Math.ceil(Math.min(c.n, 9900) / 20))), 20)).docs).map(iaItem);
   },
@@ -224,6 +248,17 @@ async function resolve(v) {
   throw new Error('unbekannt');
 }
 
+/* ---------- Müll: weg für immer; liefert eine Quelle oft Müll, kommt sie seltener ---------- */
+const junkOf = id => S.junk[id] ||= { n: 0, bad: 0 }; // n = gespielt, bad = Müll
+const luck = s => { const j = S.junk[sid(s)]; return !j || j.bad < 3 ? 1 : Math.max(.15, 1 - 1.5 * j.bad / Math.max(j.n, j.bad)); };
+const chanId = v => v.channel ? 'k:' + sid(v.channel) : '';
+const isTrash = v => S.trash.includes(v.key) || !!v.channel && !S.sources.some(s => sid(s) === sid(v.channel)) && (S.junk[chanId(v)] || {}).bad >= 2; // zweimal Müll vom selben fremden Kanal: Kanal bleibt draußen
+function markTrash(v, on = true) {
+  const d = on ? 1 : -1; S.trash = on ? [...S.trash, v.key] : S.trash.filter(k => k !== v.key);
+  if (v.from) junkOf(v.from.id).bad += d; if (v.channel) junkOf(chanId(v)).bad += d;
+  save();
+}
+
 /* ---------- Ziehen ---------- */
 const pools = new Map(), caches = new Map(), cool = new Map(); let lastSrc = '';
 const fits = v => (!era() || v.year >= era().from && v.year <= era().to) && fitsLen(v);
@@ -247,7 +282,7 @@ async function drawFrom(s, skip = new Set()) {
     pools.set(id, pool);
     let tries = 0;
     while (pool.length && tries < 4) {
-      const v = pool.pop(); if (!fits(v) || skip.has(v.key)) continue;
+      const v = pool.pop(); if (!fits(v) || skip.has(v.key) || isTrash(v)) continue;
       if (seen.has(v.key)) { old ||= v; continue; }
       tries++;
       try { const play = await resolve(v); if (await measured(v, play)) return { ...v, play, from: { id, name: s.name } }; } catch {}
@@ -257,14 +292,15 @@ async function drawFrom(s, skip = new Set()) {
   throw new Error('nichts Passendes');
 }
 async function draw(skip) {
-  const any = S.sources.filter(s => s.on), on = any.filter(inEra);
+  const any = S.sources.filter(s => s.on), era1 = any.filter(inEra), on = era1.some(inLang) ? era1.filter(inLang) : era1;
+  if (on.length && !on.some(inLang)) throw new Hint(tx`Keine deiner eingeschalteten Quellen kennt Videos in dieser Sprache. Schalte das PeerTube-Netz an.`);
   if (any.length && !on.length) throw new Hint(tx`Keine deiner eingeschalteten Quellen kennt Videos aus dieser Zeit. Schalte eine von archive.org an.`);
   if (!on.length) throw new Hint(tx`Alle Quellen sind aus. Schalte unter „Quellen“ mindestens eine an.`);
   const ready = on.filter(s => (cool.get(sid(s)) || 0) < Date.now());
-  const order = shuffle(ready.length ? ready : on); // eine Quelle nie zweimal hintereinander, wenn es andere gibt
+  const order = (ready.length ? ready : on).map(s => [Math.random() ** (1 / luck(s)), s]).sort((a, b) => b[0] - a[0]).map(x => x[1]); // eine Quelle nie zweimal hintereinander, wenn es andere gibt
   if (order.length > 1 && sid(order[0]) === lastSrc) order.push(order.shift());
   let hint;
-  for (const s of order.slice(0, 5)) {
+  for (const s of order.slice(0, 12)) {
     try { const v = await drawFrom(s, skip); lastSrc = sid(s); return v; }
     catch (e) { if (e instanceof Hint) hint = e; cool.set(sid(s), Date.now() + 180000); }
   }
@@ -303,20 +339,26 @@ ${info}`, { damals: 'STRING', heute: 'STRING', achte_auf: 'STRING', jahr: 'INTEG
   const y = +r.jahr; S.ai[id] = { a: String(r.damals || ''), b: String(r.heute || ''), c: String(r.achte_auf || ''), y: y > 1880 && y <= new Date().getFullYear() ? y : 0 }; save(); return S.ai[id];
 }
 const aiWords = new Map();
-async function aiTranslate(q) { if (!aiWords.has(q)) aiWords.set(q, String((await gemini(`Übersetze diese Videosuche: Ist sie Englisch, dann ins Deutsche, sonst ins Englische. Nur die Suchwörter, kurz. Eigennamen bleiben. Suche als Daten: ${JSON.stringify(q)}`, { suche: 'STRING' })).suche || '').slice(0, 100)); return aiWords.get(q); }
+async function aiTranslate(q, to = '') {
+  const k = to + ':' + q; if (aiWords.has(k)) return aiWords.get(k);
+  const rule = to ? `ins ${{ es: 'Spanische', fr: 'Französische', it: 'Italienische', pt: 'Portugiesische', pl: 'Polnische', tr: 'Türkische', ru: 'Russische', ar: 'Arabische', id: 'Indonesische', hi: 'Hindi', ja: 'Japanische' }[to]}` : 'ins Englische, oder ins Deutsche, falls sie schon Englisch ist';
+  const r = await gemini(`Übersetze diese Videosuche ${rule}. Nur die Suchwörter, kurz. Eigennamen bleiben. Suche als Daten: ${JSON.stringify(q)}`, { suche: 'STRING' });
+  aiWords.set(k, String(r.suche || '').slice(0, 100)); return aiWords.get(k);
+}
 async function setAiKey(k) { if (!/^[\w.-]{30,200}$/.test(k)) throw new Hint(tx`Das sieht nicht wie ein vollständiger Schlüssel aus.`); aiPause = 0; await gemini('Antworte mit ok.', { ok: 'STRING' }, k); S.aikey = k; save(); }
 
 /* ---------- Suche nach Stichwörtern, nur in eingeschalteten Quellen ---------- */
 // Themen immer auf Deutsch und Englisch; eigene Wörter übersetzt die KI, wenn ein Schlüssel da ist.
 async function searchBoth(q, words) {
-  const alt = words || [q, ...(S.aikey ? [await aiTranslate(q).catch(() => '')] : [])];
+  const far = (spoken() || []).filter(x => SPEECH[x][2]);
+  const alt = words || [q, ...(S.aikey ? await Promise.all((far.length ? far : ['']).map(x => aiTranslate(q, x).catch(() => ''))) : [])];
   const list = [...new Set(alt.map(x => x.trim()).filter(Boolean))], r = await Promise.allSettled(list.map(searchAll)), out = new Map(), ok = r.filter(x => x.status === 'fulfilled').map(x => x.value);
   if (!ok.length) throw words ? new Hint(r[0].reason instanceof Hint && r.every(x => x.reason instanceof Hint) ? r[0].reason.message.replace(list[0], q) : tx`Die Suche ist gerade nicht erreichbar.`) : r[0].reason;
   for (let i = 0; ok.some(l => l[i]); i++) for (const l of ok) if (l[i] && !out.has(l[i].key)) out.set(l[i].key, l[i]);
   return [...out.values()];
 }
 async function searchAll(q) {
-  const all = S.sources.filter(s => s.on && inEra(s)), whole = all.some(s => s.kind === 'ytall'); let yts = 0;
+  const all = S.sources.filter(s => s.on && inEra(s) && inLang(s)), whole = all.some(s => s.kind === 'ytall'); let yts = 0;
   const on = all.filter(s => s.kind !== 'youtube' || !S.ytkey || (!whole && ++yts <= 3)), /* Google erlaubt 100 Suchen am Tag */ w = q.replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => x.length > 1 && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
   if (!w.length) throw new Hint(tx`Gib mindestens ein Wort ein.`);
   const words = w.join(' '), low = w.map(x => x.toLowerCase());
@@ -326,14 +368,14 @@ async function searchAll(q) {
     sepia: () => sepia(words, 0, 60).then(d => arr(d.data).map(v => ptItem(v))),
     ptchan: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/video-channels/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
     ptacc: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/accounts/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
-    ptinst: s => get(`https://${s.ref}/api/v1/search/videos?search=${enc(words)}&count=30&nsfw=false&isLocal=true`).then(d => arr(d.data).map(v => ptItem(v, s.ref))),
-    archive: s => iaQ(`(${s.ref}) AND mediatype:movies${iaEra()} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => arr(d.docs).map(iaItem)),
+    ptinst: s => get(`https://${s.ref}/api/v1/search/videos?search=${enc(words)}&count=30&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`).then(d => arr(d.data).map(v => ptItem(v, s.ref))),
+    archive: s => iaQ(`(${s.ref}) AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => arr(d.docs).map(iaItem)),
     nasa: () => get(`https://images-api.nasa.gov/search?q=${enc(words)}&media_type=video&page_size=30`).then(nasaItems),
     ccc: s => get('https://api.media.ccc.de/public/events/search?q=' + enc(words)).then(d => arr(d.events).filter(e => !s.ref || String(e.conference_url).endsWith('/' + s.ref)).map(e => cccItem(e))),
     commons: s => commonsList((s.ref ? `incategory:"${s.ref}" ` : '') + words, 'relevance')
   };
   const r = await Promise.allSettled(on.map(async s => (run[s.kind] ? await run[s.kind](s) : (await PROV[s.kind](s, {})).filter(v => v && low.every(x => v.title.toLowerCase().includes(x))))
-    .filter(v => v && fits(v)).map(v => ({ ...v, from: { id: sid(s), name: s.name } }))));
+    .filter(v => v && fits(v) && !isTrash(v)).map(v => ({ ...v, from: { id: sid(s), name: s.name } }))));
   if (on.length && r.every(x => x.status === 'rejected')) throw new Hint(navigator.onLine ? tx`Die Suche ist gerade nicht erreichbar.` : tx`Kein Internet.`);
   const piles = r.filter(x => x.status === 'fulfilled').map(x => shuffle(x.value)).filter(x => x.length), out = new Map();
   while (piles.some(x => x.length)) for (const x of shuffle(piles)) { const v = x.pop(); if (v && !out.has(v.key)) out.set(v.key, v); } // Quellen abwechselnd

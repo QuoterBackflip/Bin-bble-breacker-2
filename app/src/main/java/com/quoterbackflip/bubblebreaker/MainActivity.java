@@ -2,6 +2,7 @@ package com.quoterbackflip.bubblebreaker;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.graphics.Insets;
@@ -9,12 +10,15 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
+import android.webkit.WebMessage;
+import android.webkit.WebMessagePort;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -26,6 +30,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -45,6 +50,7 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullCallback;
     private boolean ready;
     private String pendingShare;
+    private WebMessagePort port;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -104,6 +110,32 @@ public class MainActivity extends Activity {
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }
     }
 
+    /** Leitung zur eigenen Seite. Geht gezielt an unsere Adresse, eingebettete Player bekommen sie nicht. */
+    private void openPort() {
+        WebMessagePort[] ports = web.createWebMessageChannel();
+        port = ports[0];
+        port.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
+            @Override
+            public void onMessage(WebMessagePort p, WebMessage message) { share(message.getData()); }
+        });
+        web.postWebMessage(new WebMessage("bb-port", new WebMessagePort[]{ports[1]}), Uri.parse("https://" + HOST));
+    }
+
+    private void share(String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            byte[] jpg = Base64.decode(o.getString("image"), Base64.DEFAULT);
+            try (FileOutputStream out = new FileOutputStream(CardProvider.file(this))) { out.write(jpg); }
+            Uri uri = CardProvider.uri(this);
+            Intent i = new Intent(Intent.ACTION_SEND).setType("image/jpeg")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .putExtra(Intent.EXTRA_TEXT, o.getString("text"))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(ClipData.newRawUri("", uri));
+            startActivity(Intent.createChooser(i, null));
+        } catch (Exception ignored) { }
+    }
+
     private class Client extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -116,6 +148,7 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageFinished(WebView v, String url) {
+            if (!ready) openPort();
             ready = true;
             flushShare();
         }

@@ -57,9 +57,14 @@ details{background:var(--card);border-radius:14px;margin-top:14px}summary{paddin
 .info{color:var(--mute);font-size:15px;padding:4px 0 10px}.info ol{padding-left:20px}.info li,.info p{margin-bottom:6px}.info h3{font-size:15px;color:var(--ink);margin:10px 0 6px}
 .opt{border-bottom:1px solid var(--line);padding:4px 0}.opt .line{min-height:50px}.opt select{margin-left:auto;width:auto;max-width:52%;border:0;background:none;min-height:44px;padding:0 0 0 8px;color:var(--pop);font-weight:650;text-align:right;text-align-last:right}.opt option{background:var(--card);color:var(--ink)}
 .big{width:100%;min-height:56px;font-size:19px;margin-top:16px}
-.tools{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px}.tools button{display:grid;justify-items:center;align-content:center;gap:5px;min-height:60px;padding:0;font-size:12.5px;color:var(--mute);transition:scale .15s,color .2s}.tools button:active{scale:.92}.tools button[aria-pressed=true]{color:var(--hot)}.tools button[aria-pressed=true] svg{fill:currentColor}.tools button[aria-expanded=true]{color:var(--pop)}.tools button:disabled{opacity:.45}
+.top{justify-content:space-between}.top .back{margin:-8px 0 4px;padding:0 6px 0 0}.top #full{padding:0;flex-direction:row-reverse;gap:7px}.top #full svg{width:20px;height:20px}
+.mrow{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--line)}.mrow select{width:auto;text-align-last:right;border:0;background:none;color:var(--pop);font-weight:650;min-height:44px;padding:0}.mrow option{background:var(--card);color:var(--ink)}
+#dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:15}#stage #dim{position:absolute;z-index:1}
+#title,#meta,.item b,.item small{unicode-bidi:plaintext}
+#toast{display:flex;align-items:center;justify-content:space-between;gap:12px}#toast button{color:#6a3fc0;font-weight:750;min-height:36px;flex:none}
+.tools{display:grid;grid-template-columns:repeat(6,1fr);margin-top:10px}.tools button{display:grid;justify-items:center;align-content:center;gap:5px;min-height:60px;padding:0;font-size:12px;color:var(--mute);transition:scale .15s,color .2s}.tools button:active{scale:.92}.tools button[aria-pressed=true]{color:var(--hot)}.tools button[aria-pressed=true] svg{fill:currentColor}.tools button[aria-expanded=true]{color:var(--pop)}.tools button:disabled{opacity:.45}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#menu{border-top:1px solid var(--line);margin-top:4px}#menu button{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);min-height:48px}
+#menu{border-top:1px solid var(--line);margin-top:4px}#menu button{display:block;padding:0;width:100%;text-align:left;border-bottom:1px solid var(--line);min-height:48px}
 .back{display:flex;align-items:center;gap:4px;color:var(--mute);margin:-8px 0 4px -6px;padding-right:12px}
 .sq{padding:0;width:48px;flex:none;display:grid;place-items:center}
 .ib{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}.ib svg{width:20px;height:20px}.ib.add{border-radius:50%;background:var(--pop);color:var(--popink)}.ib:disabled{color:var(--pop);background:none}
@@ -103,18 +108,19 @@ nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] svg
       <div id="time" data-info><div class="line"><label for="era">Aus welcher Zeit?</label><output id="eraout" for="era"></output><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><input type="range" id="era" min="0" step="1"><p class="info" hidden>Sobald du eine Zeit wählst, kommen nur Videos, bei denen ein Jahr angegeben ist. Alte Filme kommen fast alle von archive.org. Bei YouTube und PeerTube zählt das Jahr, in dem das Video hochgeladen wurde.</p></div>
       <div class="cloud" id="bbot"></div></div>
     <div id="watch" hidden>
-      <button class="back" id="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg><span>Zur Box</span></button>
-      <div id="stage"><div id="screen"></div><button id="skip">Nächstes</button></div>
+      <div class="line top"><button class="back" id="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg><span>Zur Box</span></button><button class="back" id="full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button></div>
+      <div id="stage"><div id="screen"></div><div id="dim"></div><button id="skip">Nächstes</button></div>
       <div id="title"></div><div id="meta"></div>
       <button class="btn main big" id="next">Nächstes</button>
       <div class="tools">
+        <button id="like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg><span>Mag ich</span></button>
         <button id="later" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16L12 16l-5.5 4z"/></svg><span>Später</span></button>
-        <button id="like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg><span>Gefällt mir</span></button>
+        <button id="trash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg><span>Müll</span></button>
+        <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.500" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="M8.800 10.800l6-3.500M8.800 13.200l6 3.500"/></svg><span>Teilen</span></button>
         <button id="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2 5.500 5.500 2-5.500 2-2 5.500-2-5.500-5.500-2 5.500-2z"/><path d="M19 17v4M17 19h4"/></svg><span>Erklären</span></button>
-        <button id="full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
         <button id="more" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="19" cy="12" r="1.300" fill="currentColor"/></svg><span>Mehr</span></button>
       </div>
-      <div id="menu" hidden><button id="again">Neue Überraschung</button><button id="open">Original öffnen</button><button id="never">Quelle abschalten</button></div>
+      <div id="menu" hidden><label class="mrow">Schlaf-Timer<select id="sleep"><option value="0">Aus</option><option value="15">15 Minuten</option><option value="30">30 Minuten</option><option value="60">1 Stunde</option><option value="90">90 Minuten</option><option value="end">Nach diesem Video</option></select></label><button id="again">Neue Überraschung</button><button id="open">Original öffnen</button><button id="never">Quelle abschalten</button></div>
       <div id="ai" aria-live="polite"></div>
       <div id="chain"></div>
       <div id="queue"></div>
@@ -158,7 +164,7 @@ nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] svg
     <div class="opt" data-info><div class="line"><label for="mode">Start</label><select id="mode"><option value="win">In der App</option><option value="full">Vollbild</option></select></div></div>
     <h2>Auswahl</h2>
     <div class="opt" data-info><div class="line"><label for="steer">Gegensteuern</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="steer"><option value="yes">An</option><option value="no">Aus</option></select></div><p class="info" hidden>Ist es an, bringt „Überrasch mich“ öfter Themen, die du sonst selten schaust. Ist es aus, entscheidet reiner Zufall.</p></div>
-    <div class="opt" data-info><div class="line"><label for="lang">Videosprache</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="lang"><option value="all">Alle</option><option value="de">Deutsch</option><option value="deen">Deutsch + Englisch</option></select></div><p class="info" hidden>Gilt für das PeerTube-Netz und teilweise für YouTube. Die anderen Quellen nennen keine Sprache.</p></div>
+    <div class="opt" data-info><div class="line"><label for="lang">Videosprache</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="lang"></select></div><p class="info" hidden>Die App sucht dann mit Wörtern in dieser Sprache. Quellen, die keine Sprache angeben, setzen so lange aus. Deine eigenen YouTube-Kanäle und Feeds laufen weiter.</p></div>
     <h2>App</h2>
     <div class="opt" data-info><div class="line"><label for="ui">Sprache</label><select id="ui"><option value="auto">Wie das Handy</option><option value="de">Deutsch</option><option value="en">English</option></select></div></div>
     <div class="opt" data-info><div class="line"><label for="aimode">KI-Erklärung</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="aimode"><option value="old">Automatisch</option><option value="tap">Auf Tippen</option></select></div><p class="info" hidden>Automatisch heißt: Bei alten Videos erscheint die Erklärung von selbst. Sonst tippst du unter dem Video auf „Erklären“.</p></div>

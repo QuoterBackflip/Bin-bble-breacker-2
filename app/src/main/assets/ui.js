@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 function h(t, p, ...k) { const e = document.createElement(t); for (const [a, b] of Object.entries(p || {})) { if (a.startsWith('on')) e.addEventListener(a.slice(2), b); else if (a in e && a !== 'role') e[a] = b; else e.setAttribute(a, b); } e.append(...k.filter(x => x != null)); return e; }
-let toastT; const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3800); };
+let toastT; const toast = (m, act, fn) => { $('toast').replaceChildren(h('span', {}, m), ...(act ? [h('button', { onclick: () => { $('toast').hidden = true; fn(); } }, act)] : [])); $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, act ? 7000 : 3800); };
 const why = e => e instanceof Hint ? e.message : tx`Das hat nicht geklappt. Die Seite antwortet gerade nicht.`;
 const mins = d => !d ? '' : d < 60 ? tx`${d} Sek.` : tx`${Math.round(d / 60)} Min.`;
 let cur = null, ticket = 0;
@@ -63,7 +63,7 @@ function frame(u) {
   return h('iframe', { src: u, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowfullscreen: '', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => e.target.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*') });
 }
 function play(v) {
-  cur = v; S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); save();
+  cur = v; S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); if (v.from) junkOf(v.from.id).n++; save();
   watching();
   if (v.play.src) {
     const m = h('video', { controls: true, controlslist: 'nofullscreen', autoplay: true, playsInline: true, poster: v.poster || '' });
@@ -101,7 +101,7 @@ async function fromSearch(l) { // nächster abspielbarer Treffer, null = keine m
   while (l.pool.length && l === list) { const v = l.pool.shift(); try { const play = await resolve(v); if (await measured(v, play)) return { ...v, play }; } catch {} }
   if (l.items.length) return null; throw new Hint(tx`Zu „${l.q}“ war nichts abspielbar.`);
 }
-const topicList = t => { $('q').value = tr(t[0]); search(tr(t[0]), t); };
+const topicList = t => { $('q').value = tr(t[0]); search(tr(t[0]), topicWords(t)); };
 function search(q, words) {
   if (S.set.mode === 'full') { watching(); goFull(); }
   return begin({ ...fresh(), q, words });
@@ -126,7 +126,7 @@ async function step(pos) {
   play(v); fill(l); drawQueue();
 }
 const next = () => list ? step(list.pos + 1) : surprise();
-const ended = () => { if (S.set.auto === 'yes') next(); };
+const ended = () => { if (nap.end) return fallAsleep(); if (S.set.auto === 'yes') next(); };
 function finish() { list.pos = list.items.length; drawQueue(); $('screen').replaceChildren(h('div', { className: 'msg' }, tx`Playlist zu Ende.`, list.q ? h('button', { className: 'btn', onclick: () => search(list.q, list.words) }, tx`Nochmal suchen`) : null, h('button', { className: 'btn main', onclick: surprise }, tx`Überrasch mich`))); }
 function drawQueue() {
   const l = list; if (!l) return; const neu = l.items.length > (l.shown || 0); l.shown = l.items.length;
@@ -151,6 +151,68 @@ $('go').onclick = () => { burst($('go'), '#ffcf33'); surprise(); }; $('box').onc
 $('open').onclick = () => cur && window.open(cur.page, '_blank', 'noopener');
 $('never').onclick = () => { const s = cur && S.sources.find(x => cur.from && sid(x) === cur.from.id); if (!s) return; s.on = false; save(); retune(); toast(tx`${tr(s.name)} ist aus. Unter „Quellen“ kannst du sie wieder anschalten.`); next(); };
 
+/* ---------- Müll ---------- */
+$('trash').onclick = () => {
+  const v = cur; if (!v) return; burst($('trash'), '#b9a9d6'); markTrash(v);
+  const had = ['likes', 'later'].filter(k => inList(k)), { play: _, ended: __, ...keep } = v; for (const k of had) S[k] = S[k].filter(x => x.key !== v.key); save();
+  if (list) list.items = list.items.filter((x, i) => i <= list.pos || !isTrash(x));
+  toast(tx`Weg damit. Das Video kommt nicht wieder.`, tx`Rückgängig`, () => { markTrash(v, false); for (const k of had) S[k] = [keep, ...S[k]]; save(); marks(); toast(tx`Ist wieder erlaubt.`); });
+  next();
+};
+
+/* ---------- Schlaf-Timer ---------- */
+const nap = { at: 0, end: false, tick: 0 };
+const FADE = 40; // Sekunden zum Ausblenden
+function dim(x) { // x: 1 = normal, 0 = still und dunkel
+  $('dim').style.opacity = (1 - x) * .92; const m = $('screen').querySelector('video'); if (m) m.volume = x;
+  else { const i = $('screen').querySelector('iframe'); if (i && cur && cur.kind === 'yt') i.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [Math.round(x * 100)] }), 'https://www.youtube.com'); }
+}
+function setNap(v) {
+  clearInterval(nap.tick); if (nap.at) dim(1); nap.at = 0; nap.end = v === 'end'; $('more').classList.toggle('on', v !== '0');
+  if (+v) { nap.at = Date.now() + v * 60000; nap.tick = setInterval(() => { const left = (nap.at - Date.now()) / 1000; if (left <= 0) fallAsleep(); else if (left < FADE) dim(left / FADE); }, 500); }
+}
+function fallAsleep() {
+  const v = cur, m = $('screen').querySelector('video'), at = m && !m.ended ? m.currentTime : 0, done = m ? m.ended : v && v.ended; if (m) m.pause();
+  setNap('0'); $('sleep').value = '0'; $('dim').style.opacity = 0; ticket++;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  $('screen').replaceChildren(h('div', { className: 'msg' }, tx`Gute Nacht.`, h('button', { className: 'btn main', onclick: () => { if (!v || done) return next(); play(v); const n = $('screen').querySelector('video'); if (n && at) n.addEventListener('loadedmetadata', () => { n.currentTime = at; }, { once: true }); } }, tx`Weiterschauen`)));
+}
+$('sleep').onchange = e => { const o = e.target; setNap(o.value); toast(o.value === '0' ? tx`Schlaf-Timer ist aus.` : o.value === 'end' ? tx`Nach diesem Video ist Schluss.` : tx`Die Box blendet nach dieser Zeit sanft aus: ${o.selectedOptions[0].text}.`); };
+
+/* ---------- Teilen-Karte ---------- */
+let port = null; // Leitung zur Android-Hülle, kommt beim Start
+addEventListener('message', e => { if (!port && NATIVE && e.data === 'bb-port' && !e.source && e.ports[0]) port = e.ports[0]; });
+async function picture(url) {
+  if (!url) return null; const c = new AbortController(), t = setTimeout(() => c.abort(), 3000);
+  try { const r = await (NATIVE ? fetch('/proxy?u=' + enc(url), { headers: { 'X-BB': '1' }, signal: c.signal }) : fetch(url, { signal: c.signal, credentials: 'omit' })); return r.ok ? await createImageBitmap(new Blob([await r.arrayBuffer()])) : null; }
+  catch { return null; } finally { clearTimeout(t); }
+}
+async function shareCard(v) {
+  const W = 1080, H = 1080, c = h('canvas', { width: W, height: H }), g = c.getContext('2d'), col = tone(topicOf(v)), img = await picture(v.poster), F = 'system-ui, Roboto, sans-serif';
+  g.fillStyle = '#1b1030'; g.fillRect(0, 0, W, H);
+  const ball = (x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#ffffff99'; g.beginPath(); g.arc(x - r * .35, y - r * .42, r * .13, 0, 7); g.fill(); };
+  ball(50, 1050, 84, '#ff7a90'); ball(985, 1040, 60, '#6cb2ff');
+  g.save(); g.beginPath(); g.roundRect(60, 60, 960, 540, 44); g.clip(); g.fillStyle = col; g.fillRect(60, 60, 960, 540);
+  if (img) { const k = Math.max(960 / img.width, 540 / img.height), w = img.width * k, z = img.height * k; g.drawImage(img, 540 - w / 2, 330 - z / 2, w, z); }
+  g.restore(); ball(1030, 606, 54, '#4fe0c8'); ball(540, 330, 78, '#ffcf33'); g.fillStyle = '#2a1a00'; g.beginPath(); g.moveTo(516, 290); g.lineTo(516, 370); g.lineTo(584, 330); g.fill();
+  const rtl = /^[^\p{L}]*[\u0590-\u08ff]/u.test(v.title); g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = rtl ? 'right' : 'left'; const X = rtl ? 960 : 70;
+  g.fillStyle = '#f8f3ff'; g.font = `800 58px ${F}`; const lines = ['']; // Titel auf höchstens drei Zeilen
+  for (const w of v.title.split(' ').flatMap(w => g.measureText(w).width > 800 ? [...w] : [w + ' '])) { if (g.measureText(lines.at(-1) + w).width > 850) lines.push(w); else lines[lines.length - 1] += w; }
+  if (lines.length > 3) { lines.length = 3; lines[2] = lines[2].trimEnd().slice(0, -1) + '…'; }
+  lines.forEach((l, i) => g.fillText(l.trimEnd(), X, 700 + i * 70));
+  g.fillStyle = '#b9a9d6'; g.font = `500 36px ${F}`; let by = [v.by, /^(ia|ccc|nasa)$/.test(v.kind) && v.year].filter(Boolean).join(' · '); while (g.measureText(by).width > 850) by = by.slice(0, -2).trimEnd() + '…'; g.fillText(by, X, 700 + lines.length * 70);
+  g.direction = 'ltr'; g.textAlign = 'center'; g.fillStyle = '#ffcf33'; g.font = `700 34px ${F}`; g.fillText(tx`Gefunden mit Bubble-Breaker`, 560, 1030);
+  return c;
+}
+$('share').onclick = async () => {
+  const v = cur; if (!v) return; pop($('share'));
+  const c = await shareCard(v), text = `${v.title}\n${v.page}\n\n${tx`Gefunden mit Bubble-Breaker`}`;
+  if (port) return port.postMessage(JSON.stringify({ image: c.toDataURL('image/jpeg', .88).split(',')[1], text }));
+  const file = new File([await new Promise(r => c.toBlob(r, 'image/jpeg', .88))], 'bubble-breaker.jpg', { type: 'image/jpeg' }), data = { files: [file], text };
+  try { if (navigator.canShare && navigator.canShare(data)) return await navigator.share(data); } catch (e) { if (e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(file); h('a', { href: url, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(url), 9000); toast(tx`Die Karte wurde als Bild gespeichert.`);
+};
+
 /* ---------- KI-Einordnung ---------- */
 async function explain(quiet) {
   const v = cur; if (!v) return;
@@ -173,7 +235,7 @@ $('ui').value = S.set.ui; $('ui').onchange = e => { S.set.ui = e.target.value; s
 
 /* ---------- Gefällt mir -> Kette ---------- */
 const inList = k => !!cur && S[k].some(l => l.key === cur.key);
-function marks() { for (const [k, id, on, off] of [['likes', 'like', tx`Gemocht`, tx`Gefällt mir`], ['later', 'later', tx`Gespeichert`, tx`Später`]]) { const l = inList(k), b = $(id); b.disabled = !cur; b.setAttribute('aria-pressed', l); b.lastElementChild.textContent = l ? on : off; } }
+function marks() { for (const [k, id, on, off] of [['likes', 'like', tx`Gemocht`, tx`Mag ich`], ['later', 'later', tx`Gespeichert`, tx`Später`]]) { const l = inList(k), b = $(id); b.disabled = !cur; b.setAttribute('aria-pressed', l); b.lastElementChild.textContent = l ? on : off; } $('trash').disabled = $('share').disabled = !cur; }
 function toggle(k) { const was = inList(k), { play: _, ended: __, ...keep } = cur; S[k] = was ? S[k].filter(l => l.key !== cur.key) : [keep, ...S[k]]; save(); marks(); return !was; }
 const pop = e => move(e, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 300 });
 $('later').onclick = () => { pop($('later')); if (cur && toggle('later')) toast(tx`Liegt unter „Gemerkt“ für später.`); };
@@ -200,9 +262,9 @@ const card = s => h('div', { className: 'item' }, thumb(s.poster), h('button', {
 /* ---------- Quellen ---------- */
 function drawSources() {
   const row = s => h('div', { className: 'item' },
-    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, tr(s.note || ''))),
+    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, luck(s) < 1 ? tx`Oft Müll, kommt seltener` : tr(s.note || ''))),
     s.preset ? null : h('button', { className: 'ib', 'aria-label': tx`${tr(s.name)} entfernen`, onclick: () => { S.sources = S.sources.filter(x => x !== s); save(); retune(); drawSources(); } }, icon('x')),
-    h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
+    h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
   const own = S.sources.filter(s => !s.preset), pre = S.sources.filter(s => s.preset);
   $('mine').replaceChildren(...(own.length ? [h('h2', {}, tx`Von dir`), ...own.map(row)] : []), h('h2', {}, tx`Von Anfang an dabei`), ...pre.map(row));
 }
@@ -216,6 +278,7 @@ $('keyform').onsubmit = async e => { e.preventDefault(); $('keynote').textConten
 $('keyoff').onclick = () => { dropYtKey(); keyState(tx`Schlüssel ist gelöscht.`); retune(); drawSources(); }; keyState();
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
 const goText = () => { const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; };
+for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
 for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'aimode']) { const f = k === 'aimode' ? 'ai' : k; $(k).value = S.set[f]; $(k).onchange = e => { S.set[f] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (!/^(mode|auto|aimode)$/.test(k)) retune(); }; }
 
 const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); };
@@ -241,7 +304,7 @@ function drawTopics() {
     try { const l = await discover(words); if (t === topicT) $('found').replaceChildren(...(l.length ? l.map(card) : [h('p', { className: 'note' }, tx`Hier ist gerade nichts dabei. Probier ein anderes Thema.`)])); if (t === topicT) cascade($('found')); }
     catch (e) { if (t === topicT) $('found').replaceChildren(h('p', { className: 'note' }, why(e))); }
   };
-  const words = t => S.set.lang === 'de' ? [t[0]] : t;
+  const words = topicWords;
   const r = h('button', { 'aria-pressed': 'false', onclick: () => run(r, words(pickOne(TOPICS))) }, tx`Zufälliges Thema`);
   $('topics').append(r, ...shuffle(TOPICS).slice(0, 11).map(t => { const b = h('button', { 'aria-pressed': 'false', onclick: () => run(b, words(t)) }, tr(t[0])); return b; }));
   r.click();
