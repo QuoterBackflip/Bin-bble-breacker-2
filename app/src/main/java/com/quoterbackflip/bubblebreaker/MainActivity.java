@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
 import android.util.Base64;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -25,6 +26,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
@@ -62,12 +64,14 @@ public class MainActivity extends Activity {
     private WebMessagePort port;
     private AppUpdateManager updates;
     private Support support;
+    private boolean tv;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         updates = AppUpdateManagerFactory.create(this);
         support = new Support(this, script -> { if (ready) web.evaluateJavascript(script, null); });
+        tv = getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF1B1030);
         web = new WebView(this);
@@ -94,7 +98,8 @@ public class MainActivity extends Activity {
         // Ab Android 16 ruft das System onBackPressed() nicht mehr auf.
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         takeShare(getIntent());
-        web.loadUrl("https://" + HOST + "/index.html");
+        web.loadUrl("https://" + HOST + "/index.html" + (tv ? "?tv" : ""));
+        web.requestFocus();
     }
 
     private void takeShare(Intent i) {
@@ -120,6 +125,7 @@ public class MainActivity extends Activity {
     }
 
     private void openOutside(Uri u) {
+        if (tv) return; // Fernseher haben keinen Browser
         String scheme = u.getScheme();
         if ("mailto".equals(scheme)) {
             try { startActivity(new Intent(Intent.ACTION_SENDTO, u)); }
@@ -172,6 +178,7 @@ public class MainActivity extends Activity {
         try {
             JSONObject o = new JSONObject(json);
             if (o.has("update")) { startUpdate(false); return; }
+            if (o.has("keyboard")) { getSystemService(InputMethodManager.class).showSoftInput(web, 0); return; }
             if (o.has("tip")) { support.buy(o.getString("tip")); return; }
             byte[] jpg = Base64.decode(o.getString("image"), Base64.DEFAULT);
             try (FileOutputStream out = new FileOutputStream(CardProvider.file(this))) { out.write(jpg); }
@@ -183,6 +190,28 @@ public class MainActivity extends Activity {
             i.setClipData(ClipData.newRawUri("", uri));
             startActivity(Intent.createChooser(i, null));
         } catch (Exception ignored) { }
+    }
+
+    /** Medientasten der Fernbedienung. Pfeile, OK und Zurück kommen von selbst in der Oberfläche an. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        String k = tv && ready ? mediaKey(e.getKeyCode()) : null;
+        if (k == null) return super.dispatchKeyEvent(e);
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (e.getRepeatCount() == 0 || k.equals("fwd") || k.equals("rew"))) web.evaluateJavascript("BB.key('" + k + "')", null);
+        return true;
+    }
+
+    private static String mediaKey(int code) {
+        switch (code) {
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: return "toggle";
+            case KeyEvent.KEYCODE_MEDIA_PLAY: return "play";
+            case KeyEvent.KEYCODE_MEDIA_PAUSE: case KeyEvent.KEYCODE_MEDIA_STOP: return "pause";
+            case KeyEvent.KEYCODE_MEDIA_NEXT: case KeyEvent.KEYCODE_CHANNEL_UP: return "next";
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS: case KeyEvent.KEYCODE_CHANNEL_DOWN: return "prev";
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: return "fwd";
+            case KeyEvent.KEYCODE_MEDIA_REWIND: return "rew";
+            default: return null;
+        }
     }
 
     private class Client extends WebViewClient {
