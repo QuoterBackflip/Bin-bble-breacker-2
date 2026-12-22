@@ -2,6 +2,8 @@ name: APK bauen
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -10,9 +12,29 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      # Das Geheimnis SIGNIERUNG enthält Passwort und Schlüssel in einer Zeile: passwort|schlüssel
+      - name: Schlüssel bereitlegen
+        id: key
+        env:
+          SIGNIERUNG: ${{ secrets.SIGNIERUNG }}
+        run: |
+          if [ -z "$SIGNIERUNG" ]; then echo "name=bubble-breaker-test" >> "$GITHUB_OUTPUT"; echo "::warning::Kein Release-Schluessel hinterlegt, gebaut wird mit dem Test-Schluessel"; exit 0; fi
+          CLEAN="$(printf %s "$SIGNIERUNG" | tr -d '[:space:]')"
+          echo "::add-mask::${CLEAN%%|*}"
+          printf %s "${CLEAN#*|}" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "RELEASE_PASSWORD=${CLEAN%%|*}" >> "$GITHUB_ENV"
+          echo "name=bubble-breaker-release" >> "$GITHUB_OUTPUT"
+      - run: chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Signatur zeigen
+        run: $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs app/build/outputs/apk/release/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: bubble-breaker-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: ${{ steps.key.outputs.name }}-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.key.outputs.name }}-playstore
+          path: app/build/outputs/bundle/release/*.aab
           if-no-files-found: error

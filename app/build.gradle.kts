@@ -5,17 +5,31 @@ val build = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt()
 
 android {
     namespace = "com.quoterbackflip.bubblebreaker"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.quoterbackflip.bubblebreaker"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1000 + build
         versionName = "1.%02d.%02d".format(build / 100, build % 100)
     }
-    // Fester Test-Schlüssel: gleiche Signatur bei jedem Bau. Für den Play Store braucht es später einen eigenen, geheimen.
-    signingConfigs { getByName("debug") {
-        storeFile = file("test.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android"
+    signingConfigs {
+        // Nur zum Ausprobieren, solange der geheime Schlüssel nicht hinterlegt ist
+        getByName("debug") { storeFile = file("test.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" }
+        // Geheimer Release-Schlüssel: liegt nie im Projekt, GitHub reicht ihn beim Bauen herein
+        create("release") {
+            System.getenv("RELEASE_KEYSTORE")?.let { storeFile = file(it) }
+            storePassword = System.getenv("RELEASE_PASSWORD"); keyAlias = "bubblebreaker"; keyPassword = System.getenv("RELEASE_PASSWORD")
+        }
+    }
+    buildTypes { getByName("release") {
+        isMinifyEnabled = false
+        signingConfig = signingConfigs.getByName(if (System.getenv("RELEASE_KEYSTORE") != null) "release" else "debug")
     } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    // Fragt den Play Store nach einer neueren Version
+    implementation("com.google.android.play:app-update:2.1.0")
 }

@@ -210,7 +210,10 @@ const MORE_KEYS = [
 "80er",
 "90er",
 "2000er",
-"2010er"
+"2010er",
+"Fehler melden",
+"Eine neue Version ist da.",
+"Aktualisieren"
 ];
 const MORE = {
 ar: [
@@ -423,7 +426,10 @@ ar: [
 "الثمانينيات",
 "التسعينيات",
 "الألفينات",
-"عقد 2010"
+"عقد 2010",
+"الإبلاغ عن خطأ",
+"يتوفر إصدار جديد.",
+"تحديث"
 ],
 es: [
 "Buscar",
@@ -635,7 +641,10 @@ es: [
 "Años 80",
 "Años 90",
 "Años 2000",
-"Años 2010"
+"Años 2010",
+"Informar de un error",
+"Hay una nueva versión.",
+"Actualizar"
 ],
 fr: [
 "Chercher",
@@ -847,7 +856,10 @@ fr: [
 "Années 80",
 "Années 90",
 "Années 2000",
-"Années 2010"
+"Années 2010",
+"Signaler un problème",
+"Une nouvelle version est disponible.",
+"Mettre à jour"
 ],
 hi: [
 "खोजें",
@@ -1059,7 +1071,10 @@ hi: [
 "1980 का दशक",
 "1990 का दशक",
 "2000 का दशक",
-"2010 का दशक"
+"2010 का दशक",
+"गड़बड़ी बताएँ",
+"नया संस्करण आ गया है।",
+"अपडेट करें"
 ],
 id: [
 "Cari",
@@ -1271,7 +1286,10 @@ id: [
 "1980-an",
 "1990-an",
 "2000-an",
-"2010-an"
+"2010-an",
+"Laporkan masalah",
+"Ada versi baru.",
+"Perbarui"
 ],
 it: [
 "Cerca",
@@ -1483,7 +1501,10 @@ it: [
 "Anni 80",
 "Anni 90",
 "Anni 2000",
-"Anni 2010"
+"Anni 2010",
+"Segnala un problema",
+"È disponibile una nuova versione.",
+"Aggiorna"
 ],
 ja: [
 "検索",
@@ -1695,7 +1716,10 @@ ja: [
 "1980 年代",
 "1990 年代",
 "2000 年代",
-"2010 年代"
+"2010 年代",
+"問題を報告",
+"新しいバージョンがあります。",
+"更新"
 ],
 ko: [
 "검색",
@@ -1907,7 +1931,10 @@ ko: [
 "1980년대",
 "1990년대",
 "2000년대",
-"2010년대"
+"2010년대",
+"오류 신고",
+"새 버전이 나왔어요.",
+"업데이트"
 ],
 pl: [
 "Szukaj",
@@ -2119,7 +2146,10 @@ pl: [
 "Lata 80.",
 "Lata 90.",
 "Lata 2000.",
-"Lata 2010."
+"Lata 2010.",
+"Zgłoś błąd",
+"Jest nowa wersja.",
+"Aktualizuj"
 ],
 pt: [
 "Buscar",
@@ -2331,7 +2361,10 @@ pt: [
 "Anos 80",
 "Anos 90",
 "Anos 2000",
-"Anos 2010"
+"Anos 2010",
+"Relatar um problema",
+"Há uma nova versão.",
+"Atualizar"
 ],
 ru: [
 "Найти",
@@ -2543,7 +2576,10 @@ ru: [
 "80-е",
 "90-е",
 "2000-е",
-"2010-е"
+"2010-е",
+"Сообщить об ошибке",
+"Вышла новая версия.",
+"Обновить"
 ],
 tr: [
 "Ara",
@@ -2755,7 +2791,10 @@ tr: [
 "1980’ler",
 "1990’lar",
 "2000’ler",
-"2010’lar"
+"2010’lar",
+"Hata bildir",
+"Yeni sürüm hazır.",
+"Güncelle"
 ],
 zh: [
 "搜索",
@@ -2967,6 +3006,9 @@ zh: [
 "1980 年代",
 "1990 年代",
 "2000 年代",
-"2010 年代"
+"2010 年代",
+"报告问题",
+"有新版本。",
+"更新"
 ],
 };

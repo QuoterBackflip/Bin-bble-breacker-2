@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -25,6 +26,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
+import android.window.OnBackInvokedDispatcher;
+
+import com.google.android.play.core.appupdate.AppUpdateManager;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.appupdate.AppUpdateOptions;
+import com.google.android.play.core.install.model.AppUpdateType;
+import com.google.android.play.core.install.model.UpdateAvailability;
 
 import org.json.JSONObject;
 
@@ -51,10 +60,12 @@ public class MainActivity extends Activity {
     private boolean ready;
     private String pendingShare;
     private WebMessagePort port;
+    private AppUpdateManager updates;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        updates = AppUpdateManagerFactory.create(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF1B1030);
         web = new WebView(this);
@@ -78,6 +89,8 @@ public class MainActivity extends Activity {
         s.setSupportMultipleWindows(true);
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
+        // Ab Android 16 ruft das System onBackPressed() nicht mehr auf.
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         takeShare(getIntent());
         web.loadUrl("https://" + HOST + "/index.html");
     }
@@ -106,6 +119,11 @@ public class MainActivity extends Activity {
 
     private void openOutside(Uri u) {
         String scheme = u.getScheme();
+        if ("mailto".equals(scheme)) {
+            try { startActivity(new Intent(Intent.ACTION_SENDTO, u)); }
+            catch (ActivityNotFoundException e) { Toast.makeText(this, u.getSchemeSpecificPart().split("\\?")[0], Toast.LENGTH_LONG).show(); }
+            return;
+        }
         if (!"https".equals(scheme) && !"http".equals(scheme)) return;
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }
     }
@@ -121,9 +139,36 @@ public class MainActivity extends Activity {
         web.postWebMessage(new WebMessage("bb-port", new WebMessagePort[]{ports[1]}), Uri.parse("https://" + HOST));
     }
 
+    private String versionName() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; }
+    }
+
+    /** Neuere Version im Play Store? Dann zeigt die Oberfläche einen Hinweis. Außerhalb des Play Stores passiert nichts. */
+    private void checkUpdate() {
+        updates.getAppUpdateInfo().addOnSuccessListener(info -> {
+            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE))
+                web.evaluateJavascript("BB.update()", null);
+        });
+    }
+
+    private void startUpdate(boolean onlyResume) {
+        updates.getAppUpdateInfo().addOnSuccessListener(info -> {
+            int state = info.updateAvailability();
+            if (state == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS || !onlyResume && state == UpdateAvailability.UPDATE_AVAILABLE)
+                updates.startUpdateFlow(info, this, AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE));
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startUpdate(true);
+    }
+
     private void share(String json) {
         try {
             JSONObject o = new JSONObject(json);
+            if (o.has("update")) { startUpdate(false); return; }
             byte[] jpg = Base64.decode(o.getString("image"), Base64.DEFAULT);
             try (FileOutputStream out = new FileOutputStream(CardProvider.file(this))) { out.write(jpg); }
             Uri uri = CardProvider.uri(this);
@@ -150,7 +195,9 @@ public class MainActivity extends Activity {
         public void onPageFinished(WebView v, String url) {
             if (!ready) openPort();
             ready = true;
+            web.evaluateJavascript("BB.version(" + JSONObject.quote(versionName()) + ")", null);
             flushShare();
+            checkUpdate();
         }
 
         @Override
@@ -272,7 +319,9 @@ public class MainActivity extends Activity {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onBackPressed() {
+    public void onBackPressed() { goBack(); }
+
+    private void goBack() {
         web.evaluateJavascript("BB.back()", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
     }
 

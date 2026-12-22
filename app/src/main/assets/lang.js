@@ -74,6 +74,9 @@ const EN = {// Oberfläche
 'Die Box blendet nach dieser Zeit sanft aus: {}.':'The box will gently fade out after {}.',
 'Gefunden mit Bubble-Breaker':'Found with Bubble-Breaker',
 'Die Karte wurde als Bild gespeichert.':'The card was saved as an image.',
+'Fehler melden':'Report a problem',
+'Eine neue Version ist da.':'A new version is available.',
+'Aktualisieren':'Update',
 'Weltraum':'Space','Meer':'Ocean','Musik':'Music','Geschichte':'History','Handwerk':'Crafts','Tiere':'Animals','Trickfilm':'Animation','Kochen':'Cooking','Technik':'Tech','Reisen':'Travel','Kunst':'Art','Natur':'Nature','Eisenbahn':'Railway','Garten':'Garden','Philosophie':'Philosophy','Retro-Spiele':'Retro games','Fotografie':'Photography','Fahrrad':'Cycling','Theater':'Theatre','Kurzfilm':'Short film','Wissenschaft':'Science','Stadt':'City','Berge':'Mountains','Interview':'Interviews'
 };
 // Fehlt in einer Sprache etwas, steht es auf Englisch da.

@@ -72,6 +72,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 [dir=rtl] #box svg{transform:scaleX(-1)}[dir=rtl] #era::-webkit-slider-runnable-track{background:linear-gradient(270deg,var(--pop) var(--p),var(--line) var(--p))}[dir=rtl] .i{font-family:Georgia,serif}
 :lang(hi) #go,:lang(ar) #go{line-height:1.35}
 #go{padding:0 14px}.tools span,nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ver{color:var(--mute)}
 #skip{display:none}
 #stage:fullscreen{aspect-ratio:auto;width:100%;height:100%;margin:0}
 #stage:fullscreen #skip{display:block;position:absolute;top:14px;inset-inline-end:14px;background:#1b1030cc;border-radius:12px;padding:10px 16px;font-weight:700;z-index:2}
@@ -168,6 +169,7 @@ nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] svg
     <div class="opt" data-info><div class="line"><label for="lang">Videosprache</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="lang"></select></div><p class="info" hidden>Die App sucht dann mit Wörtern in dieser Sprache. Quellen, die keine Sprache angeben, setzen so lange aus. Deine eigenen YouTube-Kanäle und Feeds laufen weiter.</p></div>
     <h2>App</h2>
     <div class="opt" data-info><div class="line"><label for="ui">Sprache</label><select id="ui"><option value="auto">Wie das Handy</option></select></div></div>
+    <div class="opt"><div class="line"><button id="mail" class="tap" style="flex:1">Fehler melden</button><small id="ver" class="sub"></small></div></div>
   </section>
 </main>
 <nav id="nav"><button data-v="zufall" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2z" fill="currentColor"/></svg><span>Zufall</span></button><button data-v="quellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Quellen</span></button><button data-v="entdecken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="14.5" r="5"/><circle cx="16.5" cy="7.5" r="3.5"/><circle cx="18" cy="17.5" r="1.8"/></svg><span>Entdecken</span></button><button data-v="gemerkt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16L12 16l-5.5 4z"/></svg><span>Gemerkt</span></button><button data-v="optionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg><span>Optionen</span></button></nav>

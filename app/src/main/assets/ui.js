@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 function h(t, p, ...k) { const e = document.createElement(t); for (const [a, b] of Object.entries(p || {})) { if (a.startsWith('on')) e.addEventListener(a.slice(2), b); else if (a in e && a !== 'role') e[a] = b; else e.setAttribute(a, b); } e.append(...k.filter(x => x != null)); return e; }
-let toastT; const toast = (m, act, fn) => { $('toast').replaceChildren(h('span', {}, m), ...(act ? [h('button', { onclick: () => { $('toast').hidden = true; fn(); } }, act)] : [])); $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, act ? 7000 : 3800); };
+let toastT; const toast = (m, act, fn, ms = act ? 7000 : 3800) => { $('toast').replaceChildren(h('span', {}, m), ...(act ? [h('button', { onclick: () => { $('toast').hidden = true; fn(); } }, act)] : [])); $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, ms); };
 const why = e => e instanceof Hint ? e.message : tx`Das hat nicht geklappt. Die Seite antwortet gerade nicht.`;
 const mins = d => !d ? '' : d < 60 ? tx`${d} Sek.` : tx`${Math.round(d / 60)} Min.`;
 let cur = null, ticket = 0;
@@ -301,8 +301,12 @@ function drawSaved() {
       h('button', { className: 'ib', 'aria-label': tx`${v.title} entfernen`, onclick: () => { S[k] = S[k].filter(x => x !== v); save(); drawSaved(); marks(); } }, icon('x'))))] : [h('p', { className: 'sub' }, empty)])];
   $('saved').replaceChildren(...part('later', tx`Später ansehen`, tx`Noch nichts gespeichert.`), ...part('likes', tx`Gefällt mir`, tx`Noch nichts dabei.`));
 }
+const SUPPORT = 'tibetania5@gmail.com'; let version = '';
+$('mail').onclick = () => { location.href = `mailto:${SUPPORT}?subject=${enc(`Bubble-Breaker ${version}`.trim())}&body=${enc('\n\n---\n' + navigator.userAgent + '\n' + LANG)}`; };
 /* von der Android-Hülle aufgerufen */
 window.BB = {
+  version(v) { version = v; $('ver').textContent = v; },
+  update() { toast(tx`Eine neue Version ist da.`, tx`Aktualisieren`, () => port && port.postMessage('{"update":true}'), 20000); },
   share(t) { show('quellen'); addLink(t); },
   back() { if (document.fullscreenElement) { document.exitFullscreen(); return true; } if ($('v-zufall').hidden) { show('zufall'); return true; } if (!$('watch').hidden) { goBox(); return true; } return false; },
   pause() { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }

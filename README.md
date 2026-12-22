@@ -7,6 +7,6 @@ Zufällige Videos aus selbst gewählten Quellen, ohne Algorithmus. Eigenständig
 - `app/src/main/assets/ui.js`, `index.html`: Oberfläche
 - `app/src/main/java/…/MainActivity.java`: Android-Hülle (Datenabruf, Vollbild, Teilen)
 
-APK: Bei jedem Hochladen baut GitHub sie automatisch. Unter **Actions → APK bauen → bubble-breaker-apk** herunterladen.
+APK: Bei jedem Hochladen baut GitHub sie automatisch. Unter **Actions → APK bauen** herunterladen: `…-apk` fürs Handy, `…-playstore` für den Play Store.
 Gemerkte Videos sind nur Links; es wird nichts heruntergeladen.
-`app/test.keystore` ist nur ein Test-Schlüssel, nicht für den Play Store verwenden.
+Signiert wird mit dem geheimen Schlüssel aus dem GitHub-Geheimnis `SIGNIERUNG`. Fehlt es, wird mit `app/test.keystore` nur zum Testen gebaut.
