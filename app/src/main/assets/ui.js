@@ -75,7 +75,7 @@ async function subtitles(v, m) { // läuft nebenher, das Video wartet nicht dara
   } catch {}
 }
 function play(v) {
-  cur = v; S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); if (v.from) junkOf(v.from.id).n++; save();
+  cur = v; began = Date.now(); S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); if (v.from) junkOf(v.from.id).n++; save();
   watching();
   if (v.play.src) {
     const m = h('video', { controls: true, controlslist: 'nofullscreen', autoplay: true, playsInline: true, poster: v.poster || '' });
@@ -99,7 +99,8 @@ function play(v) {
 // list: { items, pos, max (0 = endlos), run, err }. Wird im Hintergrund aufgefüllt, während das erste Video schon läuft.
 let list = null;
 const AHEAD = 4;
-const total = l => l.items.reduce((a, v) => a + (v.dur || 0), 0);
+const total = l => l.items.reduce((a, v) => a + (v.dur || 0) - (v.lost || 0), 0); // lost: übersprungene Sekunden
+const skipped = (l, to = l.items.length) => l.items.slice(0, to).filter(v => v.passed).length;
 const fresh = () => ({ items: [], pos: -1, drop: [], max: timed() ? 0 : +S.set.count, mins: timed() ? +S.set.count.slice(1) : 0 });
 async function fill(l) {
   if (l.run || l.fixed) return; l.run = true;
@@ -140,13 +141,25 @@ async function step(pos) {
   if (!v.play) { try { v = l.items[pos] = { ...v, play: await resolve(v) }; } catch { if (t !== ticket) return; toast(tx`„${v.title}“ ist nicht mehr abrufbar.`); return step(pos + 1); } if (t !== ticket) return; }
   play(v); fill(l); drawQueue();
 }
-const next = () => list ? step(list.pos + 1) : surprise();
-const ended = () => { if (nap.end) return fallAsleep(); if (S.set.auto === 'yes') next(); };
+/* Übersprungenes zählt nicht: Für jedes weggewischte Video rückt ein neues nach. Von allein endet die Playlist nur, wenn wirklich geschaut wurde. */
+let began = 0;
+function pass(l) {
+  const v = l.items[l.pos]; if (l.fixed || !v || v.passed) return;
+  const m = $('screen').querySelector('video'), at = m ? m.currentTime : (Date.now() - began) / 1000, dur = v.dur || (m && isFinite(m.duration) ? m.duration : 0), last = l.max > 0 && l.pos >= l.max - 1;
+  if (!last && at >= (dur ? dur / 2 : 120)) return;
+  v.passed = true; if (l.mins) { v.lost = Math.max(0, dur - at, last ? 600 : 0); l.max = 0; l.drop = []; } else if (l.max) l.max++;
+}
+function next() {
+  const l = list; if (!l || l.pos >= l.items.length && (l.fixed || l.max && l.pos >= l.max)) return surprise(); // Ende erreicht: neue Überraschung
+  if (l.pos >= 0 && !l.items[l.pos]) return step(l.pos); // sucht noch
+  pass(l); return step(l.pos + 1);
+}
+const ended = () => { if (nap.end) return fallAsleep(); if (S.set.auto === 'yes') list ? step(list.pos + 1) : surprise(); };
 function finish() { list.pos = list.items.length; drawQueue(); $('screen').replaceChildren(h('div', { className: 'msg' }, tx`Playlist zu Ende.`, list.q ? h('button', { className: 'btn', onclick: () => search(list.q, list.words) }, tx`Nochmal suchen`) : null, h('button', { className: 'btn main', onclick: surprise }, tx`Überrasch mich`))); }
 function drawQueue() {
   const l = list; if (!l) return; const neu = l.items.length > (l.shown || 0); l.shown = l.items.length;
-  const rest = l.items.map((v, i) => [v, i]).filter(([, i]) => i > l.pos), left = l.max ? l.max - l.items.length : 0;
-  $('queue').replaceChildren(...(rest.length || l.run ? [h('h2', {}, !l.max && !l.fixed ? tx`Als Nächstes` : l.mins ? tx`Als Nächstes (${l.pos + 1} von ${l.items.length}, zusammen ${mins(total(l))})` : tx`Als Nächstes (${l.pos + 1} von ${l.max || l.items.length})`),
+  const rest = l.items.map((v, i) => [v, i]).filter(([, i]) => i > l.pos), left = l.max ? l.max - l.items.length : 0, gone = skipped(l), at = l.pos + 1 - skipped(l, l.pos);
+  $('queue').replaceChildren(...(rest.length || l.run ? [h('h2', {}, !l.max && !l.fixed ? tx`Als Nächstes` : l.mins ? tx`Als Nächstes (${at} von ${l.items.length - gone}, zusammen ${mins(total(l))})` : tx`Als Nächstes (${at} von ${(l.max || l.items.length) - gone})`),
     ...rest.map(([v, i]) => h('div', { className: 'item' }, thumb(v.poster), h('button', { className: 't tap', onclick: () => step(i) }, h('b', {}, v.title), h('small', {}, [v.by, mins(v.dur)].filter(Boolean).join(' · '))),
       h('button', { className: 'ib', 'aria-label': tx`${v.title} aus der Playlist nehmen`, onclick: () => { const k = l.items.indexOf(v); if (k > l.pos) l.items.splice(k, 1); if (l.mins && !l.q) { l.max = 0; l.drop = [v.key]; } if (l.fixed || l.q) { if (l.max) l.max = l.items.length; drawQueue(); } else fill(l), drawQueue(); } }, icon('x')))),
     l.run && l.mins && !l.max ? h('p', { className: 'note' }, tx`Weitere Videos werden gesucht …`) : l.run && left > 0 ? h('p', { className: 'note' }, left === 1 ? tx`Noch ein Video wird gesucht …` : tx`Noch ${left} werden gesucht …`) : null].filter(Boolean) : []));
@@ -159,7 +172,7 @@ function goFull() { const e = $('stage'); if (document.fullscreenElement || !e.r
 /* Wischen im Vollbild: hoch = nächstes, runter = voriges Video. Eingebettete Player behalten ihre Berührungen, dort gilt der Rand daneben. */
 let drag = null;
 const slide = (from, to, o) => move($('screen'), [{ transform: `translateY(${from})` }, { transform: `translateY(${to})` }], o);
-const canGo = up => up ? !$('screen').querySelector('.msg button') : !!list && list.pos > 0;
+const canGo = up => up || !!list && list.pos > 0;
 $('stage').addEventListener('touchstart', e => {
   hideHint(); drag = null; const p = e.touches[0]; if (!document.fullscreenElement || e.touches.length > 1) return;
   if (p.clientY < 24 || p.clientY > innerHeight - 24) return; // dort holt Android seine Leisten hervor

@@ -78,6 +78,7 @@ const EN = {// Oberfläche
 'Eine neue Version ist da.':'A new version is available.',
 'Aktualisieren':'Update',
 'Untertitel':'Subtitles',
+"Videos, die du überspringst, zählen nicht mit. Dafür kommt automatisch ein neues nach.":"Videos you skip don’t count. A new one is added automatically instead.",
 "Wisch nach oben für das nächste Video, nach unten für das vorige.":"Swipe up for the next video, down for the previous one.",
 "Wisch am Rand nach oben für das nächste Video, nach unten für das vorige.":"Swipe up along the edge for the next video, down for the previous one.",
 "Hoch: nächstes Video · Runter: Menü · Links und rechts: spulen · OK: Pause":"Up: next video \u00b7 Down: menu \u00b7 Left and right: seek \u00b7 OK: pause",
