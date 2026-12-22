@@ -77,6 +77,9 @@ const EN = {// Oberfläche
 'Fehler melden':'Report a problem',
 'Eine neue Version ist da.':'A new version is available.',
 'Aktualisieren':'Update',
+'Datenschutz':'Privacy',
+'Mit dem Schlüssel gelten die':'With the key, you accept the',
+'YouTube-Nutzungsbedingungen':'YouTube Terms of Service',
 'Weltraum':'Space','Meer':'Ocean','Musik':'Music','Geschichte':'History','Handwerk':'Crafts','Tiere':'Animals','Trickfilm':'Animation','Kochen':'Cooking','Technik':'Tech','Reisen':'Travel','Kunst':'Art','Natur':'Nature','Eisenbahn':'Railway','Garten':'Garden','Philosophie':'Philosophy','Retro-Spiele':'Retro games','Fotografie':'Photography','Fahrrad':'Cycling','Theater':'Theatre','Kurzfilm':'Short film','Wissenschaft':'Science','Stadt':'City','Berge':'Mountains','Interview':'Interviews'
 };
 // Fehlt in einer Sprache etwas, steht es auf Englisch da.
@@ -86,6 +89,6 @@ function tx(s, ...v) { const k = s.join('{}'); if (DICT && !(k in DICT)) console
 if (DICT) { // feste Texte der Seite
   document.documentElement.lang = LANG; if (LANG === 'ar') document.documentElement.dir = 'rtl';
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, n => /SCRIPT|STYLE/.test(n.parentNode.nodeName) ? 2 : 1);
-  for (let n; n = w.nextNode();) { const k = n.data.trim(); if (!k || k === 'i') continue; if (k in DICT) n.data = n.data.replace(k, () => DICT[k]); else console.warn('fehlt: ' + k); }
+  for (let n; n = w.nextNode();) { const k = n.data.trim(); if (!k || k === 'i' || k === '.') continue; if (k in DICT) n.data = n.data.replace(k, () => DICT[k]); else console.warn('fehlt: ' + k); }
   for (const e of document.querySelectorAll('[placeholder],[aria-label]')) for (const a of ['placeholder', 'aria-label']) { const k = e.getAttribute(a); if (k) { if (!(k in DICT)) console.warn('fehlt: ' + k); e.setAttribute(a, tr(k)); } }
 }

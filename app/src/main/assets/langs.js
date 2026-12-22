@@ -213,7 +213,10 @@ const MORE_KEYS = [
 "2010er",
 "Fehler melden",
 "Eine neue Version ist da.",
-"Aktualisieren"
+"Aktualisieren",
+"Datenschutz",
+"Mit dem Schlüssel gelten die",
+"YouTube-Nutzungsbedingungen"
 ];
 const MORE = {
 ar: [
@@ -429,7 +432,10 @@ ar: [
 "عقد 2010",
 "الإبلاغ عن خطأ",
 "يتوفر إصدار جديد.",
-"تحديث"
+"تحديث",
+"الخصوصية",
+"باستخدام المفتاح فإنك توافق على",
+"بنود خدمة YouTube"
 ],
 es: [
 "Buscar",
@@ -644,7 +650,10 @@ es: [
 "Años 2010",
 "Informar de un error",
 "Hay una nueva versión.",
-"Actualizar"
+"Actualizar",
+"Privacidad",
+"Con la clave aceptas las",
+"Condiciones del Servicio de YouTube"
 ],
 fr: [
 "Chercher",
@@ -859,7 +868,10 @@ fr: [
 "Années 2010",
 "Signaler un problème",
 "Une nouvelle version est disponible.",
-"Mettre à jour"
+"Mettre à jour",
+"Confidentialité",
+"Avec la clé, tu acceptes les",
+"Conditions d’utilisation de YouTube"
 ],
 hi: [
 "खोजें",
@@ -1074,7 +1086,10 @@ hi: [
 "2010 का दशक",
 "गड़बड़ी बताएँ",
 "नया संस्करण आ गया है।",
-"अपडेट करें"
+"अपडेट करें",
+"गोपनीयता",
+"कुंजी के साथ तुम ये मानते हो:",
+"YouTube की सेवा की शर्तें"
 ],
 id: [
 "Cari",
@@ -1289,7 +1304,10 @@ id: [
 "2010-an",
 "Laporkan masalah",
 "Ada versi baru.",
-"Perbarui"
+"Perbarui",
+"Privasi",
+"Dengan kunci ini kamu menyetujui",
+"Persyaratan Layanan YouTube"
 ],
 it: [
 "Cerca",
@@ -1504,7 +1522,10 @@ it: [
 "Anni 2010",
 "Segnala un problema",
 "È disponibile una nuova versione.",
-"Aggiorna"
+"Aggiorna",
+"Privacy",
+"Con la chiave accetti i",
+"Termini di servizio di YouTube"
 ],
 ja: [
 "検索",
@@ -1719,7 +1740,10 @@ ja: [
 "2010 年代",
 "問題を報告",
 "新しいバージョンがあります。",
-"更新"
+"更新",
+"プライバシー",
+"キーを使うと次に同意したことになります：",
+"YouTube 利用規約"
 ],
 ko: [
 "검색",
@@ -1934,7 +1958,10 @@ ko: [
 "2010년대",
 "오류 신고",
 "새 버전이 나왔어요.",
-"업데이트"
+"업데이트",
+"개인정보 보호",
+"키를 쓰면 다음에 동의하게 돼요:",
+"YouTube 서비스 약관"
 ],
 pl: [
 "Szukaj",
@@ -2149,7 +2176,10 @@ pl: [
 "Lata 2010.",
 "Zgłoś błąd",
 "Jest nowa wersja.",
-"Aktualizuj"
+"Aktualizuj",
+"Prywatność",
+"Używając klucza, akceptujesz",
+"Warunki korzystania z YouTube"
 ],
 pt: [
 "Buscar",
@@ -2364,7 +2394,10 @@ pt: [
 "Anos 2010",
 "Relatar um problema",
 "Há uma nova versão.",
-"Atualizar"
+"Atualizar",
+"Privacidade",
+"Com a chave, você aceita os",
+"Termos de Serviço do YouTube"
 ],
 ru: [
 "Найти",
@@ -2579,7 +2612,10 @@ ru: [
 "2010-е",
 "Сообщить об ошибке",
 "Вышла новая версия.",
-"Обновить"
+"Обновить",
+"Конфиденциальность",
+"Используя ключ, ты принимаешь",
+"Условия использования YouTube"
 ],
 tr: [
 "Ara",
@@ -2794,7 +2830,10 @@ tr: [
 "2010’lar",
 "Hata bildir",
 "Yeni sürüm hazır.",
-"Güncelle"
+"Güncelle",
+"Gizlilik",
+"Anahtarla şunları kabul edersin:",
+"YouTube Hizmet Şartları"
 ],
 zh: [
 "搜索",
@@ -3009,6 +3048,9 @@ zh: [
 "2010 年代",
 "报告问题",
 "有新版本。",
-"更新"
+"更新",
+"隐私",
+"使用密钥即表示你接受",
+"YouTube 服务条款"
 ],
 };

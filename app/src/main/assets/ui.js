@@ -303,6 +303,7 @@ function drawSaved() {
 }
 const SUPPORT = 'tibetania5@gmail.com'; let version = '';
 $('mail').onclick = () => { location.href = `mailto:${SUPPORT}?subject=${enc(`Bubble-Breaker ${version}`.trim())}&body=${enc('\n\n---\n' + navigator.userAgent + '\n' + LANG)}`; };
+$('privacy').onclick = () => window.open('https://github.com/QuoterBackflip/Bin-bble-breacker-2/blob/main/DATENSCHUTZ.md' + (LANG === 'de' ? '' : '#privacy-policy-for-bubble-breaker'), '_blank', 'noopener');
 /* von der Android-Hülle aufgerufen */
 window.BB = {
   version(v) { version = v; $('ver').textContent = v; },
