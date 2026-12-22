@@ -100,6 +100,7 @@ nav button{position:relative;min-width:0;padding:0;min-height:56px;display:grid;
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:color .2s}
 nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] svg{color:var(--popink)}
 #toast{position:fixed;left:16px;right:16px;bottom:82px;max-width:608px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:600;z-index:9}
+video::cue{font-size:150%}
 </style>
 </head>
 <body>
@@ -153,6 +154,7 @@ nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] svg
     <h2>Auswahl</h2>
     <div class="opt" data-info><div class="line"><label for="steer">Gegensteuern</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="steer"><option value="yes">An</option><option value="no">Aus</option></select></div><p class="info" hidden>Ist es an, bringt „Überrasch mich“ öfter Themen, die du sonst selten schaust. Ist es aus, entscheidet reiner Zufall.</p></div>
     <div class="opt" data-info><div class="line"><label for="lang">Videosprache</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="lang"></select></div><p class="info" hidden>Die App sucht dann mit Wörtern in dieser Sprache. Quellen, die keine Sprache angeben, setzen so lange aus. Deine eigenen YouTube-Kanäle und Feeds laufen weiter.</p></div>
+    <div class="opt" data-info><div class="line"><label for="subs">Untertitel</label><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button><select id="subs"><option value="yes">An</option><option value="no">Aus</option></select></div><p class="info" hidden>Bringt ein Video Untertitel mit, werden sie angezeigt, wenn es sie in deiner Sprache oder auf Englisch gibt. Übersetzt wird nichts. Viele Videos haben keine.</p></div>
     <h2>App</h2>
     <div class="opt" data-info><div class="line"><label for="ui">Sprache</label><select id="ui"><option value="auto">Wie das Handy</option></select></div></div>
     <div class="opt"><div class="line"><button id="mail" class="tap" style="flex:1">Fehler melden</button><small id="ver" class="sub"></small></div></div>

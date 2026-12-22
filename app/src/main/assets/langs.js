@@ -192,7 +192,9 @@ const MORE_KEYS = [
 "Aktualisieren",
 "Datenschutz",
 "YouTube-Nutzungsbedingungen",
-"YouTube verrät nicht, wie lang sie sind. Bei Playlists nach Zeit oder mit gewählter Videolänge fehlen sie deshalb."
+"YouTube verrät nicht, wie lang sie sind. Bei Playlists nach Zeit oder mit gewählter Videolänge fehlen sie deshalb.",
+"Untertitel",
+"Bringt ein Video Untertitel mit, werden sie angezeigt, wenn es sie in deiner Sprache oder auf Englisch gibt. Übersetzt wird nichts. Viele Videos haben keine."
 ];
 const MORE = {
 ar: [
@@ -387,7 +389,9 @@ ar: [
 "تحديث",
 "الخصوصية",
 "بنود خدمة YouTube",
-"لا يذكر YouTube مدتها، لذلك لا تظهر في القوائم المحددة بوقت أو عند اختيار مدة للفيديو."
+"لا يذكر YouTube مدتها، لذلك لا تظهر في القوائم المحددة بوقت أو عند اختيار مدة للفيديو.",
+"الترجمة النصية",
+"إذا كان الفيديو يحتوي على ترجمة نصية، فستظهر عند توفرها بلغتك أو بالإنجليزية. التطبيق لا يترجم شيئًا. كثير من الفيديوهات بلا ترجمة نصية."
 ],
 es: [
 "Buscar",
@@ -581,7 +585,9 @@ es: [
 "Actualizar",
 "Privacidad",
 "Condiciones del Servicio de YouTube",
-"YouTube no dice cuánto duran. Por eso no salen en listas por tiempo ni al elegir una duración."
+"YouTube no dice cuánto duran. Por eso no salen en listas por tiempo ni al elegir una duración.",
+"Subtítulos",
+"Si un vídeo trae subtítulos, se muestran cuando existen en tu idioma o en inglés. No se traduce nada. Muchos vídeos no tienen."
 ],
 fr: [
 "Chercher",
@@ -775,7 +781,9 @@ fr: [
 "Mettre à jour",
 "Confidentialité",
 "Conditions d’utilisation de YouTube",
-"YouTube n’indique pas leur durée. Elles manquent donc dans les playlists minutées ou quand tu choisis une durée."
+"YouTube n’indique pas leur durée. Elles manquent donc dans les playlists minutées ou quand tu choisis une durée.",
+"Sous-titres",
+"Si une vidéo a des sous-titres, ils s’affichent quand ils existent dans ta langue ou en anglais. Rien n’est traduit. Beaucoup de vidéos n’en ont pas."
 ],
 hi: [
 "खोजें",
@@ -969,7 +977,9 @@ hi: [
 "अपडेट करें",
 "गोपनीयता",
 "YouTube की सेवा की शर्तें",
-"YouTube उनकी लंबाई नहीं बताता। इसलिए समय वाली प्लेलिस्ट में या लंबाई चुनने पर वे नहीं आते।"
+"YouTube उनकी लंबाई नहीं बताता। इसलिए समय वाली प्लेलिस्ट में या लंबाई चुनने पर वे नहीं आते।",
+"सबटाइटल",
+"अगर वीडियो में सबटाइटल हैं, तो वे आपकी भाषा या अंग्रेज़ी में उपलब्ध होने पर दिखते हैं। कुछ भी अनुवाद नहीं किया जाता। कई वीडियो में सबटाइटल नहीं होते।"
 ],
 id: [
 "Cari",
@@ -1163,7 +1173,9 @@ id: [
 "Perbarui",
 "Privasi",
 "Persyaratan Layanan YouTube",
-"YouTube tidak memberi tahu durasinya. Karena itu video ini tidak muncul di playlist berdasarkan waktu atau saat durasi dipilih."
+"YouTube tidak memberi tahu durasinya. Karena itu video ini tidak muncul di playlist berdasarkan waktu atau saat durasi dipilih.",
+"Subtitel",
+"Jika video memiliki subtitel, subtitel ditampilkan bila tersedia dalam bahasamu atau bahasa Inggris. Tidak ada yang diterjemahkan. Banyak video tidak memilikinya."
 ],
 it: [
 "Cerca",
@@ -1357,7 +1369,9 @@ it: [
 "Aggiorna",
 "Privacy",
 "Termini di servizio di YouTube",
-"YouTube non dice quanto durano. Per questo mancano nelle playlist a tempo o se scegli una durata."
+"YouTube non dice quanto durano. Per questo mancano nelle playlist a tempo o se scegli una durata.",
+"Sottotitoli",
+"Se un video ha i sottotitoli, vengono mostrati quando sono disponibili nella tua lingua o in inglese. Non viene tradotto nulla. Molti video non ne hanno."
 ],
 ja: [
 "検索",
@@ -1551,7 +1565,9 @@ ja: [
 "更新",
 "プライバシー",
 "YouTube 利用規約",
-"YouTube は長さを教えてくれません。そのため、時間指定のプレイリストや動画の長さを選んだときには出ません。"
+"YouTube は長さを教えてくれません。そのため、時間指定のプレイリストや動画の長さを選んだときには出ません。",
+"字幕",
+"動画に字幕が付いていて、あなたの言語か英語のものがあれば表示します。翻訳は行いません。字幕のない動画も多くあります。"
 ],
 ko: [
 "검색",
@@ -1745,7 +1761,9 @@ ko: [
 "업데이트",
 "개인정보 보호",
 "YouTube 서비스 약관",
-"YouTube는 길이를 알려주지 않아요. 그래서 시간으로 만든 재생목록이나 길이를 고른 경우에는 나오지 않아요."
+"YouTube는 길이를 알려주지 않아요. 그래서 시간으로 만든 재생목록이나 길이를 고른 경우에는 나오지 않아요.",
+"자막",
+"동영상에 자막이 있으면 사용자의 언어나 영어로 제공될 때 표시됩니다. 번역은 하지 않습니다. 자막이 없는 동영상도 많습니다."
 ],
 pl: [
 "Szukaj",
@@ -1939,7 +1957,9 @@ pl: [
 "Aktualizuj",
 "Prywatność",
 "Warunki korzystania z YouTube",
-"YouTube nie podaje ich długości. Dlatego nie ma ich w playlistach na czas ani po wybraniu długości filmu."
+"YouTube nie podaje ich długości. Dlatego nie ma ich w playlistach na czas ani po wybraniu długości filmu.",
+"Napisy",
+"Jeśli film ma napisy, pojawiają się, gdy są dostępne w twoim języku lub po angielsku. Nic nie jest tłumaczone. Wiele filmów ich nie ma."
 ],
 pt: [
 "Buscar",
@@ -2133,7 +2153,9 @@ pt: [
 "Atualizar",
 "Privacidade",
 "Termos de Serviço do YouTube",
-"O YouTube não informa a duração. Por isso eles ficam fora das playlists por tempo ou quando você escolhe uma duração."
+"O YouTube não informa a duração. Por isso eles ficam fora das playlists por tempo ou quando você escolhe uma duração.",
+"Legendas",
+"Se um vídeo tiver legendas, elas aparecem quando existem no teu idioma ou em inglês. Nada é traduzido. Muitos vídeos não têm."
 ],
 ru: [
 "Найти",
@@ -2327,7 +2349,9 @@ ru: [
 "Обновить",
 "Конфиденциальность",
 "Условия использования YouTube",
-"YouTube не сообщает их длину. Поэтому их нет в плейлистах по времени и при выборе длины видео."
+"YouTube не сообщает их длину. Поэтому их нет в плейлистах по времени и при выборе длины видео.",
+"Субтитры",
+"Если у видео есть субтитры, они показываются, когда доступны на твоём языке или на английском. Ничего не переводится. У многих видео их нет."
 ],
 tr: [
 "Ara",
@@ -2521,7 +2545,9 @@ tr: [
 "Güncelle",
 "Gizlilik",
 "YouTube Hizmet Şartları",
-"YouTube uzunluklarını söylemez. Bu yüzden süreli listelerde veya video uzunluğu seçilince çıkmazlar."
+"YouTube uzunluklarını söylemez. Bu yüzden süreli listelerde veya video uzunluğu seçilince çıkmazlar.",
+"Altyazılar",
+"Videonun altyazısı varsa, senin dilinde veya İngilizce olduğunda gösterilir. Hiçbir şey çevrilmez. Birçok videoda altyazı yoktur."
 ],
 zh: [
 "搜索",
@@ -2715,6 +2741,8 @@ zh: [
 "更新",
 "隐私",
 "YouTube 服务条款",
-"YouTube 不提供它们的时长，所以按时间生成的播放列表或选择了视频时长时不会出现。"
+"YouTube 不提供它们的时长，所以按时间生成的播放列表或选择了视频时长时不会出现。",
+"字幕",
+"如果视频自带字幕，并且有你的语言或英语版本，就会显示。应用不会翻译任何内容。很多视频没有字幕。"
 ],
 };

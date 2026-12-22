@@ -60,7 +60,7 @@ const PRESETS = [
   { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false }
 ];
 const sid = s => s.kind + '|' + s.ref;
-const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', era: 0, ui: 'auto', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}) };
+const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', subs: 'yes', era: 0, ui: 'auto', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}) };
 const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); };
 { const old = DB.get('presets', null), had = new Set(old || S.sources.map(sid)); // neue Startquellen auch bei schon benutzter App ergänzen, gelöschte nicht zurückholen
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
@@ -187,9 +187,13 @@ const PROV = {
 };
 
 /* ---------- Abspielbare Adresse ---------- */
+// Untertitel: Sprache auf das Kürzel der App bringen ("eng", "English", "pt-BR" …), SRT in das Format des Players umschreiben
+const code2 = s => { s = String(arr(s)[0] || '').trim(); return Object.keys(SPEECH).find(k => SPEECH[k][1].toLowerCase().split(' or ').includes(s.toLowerCase())) || (/^[a-z]{2}([-_]|$)/i.exec(s) ? s.slice(0, 2).toLowerCase() : ''); };
+const toVtt = s => { s = s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); return !s.includes('-->') ? '' : /^WEBVTT/.test(s) ? s : 'WEBVTT\n\n' + s.replace(/(\d+):(\d\d):(\d\d)[,.](\d{3})/g, (_, a, b, c, d) => `${a.padStart(2, '0')}:${b}:${c}.${d}`); };
+const bestSub = l => [LANG, 'en'].map(k => l.find(x => x.lang === k && x.url)).find(Boolean);
 async function resolve(v) {
   if (v.kind === 'direct') return { src: v.src };
-  if (v.kind === 'yt') return { embed: `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${enc(location.origin)}` };
+  if (v.kind === 'yt') return { embed: `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${enc(location.origin)}${S.set.subs === 'yes' ? '&cc_load_policy=1&cc_lang_pref=' + LANG : ''}` };
   if (v.kind === 'pt') {
     const d = await get(`https://${v.host}/api/v1/videos/${v.id}`);
     if (d.nsfw) throw new Error('gefiltert');
@@ -198,14 +202,17 @@ async function resolve(v) {
     const f = [...arr(d.files), ...arr(d.streamingPlaylists).flatMap(p => arr(p.files))]
       .filter(x => x.hasAudio !== false && x.hasVideo !== false && (x.resolution || {}).id > 0 && /\.(mp4|webm)$/i.test(x.fileUrl || ''))
       .sort((a, b) => Math.abs(a.resolution.id - 720) - Math.abs(b.resolution.id - 720))[0];
-    return f && https(f.fileUrl) ? { src: https(f.fileUrl), embed } : { embed };
+    return f && https(f.fileUrl) ? { src: https(f.fileUrl), embed, subs: async () => arr((await get(`https://${v.host}/api/v1/videos/${v.id}/captions`)).data).map(c => ({ lang: code2((c.language || {}).id), url: https(c.fileUrl || (c.captionPath ? `https://${v.host}${c.captionPath}` : '')) })) } : { embed };
   }
   if (v.kind === 'ia') {
     const d = await get('https://archive.org/metadata/' + v.id);
     const f = arr(d.files).filter(x => /\.(mp4|webm)$/i.test(x.name) && !x.private).sort((a, b) => (/h\.?264|512kb/i.test(b.format) - /h\.?264|512kb/i.test(a.format)) || a.size - b.size)[0];
     if (!f) throw new Error('kein Video');
     v.dur = Math.round(secs(f.length));
-    return { src: `https://archive.org/download/${v.id}/${f.name.split('/').map(enc).join('/')}` };
+    const at = n => `https://archive.org/download/${v.id}/${n.split('/').map(enc).join('/')}`, bare = n => n.replace(/\.[^./]*$/, ''), own = [bare(f.name), bare(f.original || f.name)];
+    // „Film.en.srt“ gehört zu „Film.mp4“; ohne Kürzel (oder „asr“, automatisch erkannt) gilt die Sprache des Films
+    const subs = arr(d.files).filter(x => /\.(srt|vtt)$/i.test(x.name) && !x.private).flatMap(x => { const b = bare(x.name), o = own.find(o => b === o || b.startsWith(o) && /[._-]/.test(b[o.length])); if (!o) return []; const t = b.slice(o.length + 1); return { lang: !t || /^asr$/i.test(t) ? code2((d.metadata || {}).language) : code2(t), url: at(x.name) }; });
+    return { src: at(f.name), subs: async () => subs };
   }
   if (v.kind === 'nasa') {
     const l = arr((await get('https://images-api.nasa.gov/asset/' + enc(v.id))).collection.items).map(i => https(i.href)).filter(u => /\.mp4$/i.test(u));
@@ -213,9 +220,9 @@ async function resolve(v) {
     if (!u) throw new Error('kein Video'); return { src: u };
   }
   if (v.kind === 'ccc') {
-    const r = arr((await get('https://api.media.ccc.de/public/events/' + enc(v.id))).recordings).filter(x => /^video\/(mp4|webm)/.test(x.mime_type) && https(x.recording_url));
+    const all = arr((await get('https://api.media.ccc.de/public/events/' + enc(v.id))).recordings), r = all.filter(x => /^video\/(mp4|webm)/.test(x.mime_type) && https(x.recording_url));
     r.sort((a, b) => (/mp4/.test(b.mime_type) - /mp4/.test(a.mime_type)) || Math.abs(a.height - 720) - Math.abs(b.height - 720));
-    if (!r[0]) throw new Error('kein Video'); return { src: https(r[0].recording_url) };
+    if (!r[0]) throw new Error('kein Video'); return { src: https(r[0].recording_url), subs: async () => all.filter(x => x.mime_type === 'text/vtt' || x.mime_type === 'application/x-subrip').map(x => ({ lang: code2(x.language), url: https(x.recording_url) })) };
   }
   throw new Error('unbekannt');
 }

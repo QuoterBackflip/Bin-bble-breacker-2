@@ -77,6 +77,7 @@ const EN = {// Oberfläche
 'Fehler melden':'Report a problem',
 'Eine neue Version ist da.':'A new version is available.',
 'Aktualisieren':'Update',
+'Untertitel':'Subtitles',"Bringt ein Video Untertitel mit, werden sie angezeigt, wenn es sie in deiner Sprache oder auf Englisch gibt. Übersetzt wird nichts. Viele Videos haben keine.":"If a video comes with subtitles, they are shown when available in your language or in English. Nothing is translated. Many videos have none.",
 'Datenschutz':'Privacy',
 
 'YouTube-Nutzungsbedingungen':'YouTube Terms of Service',

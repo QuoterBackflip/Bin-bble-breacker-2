@@ -62,6 +62,17 @@ const busy = m => $('screen').replaceChildren(h('div', { className: 'msg' }, h('
 function frame(u) {
   return h('iframe', { src: u, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowfullscreen: '', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => e.target.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*') });
 }
+let subUrl = '';
+async function subtitles(v, m) { // läuft nebenher, das Video wartet nicht darauf
+  m.querySelectorAll('track').forEach(t => t.remove()); URL.revokeObjectURL(subUrl);
+  if (S.set.subs !== 'yes' || !v.play.subs) return;
+  try {
+    const s = bestSub(await v.play.subs()); if (!s) return;
+    const text = toVtt(await get(s.url, 'text')); if (!text || cur !== v || !m.isConnected || S.set.subs !== 'yes') return;
+    const t = h('track', { kind: 'subtitles', srclang: s.lang, label: s.lang.toUpperCase(), src: subUrl = URL.createObjectURL(new Blob([text], { type: 'text/vtt' })) });
+    m.querySelectorAll('track').forEach(x => x.remove()); m.append(t); t.track.mode = 'showing';
+  } catch {}
+}
 function play(v) {
   cur = v; S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); if (v.from) junkOf(v.from.id).n++; save();
   watching();
@@ -69,7 +80,7 @@ function play(v) {
     const m = h('video', { controls: true, controlslist: 'nofullscreen', autoplay: true, playsInline: true, poster: v.poster || '' });
     m.onended = () => cur === v && ended();
     m.onerror = () => { if (cur !== v) return; if (v.play.embed) $('screen').replaceChildren(frame(v.play.embed)); else { toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); next(); } };
-    m.src = v.play.src; $('screen').replaceChildren(m); m.play().catch(() => {});
+    m.src = v.play.src; $('screen').replaceChildren(m); m.play().catch(() => {}); subtitles(v, m);
   } else $('screen').replaceChildren(frame(v.play.embed));
   $('watch').style.setProperty('--tone', tone(topicOf(v))); move($('screen'), [{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 450 }); rise($('title'), 60); rise($('meta'), 110);
   $('title').textContent = v.title;
@@ -262,7 +273,7 @@ async function addLink(text) {
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
 const goText = () => { const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; };
 for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
-for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (!/^(mode|auto)$/.test(k)) retune(); }; }
+for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'subs']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (k === 'subs') { const m = $('screen').querySelector('video'); if (m && cur) subtitles(cur, m); } else if (!/^(mode|auto)$/.test(k)) retune(); }; }
 
 const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); };
 $('era').max = ERAS.length - 1; $('era').value = S.set.era; eraText();
