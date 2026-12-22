@@ -75,8 +75,7 @@ function play(v) {
   $('title').textContent = v.title;
   $('meta').textContent = [...new Set([v.by, v.from && tr(v.from.name), /^(ia|ccc|nasa)$/.test(v.kind) && v.year || '', mins(v.dur)])].filter(Boolean).join(' · ');
   $('never').hidden = !(v.from && S.sources.some(s => sid(s) === v.from.id));
-  $('chain').replaceChildren(); $('ai').replaceChildren(); $('ask').disabled = false; menu(false); marks(); $('main').scrollTop = 0;
-  if (S.aikey && S.ai[LANG + ':' + v.key]) explain(); else if (S.aikey && S.set.ai === 'old' && isOld(v)) setTimeout(() => cur === v && !$('ai').firstChild && explain(true), 6000); // Kontingent schonen: nicht bei schnellem Durchzappen
+  $('chain').replaceChildren(); menu(false); marks(); $('main').scrollTop = 0;
   setTimeout(() => { if (cur === v) { S.log.push({ t: Date.now(), k: topicOf(v) }); save(); } }, 15000); // erst zählen, wenn wirklich geguckt wird
 }
 
@@ -115,7 +114,7 @@ function surprise() {
 }
 async function step(pos) {
   const l = list, t = ++ticket; if (!l) return surprise();
-  cur = null; $('title').textContent = ''; $('meta').textContent = ''; $('chain').replaceChildren(); $('ai').replaceChildren(); $('ask').disabled = true; marks();
+  cur = null; $('title').textContent = ''; $('meta').textContent = ''; $('chain').replaceChildren(); marks();
   if (l.max && pos >= l.max || l.fixed && pos >= l.items.length) return finish();
   l.pos = pos; busy(l.q ? tx`Suche „${l.q}“ …` : tx`Suche etwas Neues …`); fill(l);
   while (!l.items[pos] && l.run) { await new Promise(r => l.wake = r); l.wake = null; if (t !== ticket) return; }
@@ -144,7 +143,7 @@ function goFull() { const e = $('stage'); if (document.fullscreenElement || !e.r
 $('full').onclick = goFull; $('skip').onclick = () => next();
 function playList(vs, i = 0) { show('zufall'); begin({ items: vs.map(({ play, ...v }) => v), pos: i - 1, max: 0, fixed: true }); }
 async function playFrom(s) {
-  show('zufall'); const t = ++ticket; cur = null; $('queue').replaceChildren(); list = null; $('title').textContent = tr(s.name); $('meta').textContent = ''; $('chain').replaceChildren(); $('ai').replaceChildren(); $('ask').disabled = true; watching(); busy(tx`Schaue rein …`);
+  show('zufall'); const t = ++ticket; cur = null; $('queue').replaceChildren(); list = null; $('title').textContent = tr(s.name); $('meta').textContent = ''; $('chain').replaceChildren(); watching(); busy(tx`Schaue rein …`);
   try { const v = await drawFrom(s); if (t === ticket) { play(v); addOffer(s); } } catch (e) { if (t === ticket) { toast(e instanceof Hint ? e.message : tx`Hier kam kein passendes Video.`); next(); } }
 }
 $('go').onclick = () => { burst($('go'), '#ffcf33'); surprise(); }; $('box').onclick = goBox; $('again').onclick = surprise; $('next').onclick = () => next();
@@ -213,24 +212,10 @@ $('share').onclick = async () => {
   const url = URL.createObjectURL(file); h('a', { href: url, download: file.name }).click(); setTimeout(() => URL.revokeObjectURL(url), 9000); toast(tx`Die Karte wurde als Bild gespeichert.`);
 };
 
-/* ---------- KI-Einordnung ---------- */
-async function explain(quiet) {
-  const v = cur; if (!v) return;
-  if (!S.aikey) { show('optionen'); $('aihelp').open = true; $('aihelp').scrollIntoView({ block: 'start' }); toast(tx`Richte zuerst den kostenlosen KI-Schlüssel ein.`); return; }
-  $('ask').disabled = true; if (!S.ai[LANG + ':' + v.key]) $('ai').replaceChildren(h('p', { className: 'note' }, tx`Die KI schaut sich die Angaben an …`));
-  try {
-    const r = await aiContext(v); if (cur !== v) return;
-    const part = (n, x) => x ? h('p', {}, h('b', {}, n + ' '), x) : null;
-    const card = h('div', { className: 'aicard' }, part(tx`Damals`, r.a), part(tx`Heute`, r.b), part(tx`Achte mal darauf`, r.c), !v.year && r.y ? h('p', {}, tx`Geschätzt um ${r.y}`) : null, h('div', { 'data-info': '' }, h('div', { className: 'line' }, h('small', {}, tx`KI, kann falsch sein`), h('button', { className: 'i', type: 'button', 'aria-label': tx`Erklärung`, 'aria-expanded': 'false' }, 'i')), h('p', { className: 'info', hidden: true }, tx`Die KI kennt nur Titel und Beschreibung. Das Video selbst hat sie nicht gesehen.`)));
-    $('ai').replaceChildren(card); rise(card);
-  } catch (e) { if (cur !== v) return; $('ask').disabled = false; $('ai').replaceChildren(...(quiet === true ? [] : [h('p', { className: 'note' }, why(e))])); }
-}
-$('ask').onclick = () => explain();
+
+/* ---------- Menü „Mehr“ und Sprache ---------- */
 const menu = on => { $('menu').hidden = !on; $('more').setAttribute('aria-expanded', String(on)); };
 $('more').onclick = () => { menu($('menu').hidden); if (!$('menu').hidden) rise($('menu')); };
-function aiState(m) { $('ainote').textContent = m || (S.aikey ? tx`KI-Schlüssel ist aktiv.` : ''); $('aiform').hidden = !!S.aikey; $('aioff').hidden = !S.aikey; }
-$('aiform').onsubmit = async e => { e.preventDefault(); $('ainote').textContent = tx`Prüfe den Schlüssel …`; try { await setAiKey($('aik').value.trim()); $('aik').value = ''; aiState(tx`Passt! Die KI-Einordnung ist bereit.`); } catch (x) { $('ainote').textContent = why(x); } };
-$('aioff').onclick = () => { S.aikey = ''; save(); aiState(tx`Schlüssel ist gelöscht.`); }; aiState();
 for (const k of LANGS) $('ui').append(h('option', { value: k }, SPEECH[k][0]));
 $('ui').value = S.set.ui; $('ui').onchange = e => { S.set.ui = e.target.value; save(); location.reload(); };
 
@@ -280,7 +265,7 @@ $('keyoff').onclick = () => { dropYtKey(); keyState(tx`Schlüssel ist gelöscht.
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
 const goText = () => { const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; };
 for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
-for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'aimode']) { const f = k === 'aimode' ? 'ai' : k; $(k).value = S.set[f]; $(k).onchange = e => { S.set[f] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (!/^(mode|auto|aimode)$/.test(k)) retune(); }; }
+for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (!/^(mode|auto)$/.test(k)) retune(); }; }
 
 const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); };
 $('era').max = ERAS.length - 1; $('era').value = S.set.era; eraText();
