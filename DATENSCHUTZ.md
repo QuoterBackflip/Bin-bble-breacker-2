@@ -4,7 +4,11 @@
 
 Stand: 22. Dezember 2026
 
-**Verantwortlich:** QuoterBackflip, Kontakt: tibetania5@gmail.com
+**Verantwortlich:**
+Waldemar Scheiermann (QuoterBackflip)  
+Westermannweg 6  
+30419 Hannover, Deutschland  
+E-Mail: tibetania5@gmail.com
 
 ## Das Wichtigste
 
@@ -57,7 +61,11 @@ Die App richtet sich nicht an Kinder. Ändert sich etwas an dieser Erklärung, s
 
 Last updated: December 22, 2026
 
-**Responsible:** QuoterBackflip, contact: tibetania5@gmail.com
+**Controller:**
+Waldemar Scheiermann (QuoterBackflip)  
+Westermannweg 6  
+30419 Hannover, Germany  
+Email: tibetania5@gmail.com
 
 ## In short
 
