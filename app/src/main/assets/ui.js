@@ -91,7 +91,7 @@ function play(v) {
   $('title').textContent = v.title;
   $('meta').textContent = [...new Set([v.by, v.from && tr(v.from.name), /^(ia|ccc|nasa)$/.test(v.kind) && v.year || '', mins(v.dur)])].filter(Boolean).join(' · ');
   $('never').hidden = !(v.from && S.sources.some(s => sid(s) === v.from.id));
-  $('chain').replaceChildren(); menu(false); marks(); $('main').scrollTop = 0;
+  $('chain').replaceChildren(); menu(false); marks(); $('main').scrollTop = 0; showHint();
   setTimeout(() => { if (cur === v) { S.log.push({ t: Date.now(), k: topicOf(v) }); save(); } }, 15000); // erst zählen, wenn wirklich geguckt wird
 }
 
@@ -156,6 +156,39 @@ const retune = () => { if (list && !list.fixed && !list.q) { list.items.length =
 
 /* ---------- Vollbild ---------- */
 function goFull() { const e = $('stage'); if (document.fullscreenElement || !e.requestFullscreen) return; e.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); }
+/* Wischen im Vollbild: hoch = nächstes, runter = voriges Video. Eingebettete Player behalten ihre Berührungen, dort gilt der Rand daneben. */
+let drag = null;
+const slide = (from, to, o) => move($('screen'), [{ transform: `translateY(${from})` }, { transform: `translateY(${to})` }], o);
+const canGo = up => up ? !$('screen').querySelector('.msg button') : !!list && list.pos > 0;
+$('stage').addEventListener('touchstart', e => {
+  hideHint(); drag = null; const p = e.touches[0]; if (!document.fullscreenElement || e.touches.length > 1) return;
+  if (p.clientY < 24 || p.clientY > innerHeight - 24) return; // dort holt Android seine Leisten hervor
+  drag = { x: p.clientX, y: p.clientY, t: Date.now(), d: 0, on: false };
+}, { passive: true });
+$('stage').addEventListener('touchmove', e => {
+  if (!drag) return; const p = e.touches[0], dx = p.clientX - drag.x, dy = p.clientY - drag.y; if (e.touches.length > 1) return dragEnd(false);
+  if (!drag.on) { if (Math.hypot(dx, dy) < 12) return; if (Math.abs(dy) < Math.abs(dx) * 1.3) { drag = null; return; } drag.on = true; }
+  if (e.cancelable) e.preventDefault(); drag.d = canGo(dy < 0) ? dy : dy / 5; $('screen').style.transform = `translateY(${drag.d}px)`; // folgt dem Finger, am Ende der Liste nur zäh
+}, { passive: false });
+function dragEnd(ok) {
+  const g = drag; drag = null; if (!g || !g.on) return; const up = g.d < 0, H = innerHeight, fast = Math.abs(g.d) / Math.max(1, Date.now() - g.t) > .5;
+  $('screen').style.transform = '';
+  if (!ok || !canGo(up) || Math.abs(g.d) < (fast ? 40 : H * .22)) return void slide(g.d + 'px', '0', { duration: 220 });
+  const go = () => { if (up) next(); else step(list.pos - 1); slide(up ? '100%' : '-100%', '0', { duration: 260 }); }, a = slide(g.d + 'px', up ? '-100%' : '100%', { duration: 170, easing: 'ease-in', fill: 'both' });
+  if (!a) return go(); const l = list, t = ticket; a.onfinish = () => { a.cancel(); if (l === list && t === ticket) go(); };
+}
+$('stage').addEventListener('touchend', () => dragEnd(true)); $('stage').addEventListener('touchcancel', () => dragEnd(false));
+/* Beim ersten Vollbild zeigt eine Hand, wie es geht (einmal für normale Videos, einmal für eingebettete Player) */
+let hintT = 0;
+const hideHint = () => { clearTimeout(hintT); if ($('hint')) $('hint').remove(); };
+function showHint() {
+  hideHint(); if (!document.fullscreenElement || !cur) return;
+  const edge = !cur.play.src, k = edge ? 'rand' : 'mitte', done = DB.get('hint', []); if (done.includes(k)) return; DB.set('hint', [...done, k]);
+  const way = h('div', { className: 'way' }); way.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5V4.200a1.700 1.700 0 0 1 3.400 0V10l5.300 1.100c1.300.3 2.100 1.400 1.900 2.700l-.8 4.700c-.3 1.800-1.700 3-3.500 3h-3.200c-1.200 0-2.200-.5-3-1.400L4.700 15c-.6-.7-.5-1.700.2-2.300.6-.5 1.500-.5 2.100 0z"/></svg>';
+  $('stage').append(h('div', { id: 'hint', className: edge ? 'edge' : '' }, way, h('p', {}, edge ? tx`Wisch am Rand nach oben für das nächste Video, nach unten für das vorige.` : tx`Wisch nach oben für das nächste Video, nach unten für das vorige.`)));
+  move($('hint'), [{ opacity: 0 }, { opacity: 1 }], { duration: 250 }); hintT = setTimeout(hideHint, 5200);
+}
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) showHint(); else { hideHint(); dragEnd(false); } });
 $('full').onclick = goFull; $('skip').onclick = () => next();
 function playList(vs, i = 0) { show('zufall'); begin({ items: vs.map(({ play, ...v }) => v), pos: i - 1, max: 0, fixed: true }); }
 async function playFrom(s) {

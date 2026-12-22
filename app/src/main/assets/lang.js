@@ -78,6 +78,8 @@ const EN = {// Oberfläche
 'Eine neue Version ist da.':'A new version is available.',
 'Aktualisieren':'Update',
 'Untertitel':'Subtitles',
+"Wisch nach oben für das nächste Video, nach unten für das vorige.":"Swipe up for the next video, down for the previous one.",
+"Wisch am Rand nach oben für das nächste Video, nach unten für das vorige.":"Swipe up along the edge for the next video, down for the previous one.",
 "Hoch: nächstes Video · Runter: Menü · Links und rechts: spulen · OK: Pause":"Up: next video \u00b7 Down: menu \u00b7 Left and right: seek \u00b7 OK: pause",
 "App unterstützen":"Support the app",
 "Ein freiwilliges Dankeschön an den Entwickler. Du zahlst einmalig über Google Play und bekommst dafür nichts extra. Die App kannst du auch ohne voll nutzen.":"A voluntary thank-you to the developer. You pay once through Google Play and get nothing extra for it. You can use the whole app without it.",

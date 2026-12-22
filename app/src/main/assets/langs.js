@@ -203,7 +203,9 @@ const MORE_KEYS = [
 "Danke! Das hilft der App sehr.",
 "Deine Zahlung ist noch offen. Google Play schließt sie ab, sobald sie bestätigt ist.",
 "Der Kauf hat nicht geklappt.",
-"Hoch: nächstes Video · Runter: Menü · Links und rechts: spulen · OK: Pause"
+"Hoch: nächstes Video · Runter: Menü · Links und rechts: spulen · OK: Pause",
+"Wisch nach oben für das nächste Video, nach unten für das vorige.",
+"Wisch am Rand nach oben für das nächste Video, nach unten für das vorige."
 ];
 const MORE = {
 ar: [
@@ -409,7 +411,9 @@ ar: [
 "شكرًا! هذا يساعد التطبيق كثيرًا.",
 "لا يزال الدفع معلّقًا. سيكمله Google Play فور تأكيده.",
 "لم تنجح عملية الشراء.",
-"أعلى: الفيديو التالي · أسفل: القائمة · يسار ويمين: تقديم وترجيع · OK: إيقاف مؤقت"
+"أعلى: الفيديو التالي · أسفل: القائمة · يسار ويمين: تقديم وترجيع · OK: إيقاف مؤقت",
+"اسحب لأعلى للفيديو التالي، ولأسفل للفيديو السابق.",
+"اسحب عند الحافة لأعلى للفيديو التالي، ولأسفل للفيديو السابق."
 ],
 es: [
 "Buscar",
@@ -614,7 +618,9 @@ es: [
 "¡Gracias! Eso ayuda mucho a la app.",
 "Tu pago aún está pendiente. Google Play lo completará cuando se confirme.",
 "La compra no ha funcionado.",
-"Arriba: siguiente vídeo · Abajo: menú · Izquierda y derecha: avanzar o retroceder · OK: pausa"
+"Arriba: siguiente vídeo · Abajo: menú · Izquierda y derecha: avanzar o retroceder · OK: pausa",
+"Desliza hacia arriba para el siguiente vídeo y hacia abajo para el anterior.",
+"Desliza por el borde hacia arriba para el siguiente vídeo y hacia abajo para el anterior."
 ],
 fr: [
 "Chercher",
@@ -819,7 +825,9 @@ fr: [
 "Merci ! Cela aide beaucoup l’appli.",
 "Ton paiement est encore en attente. Google Play le finalisera dès qu’il sera confirmé.",
 "L’achat n’a pas fonctionné.",
-"Haut : vidéo suivante · Bas : menu · Gauche et droite : avancer ou reculer · OK : pause"
+"Haut : vidéo suivante · Bas : menu · Gauche et droite : avancer ou reculer · OK : pause",
+"Balaie vers le haut pour la vidéo suivante, vers le bas pour la précédente.",
+"Balaie le bord vers le haut pour la vidéo suivante, vers le bas pour la précédente."
 ],
 hi: [
 "खोजें",
@@ -1024,7 +1032,9 @@ hi: [
 "धन्यवाद! इससे ऐप को बहुत मदद मिलती है।",
 "आपका भुगतान अभी लंबित है। पुष्टि होते ही Google Play इसे पूरा करेगा।",
 "खरीदारी नहीं हो पाई।",
-"ऊपर: अगला वीडियो · नीचे: मेन्यू · बाएँ और दाएँ: आगे-पीछे · OK: रोकें"
+"ऊपर: अगला वीडियो · नीचे: मेन्यू · बाएँ और दाएँ: आगे-पीछे · OK: रोकें",
+"अगले वीडियो के लिए ऊपर और पिछले के लिए नीचे स्वाइप करें।",
+"अगले वीडियो के लिए किनारे पर ऊपर और पिछले के लिए नीचे स्वाइप करें।"
 ],
 id: [
 "Cari",
@@ -1229,7 +1239,9 @@ id: [
 "Terima kasih! Ini sangat membantu aplikasi.",
 "Pembayaranmu masih tertunda. Google Play akan menyelesaikannya setelah dikonfirmasi.",
 "Pembelian tidak berhasil.",
-"Atas: video berikutnya · Bawah: menu · Kiri dan kanan: maju/mundur · OK: jeda"
+"Atas: video berikutnya · Bawah: menu · Kiri dan kanan: maju/mundur · OK: jeda",
+"Geser ke atas untuk video berikutnya, ke bawah untuk video sebelumnya.",
+"Geser di tepi ke atas untuk video berikutnya, ke bawah untuk video sebelumnya."
 ],
 it: [
 "Cerca",
@@ -1434,7 +1446,9 @@ it: [
 "Grazie! È un grande aiuto per l’app.",
 "Il pagamento è ancora in sospeso. Google Play lo completerà appena sarà confermato.",
 "L’acquisto non è riuscito.",
-"Su: video successivo · Giù: menu · Sinistra e destra: avanti e indietro · OK: pausa"
+"Su: video successivo · Giù: menu · Sinistra e destra: avanti e indietro · OK: pausa",
+"Scorri verso l’alto per il video successivo, verso il basso per il precedente.",
+"Scorri sul bordo verso l’alto per il video successivo, verso il basso per il precedente."
 ],
 ja: [
 "検索",
@@ -1639,7 +1653,9 @@ ja: [
 "ありがとうございます！アプリの大きな助けになります。",
 "お支払いはまだ保留中です。確認され次第、Google Play が完了します。",
 "購入できませんでした。",
-"上: 次の動画 · 下: メニュー · 左右: 早戻し/早送り · OK: 一時停止"
+"上: 次の動画 · 下: メニュー · 左右: 早戻し/早送り · OK: 一時停止",
+"上にスワイプで次の動画、下にスワイプで前の動画。",
+"端を上にスワイプで次の動画、下にスワイプで前の動画。"
 ],
 ko: [
 "검색",
@@ -1844,7 +1860,9 @@ ko: [
 "감사합니다! 앱에 큰 도움이 돼요.",
 "결제가 아직 대기 중이에요. 확인되면 Google Play에서 완료해요.",
 "구매하지 못했어요.",
-"위: 다음 동영상 · 아래: 메뉴 · 왼쪽/오른쪽: 되감기/빨리 감기 · OK: 일시정지"
+"위: 다음 동영상 · 아래: 메뉴 · 왼쪽/오른쪽: 되감기/빨리 감기 · OK: 일시정지",
+"위로 밀면 다음 동영상, 아래로 밀면 이전 동영상이에요.",
+"가장자리에서 위로 밀면 다음 동영상, 아래로 밀면 이전 동영상이에요."
 ],
 pl: [
 "Szukaj",
@@ -2049,7 +2067,9 @@ pl: [
 "Dziękujemy! To bardzo pomaga aplikacji.",
 "Płatność jest jeszcze w toku. Google Play zakończy ją po potwierdzeniu.",
 "Zakup się nie udał.",
-"Góra: następny film · Dół: menu · Lewo i prawo: przewijanie · OK: pauza"
+"Góra: następny film · Dół: menu · Lewo i prawo: przewijanie · OK: pauza",
+"Przesuń w górę, aby zobaczyć następny film, w dół – poprzedni.",
+"Przesuń przy krawędzi w górę, aby zobaczyć następny film, w dół – poprzedni."
 ],
 pt: [
 "Buscar",
@@ -2254,7 +2274,9 @@ pt: [
 "Obrigado! Isso ajuda muito a app.",
 "O teu pagamento ainda está pendente. O Google Play conclui-o assim que for confirmado.",
 "A compra não funcionou.",
-"Cima: próximo vídeo · Baixo: menu · Esquerda e direita: avançar ou recuar · OK: pausa"
+"Cima: próximo vídeo · Baixo: menu · Esquerda e direita: avançar ou recuar · OK: pausa",
+"Desliza para cima para o próximo vídeo, para baixo para o anterior.",
+"Desliza na margem para cima para o próximo vídeo, para baixo para o anterior."
 ],
 ru: [
 "Найти",
@@ -2459,7 +2481,9 @@ ru: [
 "Спасибо! Это очень помогает приложению.",
 "Платёж ещё обрабатывается. Google Play завершит его после подтверждения.",
 "Покупка не удалась.",
-"Вверх: следующее видео · Вниз: меню · Влево и вправо: перемотка · OK: пауза"
+"Вверх: следующее видео · Вниз: меню · Влево и вправо: перемотка · OK: пауза",
+"Смахни вверх для следующего видео, вниз — для предыдущего.",
+"Смахни у края вверх для следующего видео, вниз — для предыдущего."
 ],
 tr: [
 "Ara",
@@ -2664,7 +2688,9 @@ tr: [
 "Teşekkürler! Bu, uygulamaya çok yardımcı oluyor.",
 "Ödemen hâlâ beklemede. Onaylanınca Google Play tamamlayacak.",
 "Satın alma başarısız oldu.",
-"Yukarı: sonraki video · Aşağı: menü · Sol ve sağ: ileri/geri sar · OK: duraklat"
+"Yukarı: sonraki video · Aşağı: menü · Sol ve sağ: ileri/geri sar · OK: duraklat",
+"Sonraki video için yukarı, önceki için aşağı kaydır.",
+"Sonraki video için kenarda yukarı, önceki için aşağı kaydır."
 ],
 zh: [
 "搜索",
@@ -2869,6 +2895,8 @@ zh: [
 "谢谢！这对应用帮助很大。",
 "你的付款仍在处理中。确认后 Google Play 会完成付款。",
 "购买未成功。",
-"上：下一个视频 · 下：菜单 · 左右：快退/快进 · OK：暂停"
+"上：下一个视频 · 下：菜单 · 左右：快退/快进 · OK：暂停",
+"向上滑动看下一个视频，向下滑动看上一个。",
+"在边缘向上滑动看下一个视频，向下滑动看上一个。"
 ],
 };
