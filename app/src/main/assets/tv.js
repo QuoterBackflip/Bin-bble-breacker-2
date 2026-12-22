@@ -6,8 +6,8 @@ if (TV) {
   document.documentElement.classList.add('tv');
   document.head.append(h('style', {}, `
 .tv,.tv body{font-size:17px}.tv body{flex-direction:row-reverse;max-width:none}
-.tv main{padding:27px 48px 27px 20px;min-width:0}.tv section{padding:6px 10px 28px}
-.tv nav{width:196px;flex:none;grid-template-columns:1fr;align-content:center;gap:6px;padding:27px 10px 27px 40px}.tv nav::before{display:none}
+.tv main{padding-block:27px;padding-inline:20px 48px;min-width:0}.tv section{padding:6px 10px 28px}
+.tv nav{width:196px;flex:none;grid-template-columns:1fr;align-content:center;gap:6px;padding-block:27px;padding-inline:40px 10px}.tv nav::before{display:none}
 .tv nav button{display:flex;align-items:center;gap:12px;font-size:16px;min-height:48px;padding:0 12px;border-radius:14px}
 .tv nav button[aria-current=page] svg{color:var(--pop)}
 .tv :focus{outline:4px solid var(--ink);outline-offset:3px}.tv nav button:focus{background:var(--pop);color:var(--popink);outline:0}.tv nav button:focus svg{color:inherit!important}
@@ -21,7 +21,7 @@ if (TV) {
 #hud{transition:opacity .3s}#hud.off{opacity:0}#hud b{display:block;font-size:22px;line-height:1.25;overflow-wrap:anywhere;unicode-bidi:plaintext}#hud small{color:var(--mute);font-size:15px;display:block}#hud .bar{height:5px;border-radius:3px;background:var(--line);margin:10px 0 8px;direction:ltr}#hud .bar i{display:block;height:100%;border-radius:3px;background:var(--pop);width:0}
 #hud .row{display:flex;justify-content:space-between;gap:20px}#hud .row small:last-child{white-space:nowrap}
 #pick{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center}#pick div{width:420px;max-height:480px;overflow-y:auto;scrollbar-width:none;background:var(--card);border-radius:18px;padding:18px}#pick button{display:block;width:100%;text-align:start;padding:0 14px;min-height:46px;border-radius:12px}#pick button[aria-pressed=true]{color:var(--pop);font-weight:700}.tv #pick button:focus{background:var(--pop);color:var(--popink);outline:0}
-.tv #toast{left:236px;right:48px;bottom:auto;top:27px}.tv video::cue{font-size:100%}`));
+.tv #toast{left:auto;right:auto;inset-inline:236px 48px;bottom:auto;top:27px}.tv video::cue{font-size:100%}`));
   // Was es am Fernseher nicht gibt: Browser, Teilen, Vollbild-Schalter
   $('mode').closest('.opt').hidden = true; document.querySelectorAll('a.link').forEach(a => a.closest('p').remove());
   goFull = () => {};
