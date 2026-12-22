@@ -62,7 +62,8 @@ const busy = m => $('screen').replaceChildren(h('div', { className: 'msg' }, h('
 function frame(u) {
   return h('iframe', { src: u, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowfullscreen: '', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => e.target.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*') });
 }
-let subUrl = '';
+let subUrl = '', stuck = 0;
+const WAIT = 15000;
 async function subtitles(v, m) { // läuft nebenher, das Video wartet nicht darauf
   m.querySelectorAll('track').forEach(t => t.remove()); URL.revokeObjectURL(subUrl);
   if (S.set.subs !== 'yes' || !v.play.subs) return;
@@ -79,7 +80,11 @@ function play(v) {
   if (v.play.src) {
     const m = h('video', { controls: true, controlslist: 'nofullscreen', autoplay: true, playsInline: true, poster: v.poster || '' });
     m.onended = () => cur === v && ended();
-    m.onerror = () => { if (cur !== v) return; if (v.play.embed) $('screen').replaceChildren(frame(v.play.embed)); else { toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); next(); } };
+    const skip = () => { if (cur !== v || !m.isConnected) return; toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); next(); };
+    m.onerror = skip;
+    m.onplaying = () => { stuck = 0; };
+    // Hängt der Server, nicht ewig warten. Nach drei Hängern in Folge liegt es eher am eigenen Netz, dann bleibt das Video stehen.
+    const watch = () => setTimeout(() => { if (cur !== v || !m.isConnected || m.currentTime > 0 || m.readyState > 2) return; if (document.hidden || m.paused || !navigator.onLine) return watch(); if (stuck++ < 3) skip(); }, WAIT); watch();
     m.src = v.play.src; $('screen').replaceChildren(m); m.play().catch(() => {}); subtitles(v, m);
   } else $('screen').replaceChildren(frame(v.play.embed));
   $('watch').style.setProperty('--tone', tone(topicOf(v))); move($('screen'), [{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 450 }); rise($('title'), 60); rise($('meta'), 110);
@@ -266,9 +271,9 @@ function drawSources() {
   $('mine').replaceChildren(...(own.length ? [h('h2', {}, tx`Von dir`), ...own.map(row)] : []), h('h2', {}, tx`Von Anfang an dabei`), ...pre.map(row));
 }
 async function addLink(text) {
-  const n = $('addnote'); n.textContent = tx`Schaue mir den Link an …`;
+  const n = $('addnote'); n.className = 'note'; n.textContent = tx`Schaue mir den Link an …`;
   try { const s = await fromLink(text); addSource(s); $('url').value = ''; n.textContent = ''; drawSources(); }
-  catch (e) { n.textContent = why(e); }
+  catch (e) { n.className = 'note bad'; n.textContent = e.status === 404 || e.status === 410 ? tx`Unter diesem Link gibt es nichts. Prüfe, ob er vollständig ist.` : why(e); }
 }
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
 const goText = () => { const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; };

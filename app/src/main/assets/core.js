@@ -360,11 +360,11 @@ async function ytSource(u) {
 }
 async function fromLink(text) {
   const m = String(text).match(/https?:\/\/\S+/) || String(text).trim().match(/^[\w-]+(\.[\w-]+)+\S*$/);
-  if (!m) throw new Hint(tx`Darin steckt kein Link.`);
+  if (!m) throw new Hint(tx`Das ist kein Link. Ein Link sieht zum Beispiel so aus: https://www.youtube.com/@name`);
   let u; try { u = new URL(m[0].startsWith('http') ? m[0].replace(/^http:/, 'https:') : 'https://' + m[0]); } catch { throw new Hint(tx`Der Link ist nicht lesbar.`); }
   const h = u.hostname.replace(/^(www|m)\./, ''), p = u.pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch { return x; } });
   if (/^(youtube\.com|youtu\.be|music\.youtube\.com)$/.test(h)) return ytSource(u);
-  if (/(^|\.)(tiktok|instagram|facebook|twitch|kick|netflix|vimeo|dailymotion|x|twitter)\.(com|tv)$/.test(h)) throw new Hint(tx`${h} wird noch nicht unterstützt.`);
+  if (/(^|\.)(tiktok|instagram|facebook|twitch|kick|netflix|vimeo|dailymotion|x|twitter)\.(com|tv)$/.test(h)) throw new Hint(tx`Videos von ${h} kann die App nicht abspielen. Nimm einen Link von einer der Seiten hier drunter.`);
   if (h === 'archive.org') {
     if (!/^(details|download|embed)$/.test(p[0]) || !p[1] || p[1][0] === '@') throw new Hint(tx`Nimm bei archive.org den Link zu einer Sammlung oder einem Video.`);
     const d = (await get('https://archive.org/metadata/' + enc(p[1]))).metadata; if (!d) throw new Hint(tx`Das gibt es bei archive.org nicht.`);
@@ -401,6 +401,6 @@ async function fromLink(text) {
     for (const l of a) { const s = await load(new URL(l.getAttribute('href'), url).href, false).catch(() => null); if (s) return s; }
     return null;
   };
-  const s = await load(u.href, true).catch(() => null); if (s) return s;
-  throw new Hint(tx`Auf ${h} habe ich keine auslesbaren Videos gefunden.`);
+  let s; try { s = await load(u.href, true); } catch { throw new Hint(tx`${h} lässt sich gerade nicht öffnen. Prüfe den Link oder versuch es später nochmal.`); } if (s) return s;
+  throw new Hint(tx`Auf ${h} findet die App keine Videos, die sie abspielen kann. Nimm einen Link von einer der Seiten hier drunter.`);
 }
