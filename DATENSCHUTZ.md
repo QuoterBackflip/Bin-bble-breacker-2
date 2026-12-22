@@ -33,13 +33,17 @@ Beim Suchen, Vorschlagen und Abspielen fragt die App die Quellen an, die du eing
 - **Wikimedia Commons:** wikimedia.org
 - **YouTube (Google):** nur wenn du einen YouTube-Kanal oder eine YouTube-Playlist hinzufügst
 - **Eigene Links und Feeds:** die Seite, die du selbst hinzufügst
-- **Google Play:** die App fragt, ob es eine neuere Version gibt
+- **Google Play:** die App fragt, ob es eine neuere Version gibt, welche Beträge zum Unterstützen angeboten werden und ob noch ein Kauf offen ist
 
 Manche Videos laufen im eingebetteten Player der jeweiligen Seite. Dieser kann Cookies oder ähnliche Techniken nutzen. Dafür gelten die Datenschutzerklärungen dieser Anbieter. Einige Anbieter sitzen außerhalb der EU, zum Beispiel in den USA.
 
 ## YouTube
 
 Für YouTube-Inhalte nutzt die App YouTube API Services. Es gelten die [YouTube-Nutzungsbedingungen](https://www.youtube.com/t/terms) und die [Datenschutzerklärung von Google](https://policies.google.com/privacy). Die App greift nicht auf dein YouTube-Konto zu.
+
+## Freiwillige Unterstützung
+
+Unterstützt du die App mit einem Betrag, läuft der Kauf über Google Play. Deine Zahlungsdaten bekommt nur Google. Wir sehen in der Play Console Angaben zum Kauf, zum Beispiel Bestellnummer, Datum, Betrag und Land, und nutzen sie für Abrechnung, Erstattungen und gesetzliche Pflichten (Art. 6 Abs. 1 Buchst. b und c DSGVO). Es gilt die [Datenschutzerklärung von Google](https://policies.google.com/privacy).
 
 ## Teilen und Fehler melden
 
@@ -49,7 +53,7 @@ Teilst du ein Video, übergibt die App Bild und Link an die App, die du auswähl
 
 Die Verbindungen sind nötig, damit die App das tut, was du anforderst (Art. 6 Abs. 1 Buchst. b DSGVO). E-Mails beantworten wir aufgrund unseres berechtigten Interesses an einer funktionierenden App (Art. 6 Abs. 1 Buchst. f DSGVO).
 
-Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Da wir außer E-Mails nichts von dir erhalten, können wir meist nur dazu Auskunft geben.
+Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Da wir außer E-Mails und den Angaben zu Käufen nichts von dir erhalten, können wir meist nur dazu Auskunft geben.
 
 ## Alter und Änderungen
 
@@ -90,13 +94,17 @@ When searching, suggesting and playing, the app contacts the sources you have sw
 - **Wikimedia Commons:** wikimedia.org
 - **YouTube (Google):** only if you add a YouTube channel or playlist
 - **Your own links and feeds:** the site you add yourself
-- **Google Play:** the app asks whether a newer version exists
+- **Google Play:** the app asks whether a newer version exists, which amounts are offered for supporting the app and whether a purchase is still open
 
 Some videos play in the site's embedded player, which may use cookies or similar technologies. The privacy policies of those providers apply. Some of them are based outside the EU, for example in the USA.
 
 ## YouTube
 
 For YouTube content the app uses YouTube API Services. The [YouTube Terms of Service](https://www.youtube.com/t/terms) and the [Google Privacy Policy](https://policies.google.com/privacy) apply. The app does not access your YouTube account.
+
+## Voluntary support
+
+If you support the app with an amount, the purchase is handled by Google Play. Only Google receives your payment details. In the Play Console we see information about the purchase, such as order number, date, amount and country, and use it for accounting, refunds and legal obligations (Art. 6(1)(b) and (c) GDPR). The [Google Privacy Policy](https://policies.google.com/privacy) applies.
 
 ## Sharing and reporting problems
 
@@ -106,7 +114,7 @@ When you share a video, the app hands the image and link to the app you choose. 
 
 The connections are necessary for the app to do what you request (Art. 6(1)(b) GDPR). We answer emails based on our legitimate interest in a working app (Art. 6(1)(f) GDPR).
 
-You have the right to access, rectification, erasure, restriction, data portability and objection, and you can complain to a data protection authority. Since we receive nothing from you except emails, that is usually all we can provide information about.
+You have the right to access, rectification, erasure, restriction, data portability and objection, and you can complain to a data protection authority. Since we receive nothing from you except emails and purchase information, that is usually all we can provide information about.
 
 ## Age and changes
 

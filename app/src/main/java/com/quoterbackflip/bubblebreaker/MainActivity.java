@@ -61,11 +61,13 @@ public class MainActivity extends Activity {
     private String pendingShare;
     private WebMessagePort port;
     private AppUpdateManager updates;
+    private Support support;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         updates = AppUpdateManagerFactory.create(this);
+        support = new Support(this, script -> { if (ready) web.evaluateJavascript(script, null); });
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF1B1030);
         web = new WebView(this);
@@ -163,12 +165,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         startUpdate(true);
+        if (ready) support.refresh();
     }
 
     private void share(String json) {
         try {
             JSONObject o = new JSONObject(json);
             if (o.has("update")) { startUpdate(false); return; }
+            if (o.has("tip")) { support.buy(o.getString("tip")); return; }
             byte[] jpg = Base64.decode(o.getString("image"), Base64.DEFAULT);
             try (FileOutputStream out = new FileOutputStream(CardProvider.file(this))) { out.write(jpg); }
             Uri uri = CardProvider.uri(this);
@@ -198,6 +202,8 @@ public class MainActivity extends Activity {
             web.evaluateJavascript("BB.version(" + JSONObject.quote(versionName()) + ")", null);
             flushShare();
             checkUpdate();
+            support.show();
+            support.refresh();
         }
 
         @Override
@@ -333,6 +339,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        ready = false;
+        support.close();
         root.removeView(web);
         web.destroy();
         super.onDestroy();

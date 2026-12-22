@@ -32,4 +32,8 @@ android {
 dependencies {
     // Fragt den Play Store nach einer neueren Version
     implementation("com.google.android.play:app-update:2.1.0")
+    // Freiwillige Unterstützung über Google Play
+    implementation("com.android.billingclient:billing:9.2.1")
+    // Gleiche Kotlin-Version für alle Bibliotheken, sonst sind Klassen doppelt
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
 }

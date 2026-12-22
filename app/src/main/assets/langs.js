@@ -196,7 +196,13 @@ const MORE_KEYS = [
 "Untertitel",
 "Bringt ein Video Untertitel mit, werden sie angezeigt, wenn es sie in deiner Sprache oder auf Englisch gibt. Übersetzt wird nichts. Viele Videos haben keine.",
 "{} lässt sich gerade nicht öffnen. Prüfe den Link oder versuch es später nochmal.",
-"Unter diesem Link gibt es nichts. Prüfe, ob er vollständig ist."
+"Unter diesem Link gibt es nichts. Prüfe, ob er vollständig ist.",
+"App unterstützen",
+"Ein freiwilliges Dankeschön an den Entwickler. Du zahlst einmalig über Google Play und bekommst dafür nichts extra. Die App kannst du auch ohne voll nutzen.",
+"Mit {} unterstützen",
+"Danke! Das hilft der App sehr.",
+"Deine Zahlung ist noch offen. Google Play schließt sie ab, sobald sie bestätigt ist.",
+"Der Kauf hat nicht geklappt."
 ];
 const MORE = {
 ar: [
@@ -395,7 +401,13 @@ ar: [
 "الترجمة النصية",
 "إذا كان الفيديو يحتوي على ترجمة نصية، فستظهر عند توفرها بلغتك أو بالإنجليزية. التطبيق لا يترجم شيئًا. كثير من الفيديوهات بلا ترجمة نصية.",
 "يتعذر فتح {} الآن. تحقق من الرابط أو حاول لاحقًا.",
-"لا يوجد شيء في هذا الرابط. تأكد من أنه كامل."
+"لا يوجد شيء في هذا الرابط. تأكد من أنه كامل.",
+"ادعم التطبيق",
+"شكر اختياري للمطوّر. تدفع مرة واحدة عبر Google Play ولا تحصل على شيء إضافي مقابل ذلك. يمكنك استخدام التطبيق كاملًا بدونه.",
+"ادعم بمبلغ {}",
+"شكرًا! هذا يساعد التطبيق كثيرًا.",
+"لا يزال الدفع معلّقًا. سيكمله Google Play فور تأكيده.",
+"لم تنجح عملية الشراء."
 ],
 es: [
 "Buscar",
@@ -593,7 +605,13 @@ es: [
 "Subtítulos",
 "Si un vídeo trae subtítulos, se muestran cuando existen en tu idioma o en inglés. No se traduce nada. Muchos vídeos no tienen.",
 "{} no se puede abrir ahora mismo. Revisa el enlace o inténtalo más tarde.",
-"No hay nada en este enlace. Comprueba que esté completo."
+"No hay nada en este enlace. Comprueba que esté completo.",
+"Apoyar la app",
+"Un agradecimiento voluntario al desarrollador. Pagas una sola vez a través de Google Play y no recibes nada extra. Puedes usar toda la app sin ello.",
+"Apoyar con {}",
+"¡Gracias! Eso ayuda mucho a la app.",
+"Tu pago aún está pendiente. Google Play lo completará cuando se confirme.",
+"La compra no ha funcionado."
 ],
 fr: [
 "Chercher",
@@ -791,7 +809,13 @@ fr: [
 "Sous-titres",
 "Si une vidéo a des sous-titres, ils s’affichent quand ils existent dans ta langue ou en anglais. Rien n’est traduit. Beaucoup de vidéos n’en ont pas.",
 "Impossible d’ouvrir {} pour le moment. Vérifie le lien ou réessaie plus tard.",
-"Il n’y a rien à cette adresse. Vérifie que le lien est complet."
+"Il n’y a rien à cette adresse. Vérifie que le lien est complet.",
+"Soutenir l’appli",
+"Un merci facultatif au développeur. Tu paies une seule fois via Google Play et ne reçois rien en plus. Tu peux utiliser toute l’appli sans cela.",
+"Soutenir avec {}",
+"Merci ! Cela aide beaucoup l’appli.",
+"Ton paiement est encore en attente. Google Play le finalisera dès qu’il sera confirmé.",
+"L’achat n’a pas fonctionné."
 ],
 hi: [
 "खोजें",
@@ -989,7 +1013,13 @@ hi: [
 "सबटाइटल",
 "अगर वीडियो में सबटाइटल हैं, तो वे आपकी भाषा या अंग्रेज़ी में उपलब्ध होने पर दिखते हैं। कुछ भी अनुवाद नहीं किया जाता। कई वीडियो में सबटाइटल नहीं होते।",
 "{} अभी नहीं खुल रहा। लिंक जाँचें या बाद में फिर कोशिश करें।",
-"इस लिंक पर कुछ नहीं है। देखें कि लिंक पूरा है या नहीं।"
+"इस लिंक पर कुछ नहीं है। देखें कि लिंक पूरा है या नहीं।",
+"ऐप का समर्थन करें",
+"डेवलपर के लिए स्वैच्छिक धन्यवाद। आप Google Play से एक बार भुगतान करते हैं और बदले में कुछ अतिरिक्त नहीं मिलता। इसके बिना भी आप पूरा ऐप इस्तेमाल कर सकते हैं।",
+"{} से समर्थन करें",
+"धन्यवाद! इससे ऐप को बहुत मदद मिलती है।",
+"आपका भुगतान अभी लंबित है। पुष्टि होते ही Google Play इसे पूरा करेगा।",
+"खरीदारी नहीं हो पाई।"
 ],
 id: [
 "Cari",
@@ -1187,7 +1217,13 @@ id: [
 "Subtitel",
 "Jika video memiliki subtitel, subtitel ditampilkan bila tersedia dalam bahasamu atau bahasa Inggris. Tidak ada yang diterjemahkan. Banyak video tidak memilikinya.",
 "{} tidak bisa dibuka saat ini. Periksa tautannya atau coba lagi nanti.",
-"Tidak ada apa-apa di tautan ini. Periksa apakah tautannya lengkap."
+"Tidak ada apa-apa di tautan ini. Periksa apakah tautannya lengkap.",
+"Dukung aplikasi",
+"Ucapan terima kasih sukarela untuk pengembang. Kamu membayar sekali lewat Google Play dan tidak mendapat tambahan apa pun. Seluruh aplikasi tetap bisa dipakai tanpa ini.",
+"Dukung dengan {}",
+"Terima kasih! Ini sangat membantu aplikasi.",
+"Pembayaranmu masih tertunda. Google Play akan menyelesaikannya setelah dikonfirmasi.",
+"Pembelian tidak berhasil."
 ],
 it: [
 "Cerca",
@@ -1385,7 +1421,13 @@ it: [
 "Sottotitoli",
 "Se un video ha i sottotitoli, vengono mostrati quando sono disponibili nella tua lingua o in inglese. Non viene tradotto nulla. Molti video non ne hanno.",
 "Al momento non si riesce ad aprire {}. Controlla il link o riprova più tardi.",
-"A questo link non c’è nulla. Controlla che sia completo."
+"A questo link non c’è nulla. Controlla che sia completo.",
+"Sostieni l’app",
+"Un ringraziamento volontario allo sviluppatore. Paghi una sola volta tramite Google Play e non ricevi nulla in più. Puoi usare tutta l’app anche senza.",
+"Sostieni con {}",
+"Grazie! È un grande aiuto per l’app.",
+"Il pagamento è ancora in sospeso. Google Play lo completerà appena sarà confermato.",
+"L’acquisto non è riuscito."
 ],
 ja: [
 "検索",
@@ -1583,7 +1625,13 @@ ja: [
 "字幕",
 "動画に字幕が付いていて、あなたの言語か英語のものがあれば表示します。翻訳は行いません。字幕のない動画も多くあります。",
 "{} は現在開けません。リンクを確認するか、後でもう一度お試しください。",
-"このリンク先には何もありません。リンクが最後まで入っているか確認してください。"
+"このリンク先には何もありません。リンクが最後まで入っているか確認してください。",
+"アプリを応援する",
+"開発者への任意のお礼です。Google Play で一度だけ支払い、追加の特典はありません。支払わなくてもすべての機能を使えます。",
+"{} で応援する",
+"ありがとうございます！アプリの大きな助けになります。",
+"お支払いはまだ保留中です。確認され次第、Google Play が完了します。",
+"購入できませんでした。"
 ],
 ko: [
 "검색",
@@ -1781,7 +1829,13 @@ ko: [
 "자막",
 "동영상에 자막이 있으면 사용자의 언어나 영어로 제공될 때 표시됩니다. 번역은 하지 않습니다. 자막이 없는 동영상도 많습니다.",
 "지금은 {}을(를) 열 수 없어요. 링크를 확인하거나 나중에 다시 시도하세요.",
-"이 링크에는 아무것도 없어요. 링크가 완전한지 확인하세요."
+"이 링크에는 아무것도 없어요. 링크가 완전한지 확인하세요.",
+"앱 후원하기",
+"개발자에게 보내는 자발적인 감사 표시예요. Google Play로 한 번만 결제하며 추가로 받는 것은 없어요. 결제하지 않아도 앱의 모든 기능을 쓸 수 있어요.",
+"{} 후원하기",
+"감사합니다! 앱에 큰 도움이 돼요.",
+"결제가 아직 대기 중이에요. 확인되면 Google Play에서 완료해요.",
+"구매하지 못했어요."
 ],
 pl: [
 "Szukaj",
@@ -1979,7 +2033,13 @@ pl: [
 "Napisy",
 "Jeśli film ma napisy, pojawiają się, gdy są dostępne w twoim języku lub po angielsku. Nic nie jest tłumaczone. Wiele filmów ich nie ma.",
 "Nie można teraz otworzyć {}. Sprawdź link lub spróbuj później.",
-"Pod tym linkiem nic nie ma. Sprawdź, czy jest kompletny."
+"Pod tym linkiem nic nie ma. Sprawdź, czy jest kompletny.",
+"Wesprzyj aplikację",
+"Dobrowolne podziękowanie dla twórcy. Płacisz raz przez Google Play i nie dostajesz nic dodatkowego. Bez tego też możesz w pełni korzystać z aplikacji.",
+"Wesprzyj kwotą {}",
+"Dziękujemy! To bardzo pomaga aplikacji.",
+"Płatność jest jeszcze w toku. Google Play zakończy ją po potwierdzeniu.",
+"Zakup się nie udał."
 ],
 pt: [
 "Buscar",
@@ -2177,7 +2237,13 @@ pt: [
 "Legendas",
 "Se um vídeo tiver legendas, elas aparecem quando existem no teu idioma ou em inglês. Nada é traduzido. Muitos vídeos não têm.",
 "Não é possível abrir {} neste momento. Verifica o link ou tenta mais tarde.",
-"Não há nada neste link. Verifica se está completo."
+"Não há nada neste link. Verifica se está completo.",
+"Apoiar a app",
+"Um agradecimento voluntário ao programador. Pagas uma única vez através do Google Play e não recebes nada extra. Podes usar toda a app sem isso.",
+"Apoiar com {}",
+"Obrigado! Isso ajuda muito a app.",
+"O teu pagamento ainda está pendente. O Google Play conclui-o assim que for confirmado.",
+"A compra não funcionou."
 ],
 ru: [
 "Найти",
@@ -2375,7 +2441,13 @@ ru: [
 "Субтитры",
 "Если у видео есть субтитры, они показываются, когда доступны на твоём языке или на английском. Ничего не переводится. У многих видео их нет.",
 "{} сейчас не открывается. Проверь ссылку или попробуй позже.",
-"По этой ссылке ничего нет. Проверь, полная ли она."
+"По этой ссылке ничего нет. Проверь, полная ли она.",
+"Поддержать приложение",
+"Добровольная благодарность разработчику. Ты платишь один раз через Google Play и ничего дополнительного не получаешь. Всё приложение доступно и без этого.",
+"Поддержать на {}",
+"Спасибо! Это очень помогает приложению.",
+"Платёж ещё обрабатывается. Google Play завершит его после подтверждения.",
+"Покупка не удалась."
 ],
 tr: [
 "Ara",
@@ -2573,7 +2645,13 @@ tr: [
 "Altyazılar",
 "Videonun altyazısı varsa, senin dilinde veya İngilizce olduğunda gösterilir. Hiçbir şey çevrilmez. Birçok videoda altyazı yoktur.",
 "{} şu anda açılamıyor. Bağlantıyı kontrol et veya daha sonra tekrar dene.",
-"Bu bağlantıda hiçbir şey yok. Eksiksiz olup olmadığını kontrol et."
+"Bu bağlantıda hiçbir şey yok. Eksiksiz olup olmadığını kontrol et.",
+"Uygulamayı destekle",
+"Geliştiriciye gönüllü bir teşekkür. Google Play üzerinden bir kez ödersin ve karşılığında ekstra bir şey almazsın. Uygulamanın tamamını bunsuz da kullanabilirsin.",
+"{} ile destekle",
+"Teşekkürler! Bu, uygulamaya çok yardımcı oluyor.",
+"Ödemen hâlâ beklemede. Onaylanınca Google Play tamamlayacak.",
+"Satın alma başarısız oldu."
 ],
 zh: [
 "搜索",
@@ -2771,6 +2849,12 @@ zh: [
 "字幕",
 "如果视频自带字幕，并且有你的语言或英语版本，就会显示。应用不会翻译任何内容。很多视频没有字幕。",
 "{} 目前无法打开。请检查链接或稍后再试。",
-"这个链接下没有内容。请检查链接是否完整。"
+"这个链接下没有内容。请检查链接是否完整。",
+"支持本应用",
+"自愿向开发者表示感谢。你通过 Google Play 一次性付款，不会因此获得额外内容。不付款也能使用全部功能。",
+"支持 {}",
+"谢谢！这对应用帮助很大。",
+"你的付款仍在处理中。确认后 Google Play 会完成付款。",
+"购买未成功。"
 ],
 };

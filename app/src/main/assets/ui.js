@@ -322,6 +322,8 @@ window.BB = {
   version(v) { version = v; $('ver').textContent = v; },
   update() { toast(tx`Eine neue Version ist da.`, tx`Aktualisieren`, () => port && port.postMessage('{"update":true}'), 20000); },
   share(t) { show('quellen'); addLink(t); },
+  tips(l) { $('tip').hidden = !l.length; $('tips').replaceChildren(...l.map(x => h('button', { 'aria-label': tx`Mit ${x.price} unterstützen`, onclick: () => port && port.postMessage(JSON.stringify({ tip: x.id })) }, x.price))); },
+  tip(r) { toast(r === 'thanks' ? tx`Danke! Das hilft der App sehr.` : r === 'wait' ? tx`Deine Zahlung ist noch offen. Google Play schließt sie ab, sobald sie bestätigt ist.` : tx`Der Kauf hat nicht geklappt.`); },
   back() { if (document.fullscreenElement) { document.exitFullscreen(); return true; } if ($('v-zufall').hidden) { show('zufall'); return true; } if (!$('watch').hidden) { goBox(); return true; } return false; },
   pause() { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
 };
