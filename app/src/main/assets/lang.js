@@ -1,6 +1,7 @@
 'use strict';
 /* Deutsch steht direkt im Code, Englisch hier. {} steht für eingesetzte Werte in derselben Reihenfolge. */
-const LANG = (() => { let c = ''; try { c = JSON.parse(localStorage.getItem('bb.set') || '{}').ui; } catch {} return c === 'de' || c === 'en' ? c : /^de/i.test(navigator.language || '') ? 'de' : 'en'; })();
+const LANGS = ['de', 'en', ...Object.keys(MORE)];
+const LANG = (() => { let c = ''; try { c = JSON.parse(localStorage.getItem('bb.set') || '{}').ui; } catch {} if (LANGS.includes(c)) return c; for (const x of navigator.languages || [navigator.language || '']) { const k = x.slice(0, 2).toLowerCase(); if (LANGS.includes(k)) return k; } return 'en'; })();
 const EN = {// Oberfläche
 'Suchen':'Search','Stichwort oder Satz':'Keyword or phrase','Nach Videos suchen':'Search for videos','Überrasch mich':'Surprise me','Aus welcher Zeit?':'From which era?','Nächstes':'Next','Vollbild':'Full screen','Später':'Later','Gefällt mir':'Like','Gemocht':'Liked','Gespeichert':'Saved','Zur Box':'Back to the box','Neue Überraschung':'New surprise','Original öffnen':'Open original','Quelle abschalten':'Turn off source','Zufall':'Shuffle','Quellen':'Sources','Entdecken':'Explore','Gemerkt':'Saved','Optionen':'Options',
 'Deine Quellen':'Your sources','Aus allem, was an ist, wird gezogen.':'Videos are drawn from everything that is switched on.','Link einfügen':'Paste a link','Link zu einem Kanal oder Video':'Link to a channel or video','Hinzufügen':'Add','Kanal oder Video von YouTube, PeerTube, archive.org, media.ccc.de, Wikimedia Commons oder ein Video-RSS-Feed.':'A channel or video from YouTube, PeerTube, archive.org, media.ccc.de, Wikimedia Commons, or a video RSS feed.',
@@ -84,11 +85,13 @@ const EN = {// Oberfläche
 'Die Karte wurde als Bild gespeichert.':'The card was saved as an image.',
 'Weltraum':'Space','Meer':'Ocean','Musik':'Music','Geschichte':'History','Handwerk':'Crafts','Tiere':'Animals','Trickfilm':'Animation','Kochen':'Cooking','Technik':'Tech','Reisen':'Travel','Kunst':'Art','Natur':'Nature','Eisenbahn':'Railway','Garten':'Garden','Philosophie':'Philosophy','Retro-Spiele':'Retro games','Fotografie':'Photography','Fahrrad':'Cycling','Theater':'Theatre','Kurzfilm':'Short film','Wissenschaft':'Science','Stadt':'City','Berge':'Mountains','Interview':'Interviews'
 };
-const tr = k => LANG === 'de' ? k : EN[k] ?? k; // für feste Namen; Unbekanntes (Kanalnamen) bleibt
-function tx(s, ...v) { const k = s.join('{}'); if (LANG === 'en' && !(k in EN)) console.warn('fehlt: ' + k); let i = 0; return tr(k).replace(/\{\}/g, () => v[i++]); }
-if (LANG === 'en') { // feste Texte der Seite
-  document.documentElement.lang = 'en';
+// Fehlt in einer Sprache etwas, steht es auf Englisch da.
+const DICT = LANG === 'de' ? null : { ...EN, ...(MORE[LANG] ? Object.fromEntries(MORE_KEYS.map((k, i) => [k, MORE[LANG][i]])) : {}) };
+const tr = k => DICT ? DICT[k] ?? k : k; // für feste Namen; Unbekanntes (Kanalnamen) bleibt
+function tx(s, ...v) { const k = s.join('{}'); if (DICT && !(k in DICT)) console.warn('fehlt: ' + k); let i = 0; return tr(k).replace(/\{\}/g, () => v[i++]); }
+if (DICT) { // feste Texte der Seite
+  document.documentElement.lang = LANG; if (LANG === 'ar') document.documentElement.dir = 'rtl';
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, n => /SCRIPT|STYLE/.test(n.parentNode.nodeName) ? 2 : 1);
-  for (let n; n = w.nextNode();) { const k = n.data.trim(); if (!k) continue; if (k in EN && n.parentNode.parentNode.id !== 'ui' || k === 'Wie das Handy') n.data = n.data.replace(k, () => EN[k]); else if (!/^(English|Deutsch|i)$/.test(k)) console.warn('fehlt: ' + k); }
-  for (const e of document.querySelectorAll('[placeholder],[aria-label]')) for (const a of ['placeholder', 'aria-label']) { const k = e.getAttribute(a); if (k) { if (!(k in EN)) console.warn('fehlt: ' + k); e.setAttribute(a, tr(k)); } }
+  for (let n; n = w.nextNode();) { const k = n.data.trim(); if (!k || k === 'i') continue; if (k in DICT) n.data = n.data.replace(k, () => DICT[k]); else console.warn('fehlt: ' + k); }
+  for (const e of document.querySelectorAll('[placeholder],[aria-label]')) for (const a of ['placeholder', 'aria-label']) { const k = e.getAttribute(a); if (k) { if (!(k in DICT)) console.warn('fehlt: ' + k); e.setAttribute(a, tr(k)); } }
 }

@@ -45,7 +45,7 @@ function show(v) {
   const all = [...$('nav').children], i = all.findIndex(b => b.dataset.v === v), was = all.findIndex(b => b.dataset.v === tab);
   for (const b of all) { const on = b.dataset.v === v; on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); $('v-' + b.dataset.v).hidden = !on; }
   $('nav').style.setProperty('--i', i); tab = v;
-  if (i !== was) move($('v-' + v), [{ opacity: 0, transform: `translateX(${i > was ? 26 : -26}px)` }, { opacity: 1, transform: 'none' }]);
+  if (i !== was) move($('v-' + v), [{ opacity: 0, transform: `translateX(${i > was === (document.dir !== 'rtl') ? 26 : -26}px)` }, { opacity: 1, transform: 'none' }]);
   if (v !== 'zufall') { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
   if (v === 'quellen') drawSources(); if (v === 'gemerkt') drawSaved(); if (v === 'entdecken') { drawBubble(); drawTopics(); }
   $('main').scrollTop = 0;
@@ -231,6 +231,7 @@ $('more').onclick = () => { menu($('menu').hidden); if (!$('menu').hidden) rise(
 function aiState(m) { $('ainote').textContent = m || (S.aikey ? tx`KI-Schlüssel ist aktiv.` : ''); $('aiform').hidden = !!S.aikey; $('aioff').hidden = !S.aikey; }
 $('aiform').onsubmit = async e => { e.preventDefault(); $('ainote').textContent = tx`Prüfe den Schlüssel …`; try { await setAiKey($('aik').value.trim()); $('aik').value = ''; aiState(tx`Passt! Die KI-Einordnung ist bereit.`); } catch (x) { $('ainote').textContent = why(x); } };
 $('aioff').onclick = () => { S.aikey = ''; save(); aiState(tx`Schlüssel ist gelöscht.`); }; aiState();
+for (const k of LANGS) $('ui').append(h('option', { value: k }, SPEECH[k][0]));
 $('ui').value = S.set.ui; $('ui').onchange = e => { S.set.ui = e.target.value; save(); location.reload(); };
 
 /* ---------- Gefällt mir -> Kette ---------- */
