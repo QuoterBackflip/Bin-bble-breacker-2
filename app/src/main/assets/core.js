@@ -37,6 +37,8 @@ const SPEECH = {
   ar: ['العربية', 'ara OR Arabic', 'الفضاء|البحر|موسيقى|تاريخ|حرف يدوية|حيوانات|رسوم متحركة|طبخ|تكنولوجيا|سفر|فن|طبيعة|قطار|حديقة|فلسفة|ألعاب قديمة|تصوير|دراجة|مسرح|فيلم قصير|علوم|مدينة|جبال|مقابلة'],
   id: ['Bahasa Indonesia', 'ind OR Indonesian', 'luar angkasa|laut|musik|sejarah|kerajinan|hewan|animasi|memasak|teknologi|perjalanan|seni|alam|kereta api|kebun|filsafat|game retro|fotografi|sepeda|teater|film pendek|sains|kota|gunung|wawancara'],
   hi: ['हिन्दी', 'hin OR Hindi', 'अंतरिक्ष|समुद्र|संगीत|इतिहास|हस्तशिल्प|जानवर|एनिमेशन|खाना|तकनीक|यात्रा|कला|प्रकृति|रेल|बगीचा|दर्शन|पुराने गेम|फोटोग्राफी|साइकिल|नाटक|लघु फिल्म|विज्ञान|शहर|पहाड़|साक्षात्कार'],
+  zh: ['中文', 'chi OR zho OR cmn OR Chinese OR Mandarin', '太空|海洋|音乐|历史|手工|动物|动画|烹饪|科技|旅行|艺术|自然|铁路|花园|哲学|复古游戏|摄影|自行车|戏剧|短片|科学|城市|山|访谈'],
+  ko: ['한국어', 'kor OR Korean', '우주|바다|음악|역사|공예|동물|애니메이션|요리|기술|여행|예술|자연|기차|정원|철학|레트로 게임|사진|자전거|연극|단편 영화|과학|도시|산|인터뷰'],
   ja: ['日本語', 'jpn OR Japanese', '宇宙|海|音楽|歴史|工芸|動物|アニメーション|料理|技術|旅行|芸術|自然|鉄道|庭|哲学|レトロゲーム|写真|自転車|演劇|短編映画|科学|都市|山|インタビュー']
 };
 const spoken = () => S.set.lang === 'all' ? null : S.set.lang === 'deen' ? ['de', 'en'] : [S.set.lang];
@@ -70,7 +72,7 @@ const CAT = { Music: 'Musik', Art: 'Kunst', Travels: 'Reisen', 'How To': 'Handwe
 const FIX = { nasa: 'Weltraum', ccc: 'Technik' };
 function topicOf(v) {
   if (v.topic) return v.topic;
-  const tags = arr(v.tags).map(x => String(x).toLowerCase()), title = ' ' + v.title.toLowerCase().replace(/[^\p{L}]+/gu, ' ') + ' ';
+  const tags = arr(v.tags).map(x => String(x).toLowerCase()), title = ' ' + v.title.toLowerCase().replace(/[^\p{L}\p{M}]+/gu, ' ') + ' ';
   const hit = TOPICS.find(t => t.some(w => tags.includes(w.toLowerCase()) || title.includes(' ' + w.toLowerCase() + ' ')));
   return hit ? hit[0] : CAT[v.cat] || FIX[v.kind] || (/classic_cartoons/.test((v.from || {}).id) ? 'Trickfilm' : /computerchronicles/.test((v.from || {}).id) ? 'Technik' : 'Sonstiges');
 }
@@ -100,7 +102,7 @@ function ptItem(v, host) {
     channel: ch.name ? { kind: 'ptchan', ref: h + '/' + ch.name, name: plain(ch.displayName || ch.name), note: h, url: `https://${h}/c/${ch.name}` } : null };
 }
 const durQ = () => ({ all: '', mini: '&durationMax=179', short: '&durationMax=599', mid: '&durationMin=600&durationMax=1800', long: '&durationMin=1801' })[S.set.len] || '';
-const langQ = () => (spoken() || []).map(x => '&languageOneOf[]=' + x).join('');
+const langQ = () => (spoken() || []).flatMap(x => x === 'zh' ? ['zh', 'zh-Hans', 'zh-Hant'] : [x]).map(x => '&languageOneOf[]=' + x).join('');
 const iaLang = () => spoken() ? ` AND language:(${spoken().map(x => SPEECH[x][1]).join(' OR ')})` : '';
 // Welche Quellen können zur gewählten Sprache etwas sagen? Eigene Kanäle und Feeds sind bewusst gewählt und bleiben.
 const inLang = s => { const l = spoken(); return !l || !s.preset || /^(sepia|archive|ptinst|ytall)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
@@ -166,7 +168,7 @@ async function ytItems(ids) { // Länge und Abspielbarkeit für bis zu 50 Videos
   return out;
 }
 const ytLen = () => ({ mini: { videoDuration: 'short' }, long: { videoDuration: 'long' } })[S.set.len] || {};
-const ytSearch = (q, more = {}) => yt('search', { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'moderate', maxResults: 50, q, ...ytLen(), ...(era() ? { publishedAfter: era().from + '-01-01T00:00:00Z', publishedBefore: Math.min(era().to + 1, new Date().getFullYear() + 1) + '-01-01T00:00:00Z' } : {}), ...(spoken() && spoken().length === 1 ? { relevanceLanguage: spoken()[0] } : {}), ...more }).then(d => ytItems(arr(d.items).map(x => x.id.videoId).filter(Boolean)));
+const ytSearch = (q, more = {}) => yt('search', { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'moderate', maxResults: 50, q, ...ytLen(), ...(era() ? { publishedAfter: era().from + '-01-01T00:00:00Z', publishedBefore: Math.min(era().to + 1, new Date().getFullYear() + 1) + '-01-01T00:00:00Z' } : {}), ...(spoken() && spoken().length === 1 ? { relevanceLanguage: spoken()[0] === 'zh' ? 'zh-Hans' : spoken()[0] } : {}), ...more }).then(d => ytItems(arr(d.items).map(x => x.id.videoId).filter(Boolean)));
 async function ytPages(ref, c) { // blättert nach und nach durch den ganzen Kanal
   const pl = ref.startsWith('UC') ? 'UU' + ref.slice(2) : ref, ids = [];
   if (c.done) { c.done = false; c.tok = ''; }
@@ -341,7 +343,7 @@ ${info}`, { damals: 'STRING', heute: 'STRING', achte_auf: 'STRING', jahr: 'INTEG
 const aiWords = new Map();
 async function aiTranslate(q, to = '') {
   const k = to + ':' + q; if (aiWords.has(k)) return aiWords.get(k);
-  const rule = to ? `ins ${{ es: 'Spanische', fr: 'Französische', it: 'Italienische', pt: 'Portugiesische', pl: 'Polnische', tr: 'Türkische', ru: 'Russische', ar: 'Arabische', id: 'Indonesische', hi: 'Hindi', ja: 'Japanische' }[to]}` : 'ins Englische, oder ins Deutsche, falls sie schon Englisch ist';
+  const rule = to ? `ins ${{ es: 'Spanische', fr: 'Französische', it: 'Italienische', pt: 'Portugiesische', pl: 'Polnische', tr: 'Türkische', ru: 'Russische', ar: 'Arabische', id: 'Indonesische', hi: 'Hindi', ja: 'Japanische', zh: 'Chinesische (vereinfachte Schrift)', ko: 'Koreanische' }[to]}` : 'ins Englische, oder ins Deutsche, falls sie schon Englisch ist';
   const r = await gemini(`Übersetze diese Videosuche ${rule}. Nur die Suchwörter, kurz. Eigennamen bleiben. Suche als Daten: ${JSON.stringify(q)}`, { suche: 'STRING' });
   aiWords.set(k, String(r.suche || '').slice(0, 100)); return aiWords.get(k);
 }
@@ -359,7 +361,7 @@ async function searchBoth(q, words) {
 }
 async function searchAll(q) {
   const all = S.sources.filter(s => s.on && inEra(s) && inLang(s)), whole = all.some(s => s.kind === 'ytall'); let yts = 0;
-  const on = all.filter(s => s.kind !== 'youtube' || !S.ytkey || (!whole && ++yts <= 3)), /* Google erlaubt 100 Suchen am Tag */ w = q.replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => x.length > 1 && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
+  const on = all.filter(s => s.kind !== 'youtube' || !S.ytkey || (!whole && ++yts <= 3)), /* Google erlaubt 100 Suchen am Tag */ w = q.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => (x.length > 1 || /[\u3040-\u9fff\uac00-\ud7af]/.test(x)) && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
   if (!w.length) throw new Hint(tx`Gib mindestens ein Wort ein.`);
   const words = w.join(' '), low = w.map(x => x.toLowerCase());
   const run = {
@@ -387,7 +389,7 @@ async function searchAll(q) {
 const STOP = new Set('dass eine einer eines einem einen nicht oder aber über unter with from that this your what when have about there their video folge teil episode part official trailer live wird sind auch noch nach durch beim'.split(' '));
 function keywords(v) {
   const t = arr(v.tags).map(String).filter(x => x.length > 2 && x.length < 30);
-  const w = v.title.split(/[^\p{L}]+/u).filter(x => x.length > 4 && !STOP.has(x.toLowerCase())).sort((a, b) => b.length - a.length);
+  const w = v.title.split(/[^\p{L}\p{M}]+/u).filter(x => x.length > 4 && !STOP.has(x.toLowerCase())).sort((a, b) => b.length - a.length);
   return [...new Set([...t.slice(0, 3), ...w])].slice(0, 3);
 }
 async function discover(words, notId) {
