@@ -60,13 +60,14 @@ const PRESETS = [
   { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false }
 ];
 const sid = s => s.kind + '|' + s.ref;
-const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', era: 0, ui: 'auto', ...DB.get('set', {}) }, log: DB.get('log', []), ytkey: DB.get('ytkey', ''), trash: DB.get('trash', []), junk: DB.get('junk', {}) };
-const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('ytkey', S.ytkey); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); };
+const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', era: 0, ui: 'auto', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}) };
+const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); };
 { const old = DB.get('presets', null), had = new Set(old || S.sources.map(sid)); // neue Startquellen auch bei schon benutzter App ergänzen, gelöschte nicht zurückholen
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
   DB.set('presets', PRESETS.map(sid)); }
 if (S.set.lang !== 'deen' && !SPEECH[S.set.lang]) S.set.lang = 'all';
-try { localStorage.removeItem('bb.aikey'); localStorage.removeItem('bb.ai'); } catch {} // Reste der früheren KI-Funktion samt Schlüssel löschen
+try { localStorage.removeItem('bb.aikey'); localStorage.removeItem('bb.ai'); localStorage.removeItem('bb.ytkey'); } catch {} // Schlüssel früherer Versionen löschen
+S.sources = S.sources.filter(s => s.kind !== 'ytall');
 if (S.set.mode === 'tv') S.set.mode = 'win';
 
 /* ---------- Themen: was war diese Woche dran, was fehlt ---------- */
@@ -107,7 +108,7 @@ const durQ = () => ({ all: '', mini: '&durationMax=179', short: '&durationMax=59
 const langQ = () => (spoken() || []).flatMap(x => x === 'zh' ? ['zh', 'zh-Hans', 'zh-Hant'] : [x]).map(x => '&languageOneOf[]=' + x).join('');
 const iaLang = () => spoken() ? ` AND language:(${spoken().map(x => SPEECH[x][1]).join(' OR ')})` : '';
 // Welche Quellen können zur gewählten Sprache etwas sagen? Eigene Kanäle und Feeds sind bewusst gewählt und bleiben.
-const inLang = s => { const l = spoken(); return !l || !s.preset || /^(sepia|archive|ptinst|ytall)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
+const inLang = s => { const l = spoken(); return !l || !s.preset || /^(sepia|archive|ptinst)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
 const eraQ = () => { const e = era(); return e ? `&startDate=${e.from}-01-01T00:00:00.000Z&endDate=${e.to}-12-31T23:59:59.000Z` : ''; };
 const sepia = (q, start, count) => get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(q)}&start=${start}&count=${count}&nsfw=false${durQ()}${langQ()}${eraQ()}`);
 async function paged(url, cache) { // zufällige Seite einer PeerTube-Liste
@@ -149,40 +150,7 @@ async function commonsList(q, sort) {
 
 const needApp = () => { if (!NATIVE) throw new Hint(tx`YouTube läuft nur in der installierten App.`); };
 const tagged = (l, t) => t ? l.map(v => v && { ...v, topic: t[0] }) : l;
-/* ---------- YouTube mit eigenem Schlüssel: ganze Kanäle, Längen, Suche ---------- */
-async function yt(path, q, key = S.ytkey) {
-  try { return await get(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...q, key })}`); }
-  catch (e) {
-    if (e.status === 400) throw new Hint(tx`YouTube nimmt den Schlüssel nicht an. Prüfe, ob du ihn vollständig kopiert hast.`);
-    if (e.status === 403 || e.status === 429) throw new Hint(tx`YouTube sperrt gerade: Entweder ist das Tageslimit erreicht oder die „YouTube Data API v3“ ist noch nicht aktiviert.`);
-    throw e;
-  }
-}
-const isoSecs = d => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; };
-const ytChan = (id, name) => ({ kind: 'youtube', ref: id, name, note: 'YouTube', url: 'https://www.youtube.com/channel/' + id });
-async function ytItems(ids) { // Länge und Abspielbarkeit für bis zu 50 Videos je Abruf
-  const out = [];
-  for (let i = 0; i < ids.length; i += 50) for (const v of arr((await yt('videos', { part: 'snippet,contentDetails,status', id: ids.slice(i, i + 50).join(','), maxResults: 50 })).items)) {
-    const n = v.snippet, c = v.contentDetails || {};
-    if (!(v.status || {}).embeddable || n.liveBroadcastContent !== 'none' || (c.contentRating || {}).ytRating) continue;
-    out.push({ key: 'yt:' + v.id, kind: 'yt', id: v.id, title: plain(n.title), by: plain(n.channelTitle), year: yearOf(n.publishedAt), dur: isoSecs(c.duration), tags: arr(n.tags).slice(0, 8), cat: n.categoryId, page: 'https://www.youtube.com/watch?v=' + v.id, poster: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, channel: ytChan(n.channelId, plain(n.channelTitle)) });
-  }
-  return out;
-}
-const ytLen = () => ({ mini: { videoDuration: 'short' }, long: { videoDuration: 'long' } })[S.set.len] || {};
-const ytSearch = (q, more = {}) => yt('search', { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'moderate', maxResults: 50, q, ...ytLen(), ...(era() ? { publishedAfter: era().from + '-01-01T00:00:00Z', publishedBefore: Math.min(era().to + 1, new Date().getFullYear() + 1) + '-01-01T00:00:00Z' } : {}), ...(spoken() && spoken().length === 1 ? { relevanceLanguage: spoken()[0] === 'zh' ? 'zh-Hans' : spoken()[0] } : {}), ...more }).then(d => ytItems(arr(d.items).map(x => x.id.videoId).filter(Boolean)));
-async function ytPages(ref, c) { // blättert nach und nach durch den ganzen Kanal
-  const pl = ref.startsWith('UC') ? 'UU' + ref.slice(2) : ref, ids = [];
-  if (c.done) { c.done = false; c.tok = ''; }
-  for (let i = 0; i < 4 && !c.done; i++) {
-    const d = await yt('playlistItems', { part: 'contentDetails', playlistId: pl, maxResults: 50, ...(c.tok ? { pageToken: c.tok } : {}) });
-    ids.push(...arr(d.items).map(x => x.contentDetails.videoId)); c.tok = d.nextPageToken; c.done = !c.tok;
-  }
-  return ytItems(shuffle(ids).slice(0, 50));
-}
-
 const PROV = {
-  ytall: async () => { needApp(); const t = pickTopic(); return tagged(await ytSearch(pickOne(topicWords(t)), { order: pickOne(['relevance', 'date', 'rating']) }), t); },
   sepia: async (s, c) => {
     const t = pickTopic(), rare = spoken() && spoken().some(x => SPEECH[x][2]), q = rare && Math.random() < .5 ? '' : pickOne(topicWords(t)), k = 'n' + q + durQ() + langQ();
     if (c[k] == null) { const d = await sepia(q, 0, 20); c[k] = d.total || 0; if (c[k] <= 20) return tagged(arr(d.data).map(v => ptItem(v)), q ? t : null); }
@@ -210,8 +178,8 @@ const PROV = {
     return arr(d.events).map(e => cccItem(e, a, plain(d.title)));
   },
   commons: s => commonsList(s.ref ? `incategory:"${s.ref}"` : pickTopic()[1], 'random'),
-  youtube: async (s, c) => {
-    needApp(); if (S.ytkey) return ytPages(s.ref, c);
+  youtube: async s => {
+    needApp();
     const d = xml(await get(ytFeed(s.ref), 'text')); if (!d) throw new Error('Feed unlesbar');
     return [...d.getElementsByTagNameNS('*', 'entry')].map(e => { const id = txt(e, 'videoId'); return /^[\w-]{11}$/.test(id) ? { key: 'yt:' + id, kind: 'yt', id, title: txt(e, 'title'), by: s.name, year: yearOf(txt(e, 'published')), dur: 0, tags: [], page: 'https://www.youtube.com/watch?v=' + id, poster: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, channel: null } : null; });
   },
@@ -320,13 +288,10 @@ async function searchBoth(q, words) {
   return [...out.values()];
 }
 async function searchAll(q) {
-  const all = S.sources.filter(s => s.on && inEra(s) && inLang(s)), whole = all.some(s => s.kind === 'ytall'); let yts = 0;
-  const on = all.filter(s => s.kind !== 'youtube' || !S.ytkey || (!whole && ++yts <= 3)), /* Google erlaubt 100 Suchen am Tag */ w = q.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => (x.length > 1 || /[\u3040-\u9fff\uac00-\ud7af]/.test(x)) && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
+  const on = S.sources.filter(s => s.on && inEra(s) && inLang(s)), w = q.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => (x.length > 1 || /[\u3040-\u9fff\uac00-\ud7af]/.test(x)) && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
   if (!w.length) throw new Hint(tx`Gib mindestens ein Wort ein.`);
   const words = w.join(' '), low = w.map(x => x.toLowerCase());
   const run = {
-    ytall: () => { needApp(); return ytSearch(words); },
-    ...(S.ytkey ? { youtube: s => { needApp(); return s.ref.startsWith('UC') ? ytSearch(words, { channelId: s.ref }) : ytPages(s.ref, {}).then(l => l.filter(v => low.every(x => v.title.toLowerCase().includes(x)))); } } : {}),
     sepia: () => sepia(words, 0, 60).then(d => arr(d.data).map(v => ptItem(v))),
     ptchan: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/video-channels/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
     ptacc: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/accounts/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
@@ -367,14 +332,6 @@ async function discover(words, notId) {
 }
 
 /* ---------- Link -> Quelle ---------- */
-async function setYtKey(k) {
-  needApp();
-  if (!/^[\w-]{30,60}$/.test(k)) throw new Hint(tx`Das sieht nicht wie ein vollständiger Schlüssel aus.`);
-  await yt('videos', { part: 'id', id: 'aqz-KE-bpKQ' }, k); // Probeabruf
-  S.ytkey = k; if (!S.sources.some(s => s.kind === 'ytall')) S.sources.unshift({ kind: 'ytall', ref: '', name: 'Ganz YouTube', note: 'Zufällige Themen, über deinen Schlüssel', url: 'https://www.youtube.com', preset: true, on: true });
-  resetPools(); save();
-}
-function dropYtKey() { S.ytkey = ''; S.sources = S.sources.filter(s => s.kind !== 'ytall'); resetPools(); save(); }
 async function ytSource(u) {
   if (!NATIVE) throw new Hint(tx`YouTube-Kanäle lassen sich nur in der installierten App hinzufügen.`);
   const list = u.searchParams.get('list');
@@ -382,13 +339,6 @@ async function ytSource(u) {
   if (list && /^(PL|UU|OL)[\w-]+$/.test(list)) { const d = xml(await get(ytFeed(list), 'text')); return mk(list, d && txt(d, 'title') || 'YouTube-Playlist', 'https://www.youtube.com/playlist?list=' + list); }
   const p = u.pathname;
   let id = (p.match(/^\/channel\/(UC[\w-]{22})/) || [])[1], page = 'https://www.youtube.com' + p;
-  if (!id && S.ytkey) {
-    const vid = u.hostname === 'youtu.be' ? p.slice(1) : u.searchParams.get('v') || (p.match(/^\/(?:shorts|live)\/([\w-]{11})/) || [])[1], hd = decodeURIComponent((p.match(/^\/(@[^/]+)/) || [])[1] || '');
-    if (vid || hd) {
-      const it = arr((await (vid ? yt('videos', { part: 'snippet', id: vid }) : yt('channels', { part: 'snippet', forHandle: hd }))).items)[0];
-      if (it) return ytChan(vid ? it.snippet.channelId : it.id, plain(vid ? it.snippet.channelTitle : it.snippet.title));
-    }
-  }
   if (!id) {
     if (u.hostname === 'youtu.be' || /^\/(watch|shorts|live)/.test(p)) {
       const vid = u.searchParams.get('v') || p.split('/').filter(Boolean).pop();

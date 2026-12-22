@@ -18,7 +18,7 @@ E-Mail: tibetania5@gmail.com
 
 ## Was auf deinem Handy gespeichert wird
 
-Nur lokal in der App: deine Quellen und Einstellungen, gemerkte und gelikte Videos (Titel und Link), eine Liste schon gezeigter Videos, die Themen, die du geschaut hast, aussortierte Videos und, falls du einen einträgst, dein YouTube-Schlüssel.
+Nur lokal in der App: deine Quellen und Einstellungen, gemerkte und gelikte Videos (Titel und Link), eine Liste schon gezeigter Videos, die Themen, die du geschaut hast, und aussortierte Videos.
 
 Du löschst alles, indem du in Android die App-Daten löschst oder die App entfernst. Ist die Android-Sicherung auf deinem Handy eingeschaltet, kann Google eine Kopie dieser App-Daten in deinem eigenen Google-Konto ablegen. Das steuerst du in den Android-Einstellungen.
 
@@ -31,7 +31,7 @@ Beim Suchen, Vorschlagen und Abspielen fragt die App die Quellen an, die du eing
 - **NASA:** images.nasa.gov und zugehörige Adressen
 - **Chaos Computer Club:** media.ccc.de
 - **Wikimedia Commons:** wikimedia.org
-- **YouTube (Google):** nur wenn du einen YouTube-Kanal hinzufügst oder einen YouTube-Schlüssel einträgst
+- **YouTube (Google):** nur wenn du einen YouTube-Kanal oder eine YouTube-Playlist hinzufügst
 - **Eigene Links und Feeds:** die Seite, die du selbst hinzufügst
 - **Google Play:** die App fragt, ob es eine neuere Version gibt
 
@@ -39,7 +39,7 @@ Manche Videos laufen im eingebetteten Player der jeweiligen Seite. Dieser kann C
 
 ## YouTube
 
-Für YouTube-Inhalte nutzt die App YouTube API Services. Es gelten die [YouTube-Nutzungsbedingungen](https://www.youtube.com/t/terms) und die [Datenschutzerklärung von Google](https://policies.google.com/privacy). Die App greift nicht auf dein YouTube-Konto zu. Trägst du einen eigenen Schlüssel ein, bleibt er auf deinem Handy und wird nur an Google gesendet.
+Für YouTube-Inhalte nutzt die App YouTube API Services. Es gelten die [YouTube-Nutzungsbedingungen](https://www.youtube.com/t/terms) und die [Datenschutzerklärung von Google](https://policies.google.com/privacy). Die App greift nicht auf dein YouTube-Konto zu.
 
 ## Teilen und Fehler melden
 
@@ -75,7 +75,7 @@ Email: tibetania5@gmail.com
 
 ## What is stored on your phone
 
-Only locally, in the app: your sources and settings, saved and liked videos (title and link), a list of videos already shown, the topics you watched, videos you threw out and, if you enter one, your YouTube key.
+Only locally, in the app: your sources and settings, saved and liked videos (title and link), a list of videos already shown, the topics you watched, and videos you threw out.
 
 You delete everything by clearing the app data in Android or uninstalling the app. If Android backup is turned on, Google may keep a copy of this app data in your own Google account. You control this in Android settings.
 
@@ -88,7 +88,7 @@ When searching, suggesting and playing, the app contacts the sources you have sw
 - **NASA:** images.nasa.gov and related addresses
 - **Chaos Computer Club:** media.ccc.de
 - **Wikimedia Commons:** wikimedia.org
-- **YouTube (Google):** only if you add a YouTube channel or enter a YouTube key
+- **YouTube (Google):** only if you add a YouTube channel or playlist
 - **Your own links and feeds:** the site you add yourself
 - **Google Play:** the app asks whether a newer version exists
 
@@ -96,7 +96,7 @@ Some videos play in the site's embedded player, which may use cookies or similar
 
 ## YouTube
 
-For YouTube content the app uses YouTube API Services. The [YouTube Terms of Service](https://www.youtube.com/t/terms) and the [Google Privacy Policy](https://policies.google.com/privacy) apply. The app does not access your YouTube account. If you enter your own key, it stays on your phone and is sent only to Google.
+For YouTube content the app uses YouTube API Services. The [YouTube Terms of Service](https://www.youtube.com/t/terms) and the [Google Privacy Policy](https://policies.google.com/privacy) apply. The app does not access your YouTube account.
 
 ## Sharing and reporting problems
 

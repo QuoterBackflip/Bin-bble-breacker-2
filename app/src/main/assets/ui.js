@@ -259,9 +259,6 @@ async function addLink(text) {
   try { const s = await fromLink(text); addSource(s); $('url').value = ''; n.textContent = ''; drawSources(); }
   catch (e) { n.textContent = why(e); }
 }
-function keyState(m) { $('keynote').textContent = m || (S.ytkey ? tx`Schlüssel ist aktiv.` : ''); $('keyform').hidden = !!S.ytkey; $('keyoff').hidden = !S.ytkey; }
-$('keyform').onsubmit = async e => { e.preventDefault(); $('keynote').textContent = tx`Prüfe den Schlüssel …`; try { await setYtKey($('key').value.trim()); $('key').value = ''; keyState(tx`Passt! „Ganz YouTube“ ist jetzt eine deiner Quellen.`); retune(); drawSources(); } catch (x) { $('keynote').textContent = why(x); } };
-$('keyoff').onclick = () => { dropYtKey(); keyState(tx`Schlüssel ist gelöscht.`); retune(); drawSources(); }; keyState();
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
 const goText = () => { const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; };
 for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
