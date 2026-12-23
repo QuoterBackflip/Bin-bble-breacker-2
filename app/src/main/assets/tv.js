@@ -72,6 +72,7 @@ if (TV) {
   function scope() { // worin darf die Markierung wandern? null = das Video läuft, Tasten steuern den Player
     const f = (...r) => r.flatMap(x => [...x.querySelectorAll(FOCUS)]).filter(usable);
     if ($('pick')) return f($('pick'));
+    if ($('plusbox')) return f($('plusbox'));
     const t = $('toast').hidden ? [] : [$('toast')];
     if (watchOn()) { if (!panel.hidden) return f(panel, ...t); const m = f($('screen')); return m.length ? m : null; }
     return f($('v-' + tab), $('nav'), ...t);
@@ -116,7 +117,7 @@ if (TV) {
   new MutationObserver(() => { if (watchOn() && panel.hidden && !$('pick')) { const b = [...$('screen').querySelectorAll('.msg button')].pop(); if (b && document.activeElement !== b) focus(b); } }).observe($('screen'), { childList: true });
 
   /* ---------- Hülle ---------- */
-  const back0 = BB.back; BB.back = () => { if (unpick()) return true; if (watchOn() && !panel.hidden) { close(); peek(); return true; } const was = tab, r = back0(); if (r && was !== 'zufall') focus($('nav').querySelector('[aria-current]')); return r; };
+  const back0 = BB.back; BB.back = () => { if (unpick() || closePlus()) return true; if (watchOn() && !panel.hidden) { close(); peek(); return true; } const was = tab, r = back0(); if (r && was !== 'zufall') focus($('nav').querySelector('[aria-current]')); return r; };
   BB.key = k => { // Medientasten
     if (!watchOn() || !cur) return; if (k === 'next') next(); else if (k === 'prev') back1(); else if (k === 'fwd') seek(30); else if (k === 'rew') seek(-30); else toggleplay(k === 'play' ? true : k === 'pause' ? false : undefined);
   };

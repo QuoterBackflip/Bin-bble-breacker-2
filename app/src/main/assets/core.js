@@ -73,12 +73,13 @@ async function refreshList() {
   DB.set('list', d); DB.set('listAt', Date.now()); LISTED = readList(d);
 }
 const said = x => typeof x === 'string' ? tr(x) : x ? x[LANG] || x.en || x.de : '';
+const inGroup = s => !S.set.group || arr(s.groups).includes(S.set.group);
 const offers = () => LISTED.offer.filter(s => (!s.lang || arr(s.lang).includes(LANG)) && !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s)).map(({ lang, ...s }) => ({ ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }));
 // Gesperrt wird ein Video („ia:kennung“), eine ganze Seite („host:beispiel.org“) oder eine Quelle bzw. ein Kanal („ptchan|seite/kanal“).
 const bannedSrc = s => LISTED.ban.has(sid(s)) || /^pt/.test(s.kind) && LISTED.ban.has('host:' + s.ref.split('/')[0]);
 const banned = v => LISTED.ban.size > 0 && (LISTED.ban.has(v.key) || !!v.host && LISTED.ban.has('host:' + v.host) || !!v.channel && bannedSrc(v.channel));
-const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', subs: 'yes', era: 0, ui: 'auto', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}) };
-const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); };
+const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', subs: 'yes', era: 0, ui: 'auto', group: '', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}), lists: DB.get('lists', []) };
+const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); DB.set('lists', S.lists); };
 { const old = DB.get('presets', null), had = new Set(old || S.sources.map(sid)); // neue Startquellen auch bei schon benutzter App ergänzen, gelöschte nicht zurückholen
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
   DB.set('presets', PRESETS.map(sid)); }
@@ -291,7 +292,7 @@ async function drawFrom(s, skip = new Set()) {
   throw new Error('nichts Passendes');
 }
 async function draw(skip) {
-  const any = S.sources.filter(s => s.on && !bannedSrc(s)), era1 = any.filter(inEra), on = era1.some(inLang) ? era1.filter(inLang) : era1;
+  const any = S.sources.filter(s => s.on && inGroup(s) && !bannedSrc(s)), era1 = any.filter(inEra), on = era1.some(inLang) ? era1.filter(inLang) : era1;
   if (on.length && !on.some(inLang)) throw new Hint(tx`Keine deiner eingeschalteten Quellen kennt Videos in dieser Sprache. Schalte das PeerTube-Netz an.`);
   if (any.length && !on.length) throw new Hint(tx`Keine deiner eingeschalteten Quellen kennt Videos aus dieser Zeit. Schalte eine von archive.org an.`);
   if (!on.length) throw new Hint(tx`Alle Quellen sind aus. Schalte unter „Quellen“ mindestens eine an.`);
@@ -315,7 +316,7 @@ async function searchBoth(q, words) {
   return [...out.values()];
 }
 async function searchAll(q) {
-  const on = S.sources.filter(s => s.on && !bannedSrc(s) && inEra(s) && inLang(s)), w = q.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => (x.length > 1 || /[\u3040-\u9fff\uac00-\ud7af]/.test(x)) && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
+  const on = S.sources.filter(s => s.on && inGroup(s) && !bannedSrc(s) && inEra(s) && inLang(s)), w = q.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => (x.length > 1 || /[\u3040-\u9fff\uac00-\ud7af]/.test(x)) && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
   if (!w.length) throw new Hint(tx`Gib mindestens ein Wort ein.`);
   const words = w.join(' '), low = w.map(x => x.toLowerCase());
   const run = {

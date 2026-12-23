@@ -18,7 +18,7 @@ E-Mail: tibetania5@gmail.com
 
 ## Was auf deinem Handy gespeichert wird
 
-Nur lokal in der App: deine Quellen und Einstellungen, gemerkte und gelikte Videos (Titel und Link), eine Liste schon gezeigter Videos, die Themen, die du geschaut hast, wie gern du eine Quelle schaust, und aussortierte Videos. Eigene Quellen bleiben auf deinem Handy, außer du teilst sie oder schlägst sie uns per E-Mail vor.
+Nur lokal in der App: deine Quellen und Einstellungen, gemerkte und gelikte Videos und eigene Playlists (Titel und Link), eine Liste schon gezeigter Videos, die Themen, die du geschaut hast, wie gern du eine Quelle schaust, und aussortierte Videos. Eigene Quellen bleiben auf deinem Handy, außer du teilst sie oder schlägst sie uns per E-Mail vor.
 
 Du löschst alles, indem du in Android die App-Daten löschst oder die App entfernst. Ist die Android-Sicherung auf deinem Handy eingeschaltet, kann Google eine Kopie dieser App-Daten in deinem eigenen Google-Konto ablegen. Das steuerst du in den Android-Einstellungen.
 
@@ -34,7 +34,7 @@ Beim Suchen, Vorschlagen und Abspielen fragt die App die Quellen an, die du eing
 - **YouTube (Google):** nur wenn du einen YouTube-Kanal oder eine YouTube-Playlist hinzufügst
 - **Eigene Links und Feeds:** die Seite, die du selbst hinzufügst
 - **GitHub:** die App holt etwa einmal am Tag eine Liste mit Vorschlägen und gesperrten Quellen von raw.githubusercontent.com
-- **Google Play:** die App fragt, ob es eine neuere Version gibt, welche Beträge zum Unterstützen angeboten werden und ob noch ein Kauf offen ist
+- **Google Play:** die App fragt, ob es eine neuere Version gibt, was Plus und die Beträge zum Unterstützen kosten, ob du Plus gekauft hast und ob noch ein Kauf offen ist
 
 Manche Videos laufen im eingebetteten Player der jeweiligen Seite. Dieser kann Cookies oder ähnliche Techniken nutzen. Dafür gelten die Datenschutzerklärungen dieser Anbieter. Einige Anbieter sitzen außerhalb der EU, zum Beispiel in den USA.
 
@@ -42,9 +42,9 @@ Manche Videos laufen im eingebetteten Player der jeweiligen Seite. Dieser kann C
 
 Für YouTube-Inhalte nutzt die App YouTube API Services. Es gelten die [YouTube-Nutzungsbedingungen](https://www.youtube.com/t/terms) und die [Datenschutzerklärung von Google](https://policies.google.com/privacy). Die App greift nicht auf dein YouTube-Konto zu.
 
-## Freiwillige Unterstützung
+## Plus und freiwillige Unterstützung
 
-Unterstützt du die App mit einem Betrag, läuft der Kauf über Google Play. Deine Zahlungsdaten bekommt nur Google. Wir sehen in der Play Console Angaben zum Kauf, zum Beispiel Bestellnummer, Datum, Betrag und Land, und nutzen sie für Abrechnung, Erstattungen und gesetzliche Pflichten (Art. 6 Abs. 1 Buchst. b und c DSGVO). Es gilt die [Datenschutzerklärung von Google](https://policies.google.com/privacy).
+Kaufst du Plus oder unterstützt du die App mit einem Betrag, läuft der Kauf über Google Play. Deine Zahlungsdaten bekommt nur Google. Wir sehen in der Play Console Angaben zum Kauf, zum Beispiel Bestellnummer, Datum, Betrag und Land, und nutzen sie für Abrechnung, Erstattungen und gesetzliche Pflichten (Art. 6 Abs. 1 Buchst. b und c DSGVO). Es gilt die [Datenschutzerklärung von Google](https://policies.google.com/privacy).
 
 ## Teilen und Fehler melden
 
@@ -80,7 +80,7 @@ Email: tibetania5@gmail.com
 
 ## What is stored on your phone
 
-Only locally, in the app: your sources and settings, saved and liked videos (title and link), a list of videos already shown, the topics you watched, how much you like a source, and videos you threw out. Your own sources stay on your phone unless you share them or suggest them to us by email.
+Only locally, in the app: your sources and settings, saved and liked videos and your own playlists (title and link), a list of videos already shown, the topics you watched, how much you like a source, and videos you threw out. Your own sources stay on your phone unless you share them or suggest them to us by email.
 
 You delete everything by clearing the app data in Android or uninstalling the app. If Android backup is turned on, Google may keep a copy of this app data in your own Google account. You control this in Android settings.
 
@@ -96,7 +96,7 @@ When searching, suggesting and playing, the app contacts the sources you have sw
 - **YouTube (Google):** only if you add a YouTube channel or playlist
 - **Your own links and feeds:** the site you add yourself
 - **GitHub:** about once a day the app fetches a list of suggestions and blocked sources from raw.githubusercontent.com
-- **Google Play:** the app asks whether a newer version exists, which amounts are offered for supporting the app and whether a purchase is still open
+- **Google Play:** the app asks whether a newer version exists, what Plus and the support amounts cost, whether you bought Plus and whether a purchase is still open
 
 Some videos play in the site's embedded player, which may use cookies or similar technologies. The privacy policies of those providers apply. Some of them are based outside the EU, for example in the USA.
 
@@ -104,9 +104,9 @@ Some videos play in the site's embedded player, which may use cookies or similar
 
 For YouTube content the app uses YouTube API Services. The [YouTube Terms of Service](https://www.youtube.com/t/terms) and the [Google Privacy Policy](https://policies.google.com/privacy) apply. The app does not access your YouTube account.
 
-## Voluntary support
+## Plus and voluntary support
 
-If you support the app with an amount, the purchase is handled by Google Play. Only Google receives your payment details. In the Play Console we see information about the purchase, such as order number, date, amount and country, and use it for accounting, refunds and legal obligations (Art. 6(1)(b) and (c) GDPR). The [Google Privacy Policy](https://policies.google.com/privacy) applies.
+If you buy Plus or support the app with an amount, the purchase is handled by Google Play. Only Google receives your payment details. In the Play Console we see information about the purchase, such as order number, date, amount and country, and use it for accounting, refunds and legal obligations (Art. 6(1)(b) and (c) GDPR). The [Google Privacy Policy](https://policies.google.com/privacy) applies.
 
 ## Sharing and reporting problems
 

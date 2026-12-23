@@ -6,7 +6,7 @@ const why = e => e instanceof Hint ? e.message : tx`Das hat nicht geklappt. Die 
 const mins = d => !d ? '' : d < 60 ? tx`${d} Sek.` : tx`${Math.round(d / 60)} Min.`;
 let cur = null, ticket = 0;
 
-const PATH = { dots: '<circle cx="5" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="19" cy="12" r="1.300" fill="currentColor"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.500L19 7.500"/>' };
+const PATH = { up: '<path d="M6 14.500l6-6 6 6"/>', down: '<path d="M6 9.500l6 6 6-6"/>', dots: '<circle cx="5" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="19" cy="12" r="1.300" fill="currentColor"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.500L19 7.500"/>' };
 const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${PATH[n]}</svg>`; return t.content.firstChild; };
 document.addEventListener('click', e => { // kleines i: Erklärung auf- und zuklappen
   const b = e.target.closest('.i'); if (!b) return; const p = b.closest('[data-info]').querySelector('.info'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) rise(p);
@@ -206,7 +206,7 @@ function showHint() {
 }
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) showHint(); else { hideHint(); dragEnd(false); } });
 $('full').onclick = goFull; $('skip').onclick = () => next();
-function playList(vs, i = 0) { show('zufall'); begin({ items: vs.map(({ play, enjoyed: _, passed: __, lost: ___, ...v }) => v), pos: i - 1, max: 0, fixed: true }); }
+function playList(vs, i = 0) { show('zufall'); begin({ items: vs.map(bare), pos: i - 1, max: 0, fixed: true }); }
 async function playFrom(s) {
   show('zufall'); const t = ++ticket; cur = null; $('queue').replaceChildren(); list = null; $('title').textContent = tr(s.name); $('meta').textContent = ''; $('chain').replaceChildren(); watching(); busy(tx`Schaue rein …`);
   try { const v = await drawFrom(s); if (t === ticket) { play(v); addOffer(s); } } catch (e) { if (t === ticket) { toast(e instanceof Hint ? e.message : tx`Hier kam kein passendes Video.`); next(); } }
@@ -218,9 +218,9 @@ $('never').onclick = () => { const s = cur && S.sources.find(x => cur.from && si
 /* ---------- Müll ---------- */
 $('trash').onclick = () => {
   const v = cur; if (!v) return; burst($('trash'), '#b9a9d6'); markTrash(v);
-  const had = ['likes', 'later'].filter(k => inList(k)), { play: _, ended: __, ...keep } = v; for (const k of had) S[k] = S[k].filter(x => x.key !== v.key); save();
+  const had = ['likes', 'later'].filter(k => inList(k)), keep = bare(v), lists = S.lists; S.lists = lists.map(l => ({ ...l, items: l.items.filter(x => x.key !== v.key) })); for (const k of had) S[k] = S[k].filter(x => x.key !== v.key); save();
   if (list) list.items = list.items.filter((x, i) => i <= list.pos || !isTrash(x));
-  toast(tx`Weg damit. Das Video kommt nicht wieder.`, tx`Rückgängig`, () => { markTrash(v, false); for (const k of had) S[k] = [keep, ...S[k]]; save(); marks(); toast(tx`Ist wieder erlaubt.`); });
+  toast(tx`Weg damit. Das Video kommt nicht wieder.`, tx`Rückgängig`, () => { markTrash(v, false); S.lists = lists; for (const k of had) S[k] = [keep, ...S[k]]; save(); marks(); toast(tx`Ist wieder erlaubt.`); });
   next();
 };
 
@@ -278,8 +278,51 @@ $('share').onclick = async () => {
 };
 
 
+/* ---------- Eigene Playlists: S.lists = [{ id, name, items }] ---------- */
+function bare({ play, ended, enjoyed, passed, lost, ...v }) { return v; } // nur das Video, ohne den Stand vom Abspielen
+const nameForm = (value, done, label = tx`Name der Playlist`) => { const i = h('input', { type: 'text', value, maxLength: 60, placeholder: label, 'aria-label': label }); return h('form', { onsubmit: e => { e.preventDefault(); const n = i.value.trim(); if (n) done(n); } }, i, h('button', { className: 'btn main' }, tx`Speichern`)); };
+function newList(name, items = []) { const l = { id: Date.now().toString(36) + rnd(1e6).toString(36), name, items }; S.lists = [l, ...S.lists]; save(); return l; }
+const putIn = (l, v) => { l.items = [...l.items, bare(v)]; save(); toast(tx`Liegt jetzt in „${l.name}“.`); };
+function drawPick() { // im Menü des Players: Listen zum Antippen
+  const v = cur, make = h('button', { type: 'button', onclick: () => { if (!mayList()) return; const f = nameForm('', n => { putIn(newList(n), v); drawPick(); $('toplay').focus(); }); make.replaceWith(f); f.firstChild.focus(); } }, '+ ' + tx`Neue Playlist`);
+  $('plpick').replaceChildren(...S.lists.map(l => { const on = l.items.some(x => x.key === v.key), b = h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { if (on) { l.items = l.items.filter(x => x.key !== v.key); save(); toast(tx`Aus „${l.name}“ genommen.`); } else putIn(l, v); const i = S.lists.indexOf(l); drawPick(); $('plpick').children[i].focus(); } }, (on ? '✓ ' : '') + l.name); return b; }), make);
+}
+$('toplay').onclick = () => { const p = $('plpick'); p.hidden = !p.hidden || !cur; $('toplay').setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) drawPick(); };
+let openList = '';
+function drawLists() { // unter „Gemerkt“
+  const redo = () => { save(); drawSaved(); }, edit = l => {
+    const box = h('div', { className: 'sub2' }, h('button', { className: 'btn', onclick: () => { box.replaceChildren(nameForm(l.name, n => { l.name = n; redo(); })); box.querySelector('input').focus(); } }, tx`Umbenennen`),
+      l.items.length && !document.documentElement.classList.contains('tv') ? h('button', { className: 'btn', onclick: () => sendText(listText(l)) }, tx`Teilen`) : null,
+      h('button', { className: 'btn', onclick: () => { const old = S.lists; S.lists = old.filter(x => x !== l); redo(); toast(tx`„${l.name}“ ist gelöscht.`, tx`Rückgängig`, () => { S.lists = old; redo(); }); } }, tx`Löschen`));
+    const swap = (i, j) => { const a = [...l.items]; [a[i], a[j]] = [a[j], a[i]]; l.items = a; redo(); const r = $('saved').querySelectorAll('.plist .item')[j], b = r && (r.querySelector(j < i ? '.up' : '.down')); if (b && !b.disabled) b.focus(); };
+    return [box, l.items.length ? h('div', { className: 'plist' }, ...l.items.map((v, i) => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playList(l.items, i) }, h('b', {}, v.title), h('small', {}, v.by)),
+      h('button', { className: 'ib up', disabled: !i, 'aria-label': tx`${v.title} nach oben`, onclick: () => swap(i, i - 1) }, icon('up')), h('button', { className: 'ib down', disabled: i === l.items.length - 1, 'aria-label': tx`${v.title} nach unten`, onclick: () => swap(i, i + 1) }, icon('down')),
+      h('button', { className: 'ib', 'aria-label': tx`${v.title} entfernen`, onclick: () => { l.items = l.items.filter(x => x !== v); redo(); } }, icon('x'))))) : h('p', { className: 'sub' }, tx`Noch leer. Öffne beim Schauen „Mehr“ und tippe auf „In Playlist legen“.`)];
+  };
+  const make = h('button', { className: 'btn', onclick: () => { if (!mayList()) return; const f = nameForm('', n => { openList = newList(n).id; redo(); }); make.replaceWith(f); f.firstChild.focus(); } }, '+ ' + tx`Neue Playlist`);
+  return [h('h2', {}, tx`Playlists`), ...S.lists.flatMap(l => [h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => { if (l.items.length) playList(l.items); else { openList = l.id; drawSaved(); } } }, h('b', {}, l.name), h('small', {}, tx`Videos: ${l.items.length}`)),
+    h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${l.name}`, 'aria-expanded': String(openList === l.id), onclick: () => { openList = openList === l.id ? '' : l.id; const i = S.lists.indexOf(l); drawSaved(); const b = $('saved').querySelectorAll('[aria-expanded]')[i]; if (b) b.focus(); } }, icon('dots'))), ...(openList === l.id ? edit(l).filter(Boolean) : [])]), make];
+}
+/* Teilen als lesbare Nachricht: Titel und Link untereinander, hinter dem # steht, was die App zum Abspielen braucht */
+function listText(l) {
+  return `Bubble-Breaker-Playlist: ${l.name}\n\n${l.items.slice(0, 60).map((v, i) => `${i + 1}. ${v.title.replace(/\s+/g, ' ')}\n${String(v.page).split('#')[0]}#bb=${[v.kind, v.host || '', v.kind === 'direct' ? v.src : v.id].map(enc).join('~')}`).join('\n')}\n\n${tx`Kopiere diese Nachricht und füge sie in Bubble-Breaker unter „Quellen“ ein, dann hast du die Playlist auch.`}`;
+}
+function importList(t) {
+  const head = String(t || '').match(/Bubble-Breaker-Playlist: *([^\n]{1,60})/); if (!head) return false;
+  const items = [], had = new Set();
+  for (const m of String(t).matchAll(/(?:^|\n)\d+\. ([^\n]*)\n(https:\/\/\S+?)#bb=(\w+)~([^~\s]*)~(\S+)/g)) {
+    if (items.length >= 60) break; let host, id; try { host = decodeURIComponent(m[4]); id = decodeURIComponent(m[5]); } catch { continue; }
+    const kind = m[3], page = https(m[2]), ok = { pt: HOST.test(host) && /^[0-9a-f-]{36}$/i.test(id), ia: /^[\w.-]{1,200}$/.test(id), nasa: id.length < 200, ccc: /^[\w-]{1,200}$/.test(id), yt: /^[\w-]{11}$/.test(id), direct: !!https(id) && /^https:/.test(id) }[kind], key = (kind === 'direct' ? 'f' : kind) + ':' + id;
+    if (!ok || !page || had.has(key)) continue; had.add(key);
+    items.push({ key, kind, id, title: plain(m[1]).slice(0, 200) || page, by: new URL(page).hostname.replace(/^www\./, ''), dur: 0, tags: [], page, channel: null, ...(kind === 'pt' ? { host } : {}), ...(kind === 'direct' ? { src: https(id) } : {}), poster: kind === 'ia' ? 'https://archive.org/services/img/' + id : kind === 'yt' ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : '' });
+  }
+  if (!items.length) { toast(tx`Darin ist kein Video, das die App abspielen kann.`); return true; }
+  if (!mayList()) return true;
+  const l = newList(head[1].trim(), items); openList = l.id; $('url').value = ''; show('gemerkt'); toast(tx`„${l.name}“ ist da. Du findest die Playlist unter „Gemerkt“.`); return true;
+}
+
 /* ---------- Menü „Mehr“ und Sprache ---------- */
-const menu = on => { $('menu').hidden = !on; $('more').setAttribute('aria-expanded', String(on)); };
+const menu = on => { $('menu').hidden = !on; $('plpick').hidden = true; $('toplay').setAttribute('aria-expanded', 'false'); $('more').setAttribute('aria-expanded', String(on)); };
 $('more').onclick = () => { menu($('menu').hidden); if (!$('menu').hidden) rise($('menu')); };
 for (const k of LANGS) $('ui').append(h('option', { value: k }, SPEECH[k][0]));
 $('ui').value = S.set.ui; $('ui').onchange = e => { S.set.ui = e.target.value; save(); location.reload(); };
@@ -287,7 +330,7 @@ $('ui').value = S.set.ui; $('ui').onchange = e => { S.set.ui = e.target.value; s
 /* ---------- Gefällt mir -> Kette ---------- */
 const inList = k => !!cur && S[k].some(l => l.key === cur.key);
 function marks() { for (const [k, id, on, off] of [['likes', 'like', tx`Gemocht`, tx`Mag ich`], ['later', 'later', tx`Gespeichert`, tx`Später`]]) { const l = inList(k), b = $(id); b.disabled = !cur; b.setAttribute('aria-pressed', l); b.lastElementChild.textContent = l ? on : off; } $('trash').disabled = $('share').disabled = !cur; }
-function toggle(k) { const was = inList(k), { play: _, ended: __, ...keep } = cur; S[k] = was ? S[k].filter(l => l.key !== cur.key) : [keep, ...S[k]]; save(); if (k === 'likes') enjoyed(cur, was ? -1 : 1); marks(); return !was; }
+function toggle(k) { const was = inList(k), keep = bare(cur); S[k] = was ? S[k].filter(l => l.key !== cur.key) : [keep, ...S[k]]; save(); if (k === 'likes') enjoyed(cur, was ? -1 : 1); marks(); return !was; }
 const pop = e => move(e, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 300 });
 $('later').onclick = () => { pop($('later')); if (cur && toggle('later')) toast(tx`Liegt unter „Gemerkt“ für später.`); };
 $('like').onclick = async () => {
@@ -301,7 +344,23 @@ $('like').onclick = async () => {
   } catch (e) { if (cur === v) box.replaceChildren(h('p', { className: 'note' }, why(e))); }
 };
 const has = s => S.sources.some(x => sid(x) === sid(s));
+/* ---------- Plus: einmaliger Kauf über Google Play. Grenzen gelten erst, wenn Google Play den Artikel „plus“ anbietet, bis dahin ist alles frei. Vorhandenes bleibt immer. ---------- */
+const FREE = { sources: 5, lists: 1 };
+const plus = { own: DB.get('plus', false), price: DB.get('plusPrice', '') };
+const locked = () => !plus.own && !!plus.price;
+const buyPlus = () => port && port.postMessage('{"tip":"plus"}');
+const ownCount = () => S.sources.filter(s => !s.preset && s.kind !== 'youtube' && !LISTED.offer.some(o => sid(o) === sid(s))).length;
+function closePlus() { const b = $('plusbox'); if (!b) return false; b.remove(); if (b.back && b.back.isConnected) b.back.focus(); return true; }
+function askPlus(why) {
+  closePlus(); const go = h('button', { className: 'btn main', onclick: () => { closePlus(); buyPlus(); } }, tx`Für ${plus.price} freischalten`), b = h('div', { id: 'plusbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bubble-Breaker Plus', onclick: e => { if (e.target === b) closePlus(); } },
+    h('div', {}, h('h1', {}, 'Bubble-Breaker Plus'), h('p', {}, why), h('p', { className: 'sub' }, tx`Mit Plus hast du beliebig viele eigene Quellen und Playlists und kannst Quellen in Gruppen ordnen. Du zahlst einmalig, es ist kein Abo.`), go, h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)));
+  b.back = document.activeElement; document.body.append(b); go.focus(); return false;
+}
+function drawPlus() { $('plus').hidden = !plus.own && !plus.price; $('plusstate').hidden = !plus.own; $('plusbuy').hidden = plus.own; $('plusbuy').replaceChildren(h('button', { onclick: buyPlus }, tx`Für ${plus.price} freischalten`)); }
+const mayList = () => !locked() || S.lists.length < FREE.lists || askPlus(tx`Ohne Plus geht eine eigene Playlist.`);
+
 function addSource(s) {
+  if (!has(s) && locked() && s.kind !== 'youtube' && !LISTED.offer.some(o => sid(o) === sid(s)) && ownCount() >= FREE.sources) return askPlus(tx`Ohne Plus gehen fünf eigene Quellen. YouTube-Kanäle und Vorschläge zählen nicht mit.`);
   if (has(s)) { toast(tx`${tr(s.name)} ist schon dabei.`); return false; }
   const { n, sample, poster, ...k } = s; S.sources.unshift({ ...k, on: true }); save(); retune(); toast(tx`${tr(s.name)} ist jetzt eine Quelle.`); return true;
 }
@@ -312,21 +371,37 @@ const card = s => h('div', { className: 'item' }, thumb(s.poster), h('button', {
 
 /* ---------- Quellen ---------- */
 function more(b, s) { // eigene Quelle: teilen, vorschlagen, entfernen
-  const item = b.closest('.item'), open = item.nextElementSibling; if (open && open.className === 'sub2') { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+  const item = b.closest('.item'); if (b.getAttribute('aria-expanded') === 'true') { while (item.nextElementSibling && item.nextElementSibling.className === 'sub2') item.nextElementSibling.remove(); b.setAttribute('aria-expanded', 'false'); return; }
   b.setAttribute('aria-expanded', 'true');
-  item.after(h('div', { className: 'sub2' },
+  if (s.preset) return void item.after(groupBox(s));
+  item.after(groupBox(s)); item.after(h('div', { className: 'sub2' },
     ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'btn', onclick: () => shareSource(s) }, tx`Teilen`), h('button', { className: 'btn', onclick: () => writeMail('Quelle vorschlagen / Suggest a source', `${tr(s.name)}\n${s.url}`) }, tx`Für alle vorschlagen`)]),
-    h('button', { className: 'btn', onclick: () => { S.sources = S.sources.filter(x => x !== s); save(); retune(); drawSources(); } }, tx`Entfernen`)));
+    h('button', { className: 'btn', onclick: () => { S.sources = S.sources.filter(x => x !== s); pickGroup(S.set.group); drawSources(); } }, tx`Entfernen`)));
 }
-async function shareSource(s) {
-  const text = `${tr(s.name)}\n${s.url}\n\n${tx`Teile diesen Link an Bubble-Breaker, dann hast du die Quelle auch.`}`;
+const shareSource = s => sendText(`${tr(s.name)}\n${s.url}\n\n${tx`Kopiere diese Nachricht und füge sie in Bubble-Breaker unter „Quellen“ ein, dann hast du die Quelle auch.`}`);
+async function sendText(text) {
   if (port) return port.postMessage(JSON.stringify({ text }));
-  try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast(s.url); } } catch {}
+  try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast(text.split('\n')[0]); } } catch {}
 }
+/* Gruppen: stehen als Namen an den Quellen, eine Gruppe ohne Quellen gibt es nicht */
+const groups = () => [...new Set(S.sources.flatMap(s => arr(s.groups)))].sort((a, b) => a.localeCompare(b));
+function groupBox(s) {
+  const box = h('div', { className: 'sub2' }), draw = () => {
+    const make = h('button', { className: 'btn', onclick: () => { if (locked()) return askPlus(tx`Gruppen gehören zu Plus.`); const f = nameForm('', n => { put(n, true); }, tx`Name der Gruppe`); make.replaceWith(f); f.firstChild.focus(); } }, '+ ' + tx`Neue Gruppe`);
+    box.replaceChildren(h('p', { className: 'sub', style: 'width:100%' }, tx`Gruppen`), ...groups().map(g => h('button', { className: 'btn', 'aria-pressed': String(arr(s.groups).includes(g)), onclick: () => put(g, !arr(s.groups).includes(g)) }, g)), make);
+  }, put = (g, on) => { if (on && locked()) return askPlus(tx`Gruppen gehören zu Plus.`); s.groups = arr(s.groups).filter(x => x !== g).concat(on ? [g] : []); if (on && !s.on) { s.on = true; } pickGroup(S.set.group); draw(); const b = [...box.querySelectorAll('button')].find(b => b.textContent === g) || box.lastChild; b.focus(); };
+  draw(); return box;
+}
+function drawGroups() {
+  const l = groups(); $('groups').hidden = !l.length;
+  $('groups').replaceChildren(...(l.length ? ['', ...l] : []).map(g => h('button', { 'aria-pressed': String(S.set.group === g), onclick: () => { pickGroup(g); [...$('groups').children].find(b => b.getAttribute('aria-pressed') === 'true').focus(); } }, g || tx`Alle`)));
+}
+function pickGroup(g) { S.set.group = groups().includes(g) ? g : ''; save(); resetPools(); retune(); goText(); drawGroups(); }
 function drawSources() {
+  drawGroups();
   const row = s => h('div', { className: 'item' },
     h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, luck(s) < 1 ? tx`Oft Müll, kommt seltener` : luck(s) >= 1.3 ? tx`Schaust du gern, kommt öfter` : tr(s.note || ''))),
-    s.preset ? null : h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${tr(s.name)}`, 'aria-expanded': 'false', onclick: e => more(e.currentTarget, s) }, icon('dots')),
+    h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${tr(s.name)}`, 'aria-expanded': 'false', onclick: e => more(e.currentTarget, s) }, icon('dots')),
     h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
   const own = S.sources.filter(s => !s.preset), pre = S.sources.filter(s => s.preset);
   const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, s.note)), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers();
@@ -337,8 +412,12 @@ async function addLink(text) {
   try { const s = await fromLink(text); addSource(s); $('url').value = ''; n.textContent = ''; drawSources(); }
   catch (e) { n.className = 'note bad'; n.textContent = e.status === 404 || e.status === 410 ? tx`Unter diesem Link gibt es nichts. Prüfe, ob er vollständig ist.` : why(e); }
 }
+$('url').addEventListener('paste', e => { // ganze Nachricht eingefügt: Playlist übernehmen oder nur den Link herausnehmen
+  const t = (e.clipboardData || { getData: () => '' }).getData('text'); if (importList(t)) return e.preventDefault();
+  const m = /\n/.test(t.trim()) && t.match(/https?:\/\/\S+/); if (m) { e.preventDefault(); $('url').value = m[0]; $('url').dispatchEvent(new Event('input', { bubbles: true })); }
+});
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
-const goText = () => { const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; };
+const goText = () => { if (S.set.group && !groups().includes(S.set.group)) S.set.group = ''; const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; if (S.set.group) $('gosub').textContent += ' ' + tx`Nur Quellen aus der Gruppe „${S.set.group}“.`; };
 for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
 for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'subs']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (k === 'subs') { const m = $('screen').querySelector('video'); if (m && cur) subtitles(cur, m); } else if (!/^(mode|auto)$/.test(k)) retune(); }; }
 
@@ -374,7 +453,7 @@ function drawSaved() {
   const part = (k, name, empty) => [h('h2', {}, name), ...(S[k].length ? [h('button', { className: 'btn main', onclick: () => playList(S[k]) }, tx`Alle abspielen`),
     ...S[k].map((v, i) => h('div', { className: 'item' }, thumb(v.poster), h('button', { className: 't tap', onclick: () => playList(S[k], i) }, h('b', {}, v.title), h('small', {}, v.by)),
       h('button', { className: 'ib', 'aria-label': tx`${v.title} entfernen`, onclick: () => { S[k] = S[k].filter(x => x !== v); save(); drawSaved(); marks(); } }, icon('x'))))] : [h('p', { className: 'sub' }, empty)])];
-  $('saved').replaceChildren(...part('later', tx`Später ansehen`, tx`Noch nichts gespeichert.`), ...part('likes', tx`Gefällt mir`, tx`Noch nichts dabei.`));
+  $('saved').replaceChildren(...drawLists(), ...part('later', tx`Später ansehen`, tx`Noch nichts gespeichert.`), ...part('likes', tx`Gefällt mir`, tx`Noch nichts dabei.`));
 }
 const SUPPORT = 'tibetania5@gmail.com'; let version = '';
 function writeMail(what, text) { location.href = `mailto:${SUPPORT}?subject=${enc(`Bubble-Breaker ${version} ${what}`.replace(/ +/g, ' ').trim())}&body=${enc(text)}`; }
@@ -384,11 +463,14 @@ $('privacy').onclick = () => window.open('https://github.com/QuoterBackflip/Bin-
 window.BB = {
   version(v) { version = v; $('ver').textContent = v; },
   update() { toast(tx`Eine neue Version ist da.`, tx`Aktualisieren`, () => port && port.postMessage('{"update":true}'), 20000); },
-  share(t) { show('quellen'); addLink(t); },
+  share(t) { show('quellen'); if (!importList(t)) addLink(t); },
   tips(l) { $('tip').hidden = !l.length; $('tips').replaceChildren(...l.map(x => h('button', { 'aria-label': tx`Mit ${x.price} unterstützen`, onclick: () => port && port.postMessage(JSON.stringify({ tip: x.id })) }, x.price))); },
+  plusOffer(p) { plus.price = p; DB.set('plusPrice', p); drawPlus(); },
+  plus(on, fresh) { plus.own = on; DB.set('plus', on); drawPlus(); if (fresh) toast(tx`Danke! Plus ist freigeschaltet.`); },
   tip(r) { toast(r === 'thanks' ? tx`Danke! Das hilft der App sehr.` : r === 'wait' ? tx`Deine Zahlung ist noch offen. Google Play schließt sie ab, sobald sie bestätigt ist.` : tx`Der Kauf hat nicht geklappt.`); },
-  back() { if (document.fullscreenElement) { document.exitFullscreen(); return true; } if ($('v-zufall').hidden) { show('zufall'); return true; } if (!$('watch').hidden) { goBox(); return true; } return false; },
+  back() { if (closePlus()) return true; if (document.fullscreenElement) { document.exitFullscreen(); return true; } if ($('v-zufall').hidden) { show('zufall'); return true; } if (!$('watch').hidden) { goBox(); return true; } return false; },
   pause() { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
 };
+drawPlus();
 drawBox();
 setTimeout(() => refreshList().then(() => { if (tab === 'quellen') drawSources(); }).catch(() => {}), 2500);

@@ -2,6 +2,7 @@ package com.quoterbackflip.bubblebreaker;
 
 import android.app.Activity;
 
+import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingClientStateListener;
 import com.android.billingclient.api.BillingFlowParams;
@@ -24,13 +25,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Freiwillige Unterstützung über Google Play. Die drei Artikel werden in der Play Console angelegt, der Preis kommt von dort.
+ * Käufe über Google Play: „plus“ schaltet einmalig frei und bleibt, die drei freiwilligen Beträge sind beliebig oft möglich. Die Artikel werden in der Play Console angelegt, die Preise kommen von dort.
  * Gibt es sie nicht (oder keinen Play Store), zeigt die Oberfläche nichts an.
  */
 class Support {
     interface Page { void call(String script); }
 
     private static final String[] IDS = {"support_small", "support_medium", "support_large"};
+
+    private static final String PLUS = "plus";
 
     private final Activity activity;
     private final Page page;
@@ -74,6 +77,7 @@ class Support {
 
     private void load() {
         List<QueryProductDetailsParams.Product> ask = new ArrayList<>();
+        ask.add(QueryProductDetailsParams.Product.newBuilder().setProductId(PLUS).setProductType(BillingClient.ProductType.INAPP).build());
         for (String id : IDS) ask.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
         play.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ask).build(), (result, found) -> {
             if (!ok(result)) return;
@@ -84,6 +88,8 @@ class Support {
 
     /** Übergibt die Preise an die Oberfläche, auch nach einem Neuladen der Seite. */
     void show() {
+        ProductDetails p = items.get(PLUS);
+        if (p != null && p.getOneTimePurchaseOfferDetails() != null) tell("BB.plusOffer(" + JSONObject.quote(p.getOneTimePurchaseOfferDetails().getFormattedPrice()) + ")");
         JSONArray out = new JSONArray();
         for (String id : IDS) {
             ProductDetails d = items.get(id);
@@ -106,14 +112,25 @@ class Support {
     }
 
     private void settleOpen() {
-        play.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(), (result, purchases) -> { if (ok(result)) settle(purchases, false); });
+        play.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(), (result, purchases) -> { 
+            if (!ok(result)) return;
+            boolean plus = false;
+            for (Purchase p : purchases) plus |= p.getPurchaseState() == Purchase.PurchaseState.PURCHASED && p.getProducts().contains(PLUS);
+            tell("BB.plus(" + plus + ", false)");
+            settle(purchases, false);
+        });
     }
 
-    /** Ohne Abschluss würde Google das Geld nach drei Tagen zurückgeben. Abgeschlossene Artikel lassen sich erneut kaufen. */
+    /** Ohne Abschluss würde Google das Geld nach drei Tagen zurückgeben. Plus wird bestätigt und bleibt, die Beträge werden verbraucht und lassen sich erneut kaufen. */
     private void settle(List<Purchase> purchases, boolean fresh) {
         for (Purchase p : purchases) {
             if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) { if (fresh) tell("BB.tip('wait')"); continue; }
             if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
+            if (p.getProducts().contains(PLUS)) {
+                if (fresh) tell("BB.plus(true, true)");
+                if (!p.isAcknowledged()) play.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), result -> { });
+                continue;
+            }
             play.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.getPurchaseToken()).build(), (result, token) -> { if (ok(result)) tell("BB.tip('thanks')"); });
         }
     }
