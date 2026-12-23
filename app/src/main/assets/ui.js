@@ -429,9 +429,10 @@ function drawSources() {
     h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, luck(s) < 1 ? tx`Oft Müll, kommt seltener` : luck(s) >= 1.3 ? tx`Schaust du gern, kommt öfter` : said(s.note))),
     h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${tr(s.name)}`, 'aria-expanded': 'false', onclick: e => more(e.currentTarget, s) }, icon('dots')),
     h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
-  const own = S.sources.filter(s => !s.preset), pre = S.sources.filter(s => s.preset);
+  // Hinzugefügte Vorschläge gehören in die normale Liste; „Von dir“ ist nur, was per Link oder über „Entdecken“ dazukam. Eingeschaltete zuerst.
+  const known = s => s.preset || LISTED.offer.some(o => sid(o) === sid(s)), own = S.sources.filter(s => !known(s)), pre = S.sources.filter(known).sort((a, b) => !!b.on - !!a.on || !!b.preset - !!a.preset);
   const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, s.note)), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers();
-  $('mine').replaceChildren(...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []), h('h2', {}, tx`Von Anfang an dabei`), ...pre.map(row));
+  $('mine').replaceChildren(...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
 }
 async function addLink(text) {
   const n = $('addnote'); n.className = 'note'; n.textContent = tx`Schaue mir den Link an …`;
