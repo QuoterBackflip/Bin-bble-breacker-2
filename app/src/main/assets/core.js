@@ -86,7 +86,7 @@ const bannedSrc = s => LISTED.ban.has(sid(s)) || /^pt/.test(s.kind) && bannedHos
 // „host:*.beispiel.org“ sperrt alle Seiten darunter.
 const bannedHost = h => LISTED.ban.has('host:' + h) || h.split('.').some((_, i, a) => LISTED.ban.has('host:*.' + a.slice(i + 1).join('.')));
 const banned = v => LISTED.ban.size > 0 && (LISTED.ban.has(v.key) || !!v.host && bannedHost(v.host) || !!v.channel && bannedSrc(v.channel));
-const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', subs: 'yes', even: 'yes', era: 0, ui: 'auto', group: '', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}), lists: DB.get('lists', []) };
+const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', scout: 'yes', subs: 'yes', even: 'yes', era: 0, ui: 'auto', group: '', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}), lists: DB.get('lists', []) };
 const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); DB.set('lists', S.lists); };
 { const old = DB.get('presets', null), had = new Set(old || S.sources.map(sid)); // neue Startquellen auch bei schon benutzter App ergänzen, gelöschte nicht zurückholen
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
@@ -385,6 +385,34 @@ async function discover(words, notId) {
   if (r.every(x => x.status === 'rejected')) throw new Hint(tx`Die Suche ist gerade nicht erreichbar.`);
   const all = shuffle([...out.values()]).sort((a, b) => b.n - a.n), pt = all.filter(x => x.kind === 'ptchan'), ia = all.filter(x => x.kind === 'archive');
   return [...pt.slice(0, 6), ...ia.slice(0, 2)];
+}
+
+/* ---------- Automatische Quellensuche: einmal am Tag, im Handy, ohne eigenen Server. Findet nur, hinzufügen muss man selbst ---------- */
+const finds = () => arr(DB.get('finds', null)).filter(s => !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s) && !LISTED.offer.some(o => sid(o) === sid(s)));
+const solid = v => v && v.free && !banned(v) && !DULL.test(v.title) && v.dur >= 60 && v.dur <= 3600; // länger als eine Stunde sind im offenen Netz oft kopierte Spielfilme
+async function scout(now = false) { // now: vom Knopf unter „Quellen“, sofort; liefert null, wenn die Suche nicht erreichbar ist
+  if (!now && (S.set.scout !== 'yes' || Date.now() - DB.get('scoutAt', 0) < 20 * 3600000)) return false;
+  if (!navigator.onLine) return null;
+  const old = arr(DB.get('finds', null)), known = new Set([...S.sources, ...old, ...LISTED.offer].map(sid)), cand = new Map(), l = spoken();
+  const langs = l || [LANG, 'en'], lq = langs.flatMap(x => x === 'zh' ? ['zh', 'zh-Hans', 'zh-Hant'] : [x]).map(x => '&languageOneOf[]=' + x).join('');
+  let ok = false;
+  for (const t of new Set([pickTopic(), pickTopic(), pickTopic()])) for (const w of new Set(topicWords(t))) {
+    try {
+      const d = await get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(w)}&start=0&count=50&nsfw=false&sort=-views${lq}`); ok = true;
+      for (const v of arr(d.data).map(x => ptItem(x))) if (solid(v) && v.views >= 20 && v.channel && !known.has(sid(v.channel)) && !((S.junk[chanId(v)] || {}).bad >= 2)) cand.set(sid(v.channel), v.channel);
+    } catch {}
+  }
+  if (!ok) return null; // nicht erreichbar: beim nächsten Start nochmal
+  const fresh = [];
+  for (const c of shuffle([...cand.values()]).slice(0, 8)) {
+    if (fresh.length >= 3) break;
+    try { // Kanal ansehen: genug Videos, überwiegend brauchbar, jemand schaut zu
+      const [h, n] = c.ref.split('/'), d = await get(`https://${h}/api/v1/video-channels/${enc(n)}/videos?start=0&count=20&nsfw=false&sort=-views`), v = arr(d.data).map(x => ptItem(x, h)).filter(Boolean), good = v.filter(solid);
+      if (d.total >= 5 && good.length >= 5 && good.length >= v.length * .7 && good[Math.floor(good.length / 2)].views >= 20) fresh.push({ ...c, found: true });
+    } catch {}
+  }
+  DB.set('scoutAt', Date.now()); if (fresh.length) DB.set('finds', [...fresh, ...old].slice(0, 6));
+  return fresh.length > 0;
 }
 
 /* ---------- Link -> Quelle ---------- */

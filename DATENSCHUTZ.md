@@ -27,6 +27,7 @@ Du löschst alles, indem du in Android die App-Daten löschst oder die App entfe
 Beim Suchen, Vorschlagen und Abspielen fragt die App die Quellen an, die du eingeschaltet hast. Übertragen werden deine IP-Adresse, technische Angaben zu Gerät und App und, wenn du suchst oder ein Thema wählst, die Suchwörter.
 
 - **PeerTube-Netz:** die Suchseite sepiasearch.org und die jeweilige PeerTube-Seite, auf der ein Video liegt
+- **Automatische Quellensuche:** etwa einmal am Tag sucht die App mit allgemeinen Themenwörtern bei sepiasearch.org nach neuen Kanälen und fragt deren PeerTube-Seiten an, auch wenn das PeerTube-Netz ausgeschaltet ist. Welche Themen drankommen, hängt davon ab, was du zuletzt geschaut hast. Abschaltbar in den Optionen
 - **Internet Archive:** archive.org
 - **NASA:** images.nasa.gov und zugehörige Adressen
 - **Chaos Computer Club:** media.ccc.de
@@ -89,6 +90,7 @@ You delete everything by clearing the app data in Android or uninstalling the ap
 When searching, suggesting and playing, the app contacts the sources you have switched on. This transmits your IP address, technical details about device and app and, when you search or pick a topic, the search words.
 
 - **PeerTube network:** the search site sepiasearch.org and the PeerTube site that hosts a video
+- **Automatic source search:** about once a day the app searches sepiasearch.org for new channels using general topic words and contacts their PeerTube sites, even if the PeerTube network is switched off. Which topics are used depends on what you watched recently. You can turn this off in the options
 - **Internet Archive:** archive.org
 - **NASA:** images.nasa.gov and related addresses
 - **Chaos Computer Club:** media.ccc.de

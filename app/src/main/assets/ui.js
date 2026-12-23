@@ -375,7 +375,7 @@ const FREE = { sources: 5, lists: 1 };
 const plus = { own: DB.get('plus', false), price: DB.get('plusPrice', '') };
 const locked = () => !plus.own && !!plus.price;
 const buyPlus = () => port && port.postMessage('{"tip":"plus"}');
-const ownCount = () => S.sources.filter(s => !s.preset && s.kind !== 'youtube' && !LISTED.offer.some(o => sid(o) === sid(s))).length;
+const ownCount = () => S.sources.filter(s => !s.preset && !s.found && s.kind !== 'youtube' && !LISTED.offer.some(o => sid(o) === sid(s))).length;
 function closePlus() { const b = $('plusbox'); if (!b) return false; b.remove(); if (b.back && b.back.isConnected) b.back.focus(); return true; }
 function askPlus(why) {
   closePlus(); const go = h('button', { className: 'btn main', onclick: () => { closePlus(); buyPlus(); } }, tx`Für ${plus.price} freischalten`), b = h('div', { id: 'plusbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bubble-Breaker Plus', onclick: e => { if (e.target === b) closePlus(); } },
@@ -386,7 +386,7 @@ function drawPlus() { $('plus').hidden = !plus.own && !plus.price; $('plusstate'
 const mayList = () => !locked() || S.lists.length < FREE.lists || askPlus(tx`Ohne Plus geht eine eigene Playlist.`);
 
 function addSource(s) {
-  if (!has(s) && locked() && s.kind !== 'youtube' && !LISTED.offer.some(o => sid(o) === sid(s)) && ownCount() >= FREE.sources) return askPlus(tx`Ohne Plus gehen fünf eigene Quellen. YouTube-Kanäle und Vorschläge zählen nicht mit.`);
+  if (!has(s) && locked() && !s.found && s.kind !== 'youtube' && !LISTED.offer.some(o => sid(o) === sid(s)) && ownCount() >= FREE.sources) return askPlus(tx`Ohne Plus gehen fünf eigene Quellen. YouTube-Kanäle und Vorschläge zählen nicht mit.`);
   if (has(s)) { toast(tx`${tr(s.name)} ist schon dabei.`); return false; }
   const { n, sample, poster, ...k } = s; S.sources.unshift({ ...k, on: true }); save(); retune(); toast(tx`${tr(s.name)} ist jetzt eine Quelle.`); return true;
 }
@@ -430,9 +430,9 @@ function drawSources() {
     h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${tr(s.name)}`, 'aria-expanded': 'false', onclick: e => more(e.currentTarget, s) }, icon('dots')),
     h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
   // Hinzugefügte Vorschläge gehören in die normale Liste; „Von dir“ ist nur, was per Link oder über „Entdecken“ dazukam. Eingeschaltete zuerst.
-  const known = s => s.preset || LISTED.offer.some(o => sid(o) === sid(s)), own = S.sources.filter(s => !known(s)), pre = S.sources.filter(known).sort((a, b) => !!b.on - !!a.on || !!b.preset - !!a.preset);
-  const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, s.note)), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers();
-  $('mine').replaceChildren(...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
+  const known = s => s.preset || s.found || LISTED.offer.some(o => sid(o) === sid(s)), own = S.sources.filter(s => !known(s)), pre = S.sources.filter(known).sort((a, b) => !!b.on - !!a.on || !!b.preset - !!a.preset);
+  const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, s.note)), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers(), found = finds();
+  $('mine').replaceChildren(...(found.length ? [h('h2', { id: 'found' }, tx`Automatisch gefunden`), ...found.map(idea)] : []), ...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
 }
 async function addLink(text) {
   const n = $('addnote'); n.className = 'note'; n.textContent = tx`Schaue mir den Link an …`;
@@ -443,10 +443,16 @@ $('url').addEventListener('paste', e => { // ganze Nachricht eingefügt: Playlis
   const t = (e.clipboardData || { getData: () => '' }).getData('text'); if (importList(t)) return e.preventDefault();
   const m = /\n/.test(t.trim()) && t.match(/https?:\/\/\S+/); if (m) { e.preventDefault(); $('url').value = m[0]; $('url').dispatchEvent(new Event('input', { bubbles: true })); }
 });
+$('auto2').onclick = async () => { // Quellen automatisch suchen
+  const b = $('auto2'), n = $('addnote'); b.disabled = true; n.className = 'note'; n.textContent = tx`Suche etwas Neues …`;
+  try { const r = await scout(true); n.className = r === null ? 'note bad' : 'note'; n.textContent = r === null ? (navigator.onLine ? tx`Die Suche ist gerade nicht erreichbar.` : tx`Kein Internet.`) : r ? '' : tx`Diesmal nichts Neues gefunden. Tippe nochmal, dann kommen andere Themen dran.`;
+    if (r) { drawSources(); const l = $('found'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  } finally { b.disabled = false; b.focus({ preventScroll: true }); }
+};
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
 const goText = () => { if (S.set.group && !groups().includes(S.set.group)) S.set.group = ''; const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; if (S.set.group) $('gosub').textContent += ' ' + tx`Nur Quellen aus der Gruppe „${S.set.group}“.`; };
 for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
-for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'subs', 'even']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (k === 'subs') { const m = $('screen').querySelector('video'); if (m && cur) subtitles(cur, m); } else if (!/^(mode|auto|even)$/.test(k)) retune(); }; }
+for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'scout', 'subs', 'even']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (k === 'subs') { const m = $('screen').querySelector('video'); if (m && cur) subtitles(cur, m); } else if (!/^(mode|auto|even|scout)$/.test(k)) retune(); }; }
 
 const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); };
 $('era').max = ERAS.length - 1; $('era').value = S.set.era; eraText();
@@ -501,3 +507,4 @@ window.BB = {
 drawPlus();
 drawBox();
 setTimeout(() => refreshList().then(() => { if (tab === 'quellen') drawSources(); }).catch(() => {}), 2500);
+setTimeout(() => scout().then(neu => { if (neu && tab === 'quellen') drawSources(); }).catch(() => {}), 15000); // erst, wenn das erste Video läuft

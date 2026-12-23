@@ -104,7 +104,7 @@ const EN = {// Oberfläche
 "Kopiere diese Nachricht und füge sie in Bubble-Breaker unter „Quellen“ ein, dann hast du die Quelle auch.":"Copy this message and paste it in Bubble-Breaker under “Sources” to get this source too.",
 "Mehr zu {}":"More about {}",
 "Was du gern schaust, kommt etwas öfter. Was oft im Müll landet, kommt seltener. Wegwischen zählt nicht.":"What you like watching comes up a bit more often. What often ends up in the trash comes up less. Swiping away doesn’t count.",
-'Vorschläge':'Suggestions',
+'Vorschläge':'Suggestions','Automatisch gefunden':'Found automatically','Diesmal nichts Neues gefunden. Tippe nochmal, dann kommen andere Themen dran.':'Nothing new this time. Tap again to try other topics.','Quellen automatisch suchen':'Find sources automatically','Ist es an, sucht die App einmal am Tag im PeerTube-Netz nach neuen Kanälen, prüft sie grob und zeigt sie dir unter „Quellen“. Dazu kommt nur, was du selbst antippst.':'When on, the app looks for new channels on the PeerTube network once a day, gives them a rough check and shows them under “Sources”. Only the ones you tap are added.',
 "Videos, die du überspringst, zählen nicht mit. Dafür kommt automatisch ein neues nach.":"Videos you skip don’t count. A new one is added automatically instead.",
 "Wisch nach oben für das nächste Video, nach unten für das vorige.":"Swipe up for the next video, down for the previous one.",
 "Wisch am Rand nach oben für das nächste Video, nach unten für das vorige.":"Swipe up along the edge for the next video, down for the previous one.",
