@@ -241,6 +241,31 @@ $('go').onclick = () => { burst($('go'), '#ffcf33'); surprise(); }; $('box').onc
 $('open').onclick = () => cur && window.open(cur.page, '_blank', 'noopener');
 $('never').onclick = () => { const s = cur && S.sources.find(x => cur.from && sid(x) === cur.from.id); if (!s) return; s.on = false; save(); retune(); toast(tx`${tr(s.name)} ist aus. Unter „Quellen“ kannst du sie wieder anschalten.`); next(); };
 
+/* ---------- Melden: sperrt sofort auf diesem Gerät. Für alle gesperrt wird über „gesperrt“ in quellen.json ---------- */
+const HELP = LANG === 'de' ? 'https://www.internet-beschwerdestelle.de/beschwerde-einreichen/' : 'https://www.inhope.org/EN';
+function sheet(title, text, ...btns) { // kleines Fenster, gleiche Bauart wie das Plus-Fenster
+  closePlus(); const b = h('div', { id: 'plusbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onclick: e => { if (e.target === b) closePlus(); } }, h('div', {}, h('h1', {}, title), h('p', {}, text), ...btns));
+  b.back = $('report'); document.body.append(b); b.querySelector('button').focus();
+}
+function blockVideo(v, all) {
+  S.block = [...new Set([...S.block, v.key, ...(v.channel ? [sid(v.channel)] : [])])];
+  for (const k of ['likes', 'later']) S[k] = S[k].filter(x => !banned(x));
+  S.lists = S.lists.map(l => ({ ...l, items: l.items.filter(x => !banned(x)) }));
+  if (all && v.from) { const s = S.sources.find(s => sid(s) === v.from.id); if (s) s.on = false; }
+  save(); resetPools(); if (list) list.items = list.items.filter((x, i) => i <= list.pos || !banned(x));
+}
+$('report').onclick = () => {
+  const v = cur; if (!v) return; const tv = document.documentElement.classList.contains('tv');
+  const mail = why => writeMail(`Meldung / Report: ${why}`, `${v.page}\n\n${v.key}\n${v.channel ? sid(v.channel) : ''}\n${v.from ? v.from.id : ''}`);
+  const pick = (why, label, bad) => h('button', { className: 'btn', onclick: () => {
+    blockVideo(v, bad); closePlus(); next(); toast(tx`Gesperrt. Das kommt bei dir nicht wieder.`);
+    if (tv) return;
+    if (!bad) return mail(why);
+    sheet(tx`Danke. Es ist bei dir gesperrt.`, tx`Bitte teile und speichere das Video nicht. Melde es am besten direkt bei der offiziellen Meldestelle und sag uns Bescheid, damit wir es für alle sperren.`,
+      h('button', { className: 'btn main', onclick: () => window.open(HELP, '_blank', 'noopener') }, tx`Zur Meldestelle`), h('button', { className: 'btn', onclick: () => mail(why) }, tx`E-Mail an uns`), h('button', { className: 'btn', onclick: closePlus }, tx`Fertig`));
+  } }, label);
+  sheet(tx`Video melden`, tx`Was stimmt nicht? Das Video wird bei dir sofort gesperrt.`, pick('ILLEGAL', tx`Illegal oder gefährdet Kinder`, true), pick('Raubkopie / Copyright', tx`Raubkopie`), pick('Sonstiges / Other', tx`Etwas anderes`), h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`));
+};
 /* ---------- Müll ---------- */
 $('trash').onclick = () => {
   const v = cur; if (!v) return; burst($('trash'), '#b9a9d6'); markTrash(v);
@@ -426,13 +451,13 @@ function pickGroup(g) { S.set.group = groups().includes(g) ? g : ''; save(); res
 function drawSources() {
   drawGroups();
   const row = s => h('div', { className: 'item' },
-    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, luck(s) < 1 ? tx`Oft Müll, kommt seltener` : luck(s) >= 1.3 ? tx`Schaust du gern, kommt öfter` : said(s.note))),
+    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, bannedSrc(s) ? tx`Nicht freigegeben, wird nicht gespielt` : luck(s) < 1 ? tx`Oft Müll, kommt seltener` : luck(s) >= 1.3 ? tx`Schaust du gern, kommt öfter` : said(s.note))),
     h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${tr(s.name)}`, 'aria-expanded': 'false', onclick: e => more(e.currentTarget, s) }, icon('dots')),
     h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
   // Hinzugefügte Vorschläge gehören in die normale Liste; „Von dir“ ist nur, was per Link oder über „Entdecken“ dazukam. Eingeschaltete zuerst.
   const known = s => s.preset || s.found || LISTED.offer.some(o => sid(o) === sid(s)), own = S.sources.filter(s => !known(s)), pre = S.sources.filter(known).sort((a, b) => !!b.on - !!a.on || !!b.preset - !!a.preset);
   const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, said(s.note))), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers(), found = finds();
-  $('mine').replaceChildren(...(found.length ? [h('h2', { id: 'found' }, tx`Automatisch gefunden`), ...found.map(idea)] : []), ...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
+  $('mine').replaceChildren(...(found.length ? [h('h2', {}, tx`Automatisch gefunden`), ...found.map(idea)] : []), ...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
 }
 async function addLink(text) {
   const n = $('addnote'); n.className = 'note'; n.textContent = tx`Schaue mir den Link an …`;

@@ -71,7 +71,8 @@ const sid = s => s.kind + '|' + s.ref;
 const LIST = 'https://raw.githubusercontent.com/QuoterBackflip/Bin-bble-breacker-2/main/quellen.json';
 function readList(d) { // nur, was die App kennt und was sauber aussieht
   const word = x => typeof x === 'string' || !!x && typeof x === 'object' && typeof (x.en || x.de) === 'string';
-  return { offer: arr(d.vorschlaege).filter(s => s && /^(archive|ptinst|ptchan|ptacc|youtube|feed|ccc|commons)$/.test(s.kind) && typeof s.ref === 'string' && s.ref && word(s.name) && word(s.note || '') && https(s.url)), ban: new Set(arr(d.gesperrt).filter(x => typeof x === 'string')) };
+  return { offer: arr(d.vorschlaege).filter(s => s && /^(archive|ptinst|ptchan|ptacc|youtube|feed|ccc|commons)$/.test(s.kind) && typeof s.ref === 'string' && s.ref && word(s.name) && word(s.note || '') && https(s.url)), ban: new Set(arr(d.gesperrt).filter(x => typeof x === 'string')),
+    allow: new Map(arr(d.freigegeben || BUILTIN.freigegeben).filter(x => x && typeof x.host === 'string').map(x => [x.host.toLowerCase(), String(x.name || x.host)])) }; // PeerTube nur von diesen Seiten: von Hand geprüft, keine offene Anmeldung
 }
 let LISTED = readList(DB.get('list', null) || BUILTIN);
 async function refreshList() {
@@ -83,18 +84,20 @@ const said = x => typeof x === 'string' ? tr(x) : x ? x[LANG] || x.en || x.de : 
 const inGroup = s => !S.set.group || arr(s.groups).includes(S.set.group);
 const offers = () => LISTED.offer.filter(s => (!s.lang || arr(s.lang).some(x => x === LANG || x === S.set.lang)) && !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s)).sort((a, b) => !!b.lang - !!a.lang).map(({ lang, ...s }) => ({ ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }));
 // Gesperrt wird ein Video („ia:kennung“), eine ganze Seite („host:beispiel.org“) oder eine Quelle bzw. ein Kanal („ptchan|seite/kanal“).
-const bannedSrc = s => LISTED.ban.has(sid(s)) || /^pt/.test(s.kind) && bannedHost(s.ref.split('/')[0]);
+// Offene Sammlungen bei archive.org prüft niemand, die bleiben draußen.
+const OPENIA = /opensource_movies|collection:\(?community/;
+const bannedSrc = s => LISTED.ban.has(sid(s)) || S.block.includes(sid(s)) || s.kind === 'archive' && OPENIA.test(s.ref) || /^pt/.test(s.kind) && bannedHost(s.ref.split('/')[0]);
 // „host:*.beispiel.org“ sperrt alle Seiten darunter.
-const bannedHost = h => LISTED.ban.has('host:' + h) || h.split('.').some((_, i, a) => LISTED.ban.has('host:*.' + a.slice(i + 1).join('.')));
-const banned = v => LISTED.ban.size > 0 && (LISTED.ban.has(v.key) || !!v.host && bannedHost(v.host) || !!v.channel && bannedSrc(v.channel));
-const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', scout: 'yes', subs: 'yes', even: 'yes', era: 0, ui: 'auto', group: '', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}), lists: DB.get('lists', []) };
-const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); DB.set('lists', S.lists); };
+const bannedHost = h => !LISTED.allow.has(String(h).toLowerCase()) || LISTED.ban.has('host:' + h) || h.split('.').some((_, i, a) => LISTED.ban.has('host:*.' + a.slice(i + 1).join('.')));
+const banned = v => (LISTED.ban.has(v.key) || S.block.includes(v.key) || /^wm:/.test(v.key) && RUDE.test(v.title) || !!v.host && bannedHost(v.host) || !!v.channel && bannedSrc(v.channel));
+const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', scout: 'yes', subs: 'yes', even: 'yes', era: 0, ui: 'auto', group: '', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}), lists: DB.get('lists', []), block: arr(DB.get('block', null)) };
+const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); DB.set('lists', S.lists); DB.set('block', S.block); };
 { const old = DB.get('presets', null), had = new Set(old || S.sources.map(sid)); // neue Startquellen auch bei schon benutzter App ergänzen, gelöschte nicht zurückholen
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
   DB.set('presets', PRESETS.map(sid));
   S.sources = S.sources.map(s => { const p = s.preset && PRESETS.find(p => sid(p) === sid(s)); return p ? { ...p, preset: true, on: s.on, ...(s.groups ? { groups: s.groups } : {}) } : s; }); // Filter und Texte immer vom neuesten Stand
   if (DB.get('presetsV', 1) < 3) { for (const s of S.sources) if (s.preset && (s.ref === 'collection:FedFlix' || s.kind === 'sepia')) s.on = false; DB.set('presetsV', 3); DB.set('sources', S.sources); } }
-S.sources = S.sources.filter(s => !(s.preset && s.ref.startsWith('collection:opensource_movies'))); // keine Startquelle mehr, steht jetzt unter „Vorschläge“
+S.sources = S.sources.filter(s => !(s.kind === 'archive' && OPENIA.test(s.ref))); // offene Sammlung ohne Prüfung, gibt es nicht mehr
 if (S.set.lang !== 'deen' && !SPEECH[S.set.lang]) S.set.lang = 'all';
 try { localStorage.removeItem('bb.aikey'); localStorage.removeItem('bb.ai'); localStorage.removeItem('bb.ytkey'); } catch {} // Schlüssel früherer Versionen löschen
 S.sources = S.sources.filter(s => s.kind !== 'ytall');
@@ -143,7 +146,7 @@ const eraQ = () => { const e = era(); return e ? `&startDate=${e.from}-01-01T00:
 const sepia = (q, start, count, sort = '') => get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(q)}&start=${start}&count=${count}&nsfw=false${durQ()}${langQ()}${eraQ()}${sort && '&sort=' + sort}`);
 // Müllfilter für mitgelieferte, vorgeschlagene und automatisch gefundene Quellen. Was jemand selbst hinzufügt, bleibt ungefiltert.
 const minViews = s => s.kind === 'sepia' && spoken() && !spoken().includes('en') ? 20 : s.min || 0; // kleinere Sprachen haben weniger Zuschauer
-const DULL = /^\W*(test|essai|prueba|prova|untitled|unnamed|ohne titel|sans titre)(\W|\d|$)|^(img|vid|dsc|mov|mvi|pxl|gopr|video)?[\s_-]*\d[\d\s_.-]*(\.\w{2,4})?$|\b(home movie|outtakes?|stock (footage|scenes?|shots?)|livestream test)\b/i;
+const DULL = /^\W*(test|essai|prueba|prova|untitled|unnamed|ohne titel|sans titre)(\W|\d|$)|^(img|vid|dsc|mov|mvi|pxl|gopr|video)?[\s_-]*\d[\d\s_.-]*(\.\w{2,4})?$|\b(home movies?|outtakes?|stock (footage|scenes?|shots?)|livestream test)\b/i;
 const offerOf = s => LISTED.offer.find(o => sid(o) === sid(s));
 const iaQ2 = s => { const q = s.q || (offerOf(s) || {}).q; return typeof q === 'string' && q ? ' AND ' + q : ''; };
 const poor = (v, s) => !!(s.preset || s.found || s.kind !== 'youtube' && offerOf(s)) && (s.kind === 'sepia' && !v.free || DULL.test(v.title) || v.views != null && v.views < minViews(s) || S.set.len === 'all' && v.dur > 0 && v.dur < 45);
@@ -169,9 +172,11 @@ async function paged(url, cache) { // zufällige Seite einer PeerTube-Liste
 }
 /* ---------- Archive ---------- */
 const secs = v => { if (/^[\d.]+$/.test(v || '')) return +v; const p = String(v || '').split(':').map(Number); return p.some(isNaN) ? 0 : p.reduce((a, b) => a * 60 + b, 0); };
-const iaQ = (q, page, rows, extra = '') => get(`https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier,title,creator,subject,year&rows=${rows}&page=${page}${extra}&output=json`).then(d => d.response || { docs: [], numFound: 0 });
+const iaQ = (q, page, rows, extra = '') => get(`https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier,title,creator,subject,year,collection&rows=${rows}&page=${page}${extra}&output=json`).then(d => d.response || { docs: [], numFound: 0 });
 const iaSub = d => arr(d.subject).flatMap(x => String(x).split(';')).map(x => x.trim()).filter(Boolean).slice(0, 8);
 const iaChan = c => c ? { kind: 'archive', ref: `creator:"${c.replace(/["\\]/g, '')}"`, name: c, note: 'archive.org', url: `https://archive.org/search?query=${enc(`creator:"${c}"`)}` } : null;
+const iaOpen = d => arr(d.collection).includes('opensource_movies'); // frei hochgeladen, von niemandem geprüft
+const iaItems = (docs, s) => arr(docs).filter(d => s.ref.startsWith('collection:') || !iaOpen(d)).map(iaItem);
 const iaItem = d => { const c = plain(arr(d.creator)[0]); return { key: 'ia:' + d.identifier, kind: 'ia', id: d.identifier, title: plain(arr(d.title)[0]) || d.identifier, by: c || 'archive.org', year: yearOf(arr(d.year)[0]), dur: 0, tags: iaSub(d), page: 'https://archive.org/details/' + d.identifier, poster: 'https://archive.org/services/img/' + d.identifier, channel: iaChan(c) }; };
 /* ---------- Feeds ---------- */
 const xml = t => { const d = new DOMParser().parseFromString(t, 'text/xml'); return d.getElementsByTagName('parsererror').length ? null : d; };
@@ -220,7 +225,7 @@ const PROV = {
   archive: async (s, c) => {
     const q = `(${s.ref})${iaQ2(s)} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''}`;
     if (c.n == null) c.n = (await iaQ(q, 1, 1)).numFound;
-    return arr((await iaQ(q, 1 + rnd(Math.max(1, Math.ceil(Math.min(c.n, 9900) / 20))), 20)).docs).map(iaItem);
+    return iaItems((await iaQ(q, 1 + rnd(Math.max(1, Math.ceil(Math.min(c.n, 9900) / 20))), 20)).docs, s);
   },
   nasa: async (s, c) => {
     const q = pickOne(['moon', 'mars', 'earth', 'launch', 'station', 'galaxy', 'astronaut', 'rover', 'sun', 'apollo']);
@@ -367,7 +372,7 @@ async function searchAll(q) {
     ptchan: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/video-channels/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
     ptacc: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/accounts/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
     ptinst: s => get(`https://${s.ref}/api/v1/search/videos?search=${enc(words)}&count=30&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`).then(d => arr(d.data).map(v => ptItem(v, s.ref))),
-    archive: s => iaQ(`(${s.ref})${iaQ2(s)} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => arr(d.docs).map(iaItem)),
+    archive: s => iaQ(`(${s.ref})${iaQ2(s)} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => iaItems(d.docs, s)),
     nasa: () => get(`https://images-api.nasa.gov/search?q=${enc(words)}&media_type=video&page_size=30`).then(nasaItems),
     ccc: s => get('https://api.media.ccc.de/public/events/search?q=' + enc(words)).then(d => arr(d.events).filter(e => !s.ref || String(e.conference_url).endsWith('/' + s.ref)).map(e => cccItem(e))),
     loc: () => locList(words, 1).then(locItems),
@@ -391,12 +396,9 @@ function keywords(v) {
 }
 async function discover(words, notId) {
   const known = new Set([...S.sources.map(sid), notId]), out = new Map();
-  const put = v => { const c = v && v.channel; if (!c || known.has(sid(c))) return; const e = out.get(sid(c)); if (e) e.n++; else out.set(sid(c), { ...c, n: 1, sample: v.title, poster: v.poster }); };
-  const q = s => s.replace(/["\\]/g, '');
-  const jobs = words.flatMap(w => [
-    sepia(w, 0, 30).then(d => arr(d.data).map(v => put(ptItem(v)))),
-    iaQ(`(title:"${q(w)}" OR subject:"${q(w)}") AND mediatype:movies AND licenseurl:*creativecommons*`, 1, 12, '&sort[]=downloads+desc').then(d => arr(d.docs).map(x => put(iaItem(x))))
-  ]);
+  const put = v => { const c = v && v.channel; if (!c || known.has(sid(c)) || bannedSrc(c)) return; const e = out.get(sid(c)); if (e) e.n++; else out.set(sid(c), { ...c, n: 1, sample: v.title, poster: v.poster }); };
+  const jobs = [...words.map(w => sepia(w, 0, 50).then(d => arr(d.data).map(v => put(ptItem(v))))),
+    ...[...LISTED.allow.keys()].filter(h => !bannedHost(h)).map(h => get(`https://${h}/api/v1/search/videos?search=${enc(words[0])}&count=20&nsfw=false&isLocal=true`).then(d => arr(d.data).map(v => put(ptItem(v, h)))))];
   const r = await Promise.allSettled(jobs);
   if (r.every(x => x.status === 'rejected')) throw new Hint(tx`Die Suche ist gerade nicht erreichbar.`);
   const all = shuffle([...out.values()]).sort((a, b) => b.n - a.n), pt = all.filter(x => x.kind === 'ptchan'), ia = all.filter(x => x.kind === 'archive');
@@ -411,17 +413,8 @@ const ARCH = [['georgesmelies', 'Georges Méliès'], ['segundodechomon', 'Segund
 const uiLangs = () => spoken() || [LANG, 'en'];
 /* Je Art von Quelle ein Sucher. trust: von Redaktion oder Gemeinschaft geprüft, darf auf Knopfdruck direkt dazu; der Rest wird nur vorgeschlagen. */
 const SCOUTS = {
-  async site(known) { // ganze Videoseiten aus dem öffentlichen PeerTube-Verzeichnis
-    const d = await get(`https://instances.joinpeertube.org/api/v1/instances?start=${rnd(7) * 100}&count=100&healthy=true&sort=-totalLocalVideos`), out = [], l = uiLangs();
-    const list = arr(d.data).filter(x => x && HOST.test(x.host || '') && !x.isNSFW && /^(do_not_list|blur)$/.test(x.defaultNSFWPolicy) && x.totalLocalVideos >= 40 && x.totalLocalVideos <= 6000 && arr(x.languages).some(y => l.includes(String(y && y.id || y).slice(0, 2))) && !RUDE.test(x.name + ' ' + x.shortDescription) && !known.has('ptinst|' + x.host) && !bannedHost(x.host));
-    for (const x of shuffle(list).slice(0, 7)) {
-      if (out.length >= 2) break;
-      try {
-        const v = arr((await get(`https://${x.host}/api/v1/videos?start=0&count=30&nsfw=false&isLocal=true&sort=-views`)).data).map(y => ptItem(y, x.host)).filter(Boolean), good = v.filter(solid);
-        if (good.length >= 10 && good.length >= v.length * .6 && good[9].views >= 30 && new Set(good.map(y => y.channel && y.channel.ref)).size > 1) out.push({ kind: 'ptinst', ref: x.host, name: /^peertube$/i.test(plain(x.name)) ? x.host : plain(x.name).slice(0, 60) || x.host, note: 'Ganze Videoseite', url: 'https://' + x.host, min: 20 });
-      } catch {}
-    }
-    return out;
+  async site(known) { // ganze PeerTube-Seiten, nur aus der freigegebenen Liste
+    return shuffle([...LISTED.allow]).filter(([h]) => !known.has('ptinst|' + h) && !bannedHost(h)).slice(0, 2).map(([h, name]) => ({ kind: 'ptinst', ref: h, name, note: 'Ganze Videoseite', url: 'https://' + h, trust: true }));
   },
   async channel(known) { // einzelne PeerTube-Kanäle
     const cand = new Map(), out = [], lq = uiLangs().flatMap(x => x === 'zh' ? ['zh', 'zh-Hans', 'zh-Hant'] : [x]).map(x => '&languageOneOf[]=' + x).join(''), t = pickTopic(); let ok = false;
@@ -496,6 +489,7 @@ async function fromLink(text) {
     const by = p[0] === 'search' && (u.searchParams.get('query') || '').match(/^creator:"([^"]+)"$/); if (by) return iaChan(by[1]);
     if (!/^(details|download|embed)$/.test(p[0]) || !p[1] || p[1][0] === '@') throw new Hint(tx`Nimm bei archive.org den Link zu einer Sammlung oder einem Video.`);
     const d = (await get('https://archive.org/metadata/' + enc(p[1]))).metadata; if (!d) throw new Hint(tx`Das gibt es bei archive.org nicht.`);
+    if (p[1] === 'opensource_movies' || arr(d.collection).includes('opensource_movies')) throw new Hint(tx`Diese Sammlung ist offen für alle und niemand prüft sie. Deshalb nimmt die App sie nicht.`);
     const col = (id, name) => ({ kind: 'archive', ref: 'collection:' + id, name, note: 'archive.org', url: 'https://archive.org/details/' + id });
     if (d.mediatype === 'collection') return col(p[1], plain(arr(d.title)[0]) || p[1]);
     const c = plain(arr(d.creator)[0]); if (c) return iaChan(c);
@@ -513,11 +507,13 @@ async function fromLink(text) {
   }
   let cfg; try { cfg = await get(`https://${u.host}/api/v1/config`); } catch {}
   if (cfg && cfg.instance && cfg.serverVersion) {
-    const own = n => { const [a, b] = n.split('@'); return [b && HOST.test(b) ? b : u.host, a]; };
+    const no = H => new Hint(tx`Zur Sicherheit spielt die App PeerTube-Videos nur von geprüften Seiten. ${H} ist noch nicht dabei. Schreib uns, dann schauen wir sie an.`);
+    if (bannedHost(u.host)) throw no(u.host);
+    const own = n => { const [a, b] = n.split('@'), H = b && HOST.test(b) ? b : u.host; if (bannedHost(H)) throw no(H); return [H, a]; };
     if (/^(c|video-channels)$/.test(p[0]) && p[1]) { const [H, n] = own(p[1]); const d = await get(`https://${H}/api/v1/video-channels/${enc(n)}`); return { kind: 'ptchan', ref: H + '/' + n, name: plain(d.displayName) || n, note: H, url: `https://${H}/c/${n}` }; }
     if (/^(a|accounts)$/.test(p[0]) && p[1]) { const [H, n] = own(p[1]); const d = await get(`https://${H}/api/v1/accounts/${enc(n)}`); return { kind: 'ptacc', ref: H + '/' + n, name: plain(d.displayName) || n, note: H, url: `https://${H}/a/${n}` }; }
     const vid = p[0] === 'w' && p[1] !== 'p' ? p[1] : p[0] === 'videos' ? p[2] : '';
-    if (vid) { const v = ptItem(await get(`https://${u.host}/api/v1/videos/${enc(vid)}`), u.host); if (v && v.channel) return v.channel; }
+    if (vid) { const v = ptItem(await get(`https://${u.host}/api/v1/videos/${enc(vid)}`), u.host); if (v && bannedHost(v.host)) throw no(v.host); if (v && v.channel) return v.channel; }
     return { kind: 'ptinst', ref: u.host, name: plain(cfg.instance.name) || u.host, note: 'Ganze Videoseite', url: 'https://' + u.host };
   }
   if (!NATIVE) throw new Hint(tx`Diese Seite kann ich im Browser nicht auslesen, das geht nur in der installierten App.`);

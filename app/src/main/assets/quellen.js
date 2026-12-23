@@ -335,30 +335,40 @@ const BUILTIN = {
     "ko": "학생들이 생물학 프로젝트를 소개해요",
     "ja": "学生が生物学プロジェクトを紹介"
    }
+  }
+ ],
+ "freigegeben": [
+  {
+   "host": "tilvids.com",
+   "name": "TILvids"
   },
   {
-   "kind": "archive",
-   "ref": "collection:opensource_movies AND licenseurl:*creativecommons* AND -subject:(adult OR erotic OR nude OR porn OR sex)",
-   "name": "Freie Videos auf archive.org",
-   "url": "https://archive.org/details/opensource_movies",
-   "note": {
-    "de": "Von Nutzern hochgeladen, nicht geprüft",
-    "en": "Uploaded by users, not reviewed",
-    "es": "Subidos por usuarios, sin revisar",
-    "fr": "Mises en ligne par des utilisateurs, non vérifiées",
-    "it": "Caricati dagli utenti, non verificati",
-    "pt": "Enviados por utilizadores, não verificados",
-    "pl": "Przesłane przez użytkowników, niesprawdzone",
-    "tr": "Kullanıcılar yükledi, denetlenmedi",
-    "ru": "Загружено пользователями, не проверено",
-    "ar": "رفعها مستخدمون، دون مراجعة",
-    "id": "Diunggah pengguna, tidak diperiksa",
-    "hi": "उपयोगकर्ताओं ने अपलोड किए, जाँचे नहीं गए",
-    "zh": "由用户上传，未经审核",
-    "ko": "사용자가 올린 영상, 검토되지 않음",
-    "ja": "ユーザー投稿、未確認"
-   },
-   "q": "downloads:[2000 TO 99999999] AND avg_rating:[3.5 TO 5]"
+   "host": "video.blender.org",
+   "name": "Blender Video"
+  },
+  {
+   "host": "peertube.beeldengeluid.nl",
+   "name": "Beeld & Geluid"
+  },
+  {
+   "host": "framatube.org",
+   "name": "Framatube"
+  },
+  {
+   "host": "peertube.heise.de",
+   "name": "heise online"
+  },
+  {
+   "host": "mediathek.fs1.tv",
+   "name": "FS1 Salzburg"
+  },
+  {
+   "host": "video.igem.org",
+   "name": "iGEM"
+  },
+  {
+   "host": "tube.rsi.cnr.it",
+   "name": "Tube@CNR"
   }
  ],
  "gesperrt": [
