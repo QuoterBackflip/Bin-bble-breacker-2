@@ -53,18 +53,36 @@ const PRESETS = [
   { kind: 'archive', ref: 'collection:classic_cartoons', name: 'Klassische Cartoons', note: 'archive.org', url: 'https://archive.org/details/classic_cartoons', on: true },
   { kind: 'archive', ref: 'collection:computerchronicles', name: 'Computer Chronicles', note: 'Computer-Fernsehen der 80er und 90er', url: 'https://archive.org/details/computerchronicles', on: true },
   { kind: 'archive', ref: 'collection:FedFlix', name: 'FedFlix', note: 'Filme aus US-Behörden, archive.org', url: 'https://archive.org/details/FedFlix', on: true },
-  { kind: 'archive', ref: 'collection:opensource_movies AND licenseurl:*creativecommons* AND -subject:(adult OR erotic OR nude OR porn OR sex)', name: 'Freie Videos auf archive.org', note: 'Bunt gemischt, von Leuten hochgeladen', url: 'https://archive.org/details/opensource_movies', on: true },
   { kind: 'ptinst', ref: 'video.blender.org', name: 'Blender Video', note: 'Animationsfilme und Making-ofs', url: 'https://video.blender.org', on: true },
   { kind: 'nasa', ref: '', name: 'NASA', note: 'Raumfahrt', url: 'https://images.nasa.gov', on: true },
   { kind: 'ccc', ref: '', name: 'Chaos Computer Club', note: 'Vorträge, media.ccc.de', url: 'https://media.ccc.de', on: false },
   { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false }
 ];
 const sid = s => s.kind + '|' + s.ref;
+
+/* ---------- Liste im Internet: Vorschläge und Sperren, einmal am Tag geholt. Ändern: quellen.json im Projekt, ohne App-Update ---------- */
+const LIST = 'https://raw.githubusercontent.com/QuoterBackflip/Bin-bble-breacker-2/main/quellen.json';
+function readList(d) { // nur, was die App kennt und was sauber aussieht
+  const word = x => typeof x === 'string' || !!x && typeof x === 'object' && typeof (x.en || x.de) === 'string';
+  return { offer: arr(d.vorschlaege).filter(s => s && /^(archive|ptinst|ptchan|ptacc|youtube|feed|ccc|commons)$/.test(s.kind) && typeof s.ref === 'string' && s.ref && word(s.name) && word(s.note || '') && https(s.url)), ban: new Set(arr(d.gesperrt).filter(x => typeof x === 'string')) };
+}
+let LISTED = readList(DB.get('list', null) || BUILTIN);
+async function refreshList() {
+  if (Date.now() - DB.get('listAt', 0) < 20 * 3600000) return;
+  const d = JSON.parse(await get(LIST, 'text')); if (!Array.isArray(d.vorschlaege)) return;
+  DB.set('list', d); DB.set('listAt', Date.now()); LISTED = readList(d);
+}
+const said = x => typeof x === 'string' ? tr(x) : x ? x[LANG] || x.en || x.de : '';
+const offers = () => LISTED.offer.filter(s => (!s.lang || arr(s.lang).includes(LANG)) && !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s)).map(({ lang, ...s }) => ({ ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }));
+// Gesperrt wird ein Video („ia:kennung“), eine ganze Seite („host:beispiel.org“) oder eine Quelle bzw. ein Kanal („ptchan|seite/kanal“).
+const bannedSrc = s => LISTED.ban.has(sid(s)) || /^pt/.test(s.kind) && LISTED.ban.has('host:' + s.ref.split('/')[0]);
+const banned = v => LISTED.ban.size > 0 && (LISTED.ban.has(v.key) || !!v.host && LISTED.ban.has('host:' + v.host) || !!v.channel && bannedSrc(v.channel));
 const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', subs: 'yes', era: 0, ui: 'auto', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}) };
 const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); };
 { const old = DB.get('presets', null), had = new Set(old || S.sources.map(sid)); // neue Startquellen auch bei schon benutzter App ergänzen, gelöschte nicht zurückholen
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
   DB.set('presets', PRESETS.map(sid)); }
+S.sources = S.sources.filter(s => !(s.preset && s.ref.startsWith('collection:opensource_movies'))); // keine Startquelle mehr, steht jetzt unter „Vorschläge“
 if (S.set.lang !== 'deen' && !SPEECH[S.set.lang]) S.set.lang = 'all';
 try { localStorage.removeItem('bb.aikey'); localStorage.removeItem('bb.ai'); localStorage.removeItem('bb.ytkey'); } catch {} // Schlüssel früherer Versionen löschen
 S.sources = S.sources.filter(s => s.kind !== 'ytall');
@@ -192,6 +210,7 @@ const code2 = s => { s = String(arr(s)[0] || '').trim(); return Object.keys(SPEE
 const toVtt = s => { s = s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); return !s.includes('-->') ? '' : /^WEBVTT/.test(s) ? s : 'WEBVTT\n\n' + s.replace(/(\d+):(\d\d):(\d\d)[,.](\d{3})/g, (_, a, b, c, d) => `${a.padStart(2, '0')}:${b}:${c}.${d}`); };
 const bestSub = l => [LANG, 'en'].map(k => l.find(x => x.lang === k && x.url)).find(Boolean);
 async function resolve(v) {
+  if (banned(v)) throw new Error('gesperrt');
   if (v.kind === 'direct') return { src: v.src };
   if (v.kind === 'yt') return { embed: `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${enc(location.origin)}${S.set.subs === 'yes' ? '&cc_load_policy=1&cc_lang_pref=' + LANG : ''}` };
   if (v.kind === 'pt') {
@@ -231,7 +250,7 @@ async function resolve(v) {
 const junkOf = id => S.junk[id] ||= { n: 0, bad: 0 }; // n = gespielt, bad = Müll
 const luck = s => { const j = S.junk[sid(s)]; return !j || j.bad < 3 ? 1 : Math.max(.15, 1 - 1.5 * j.bad / Math.max(j.n, j.bad)); };
 const chanId = v => v.channel ? 'k:' + sid(v.channel) : '';
-const isTrash = v => S.trash.includes(v.key) || !!v.channel && !S.sources.some(s => sid(s) === sid(v.channel)) && (S.junk[chanId(v)] || {}).bad >= 2; // zweimal Müll vom selben fremden Kanal: Kanal bleibt draußen
+const isTrash = v => banned(v) || S.trash.includes(v.key) || !!v.channel && !S.sources.some(s => sid(s) === sid(v.channel)) && (S.junk[chanId(v)] || {}).bad >= 2; // zweimal Müll vom selben fremden Kanal: Kanal bleibt draußen
 function markTrash(v, on = true) {
   const d = on ? 1 : -1; S.trash = on ? [...S.trash, v.key] : S.trash.filter(k => k !== v.key);
   if (v.from) junkOf(v.from.id).bad += d; if (v.channel) junkOf(chanId(v)).bad += d;
@@ -271,7 +290,7 @@ async function drawFrom(s, skip = new Set()) {
   throw new Error('nichts Passendes');
 }
 async function draw(skip) {
-  const any = S.sources.filter(s => s.on), era1 = any.filter(inEra), on = era1.some(inLang) ? era1.filter(inLang) : era1;
+  const any = S.sources.filter(s => s.on && !bannedSrc(s)), era1 = any.filter(inEra), on = era1.some(inLang) ? era1.filter(inLang) : era1;
   if (on.length && !on.some(inLang)) throw new Hint(tx`Keine deiner eingeschalteten Quellen kennt Videos in dieser Sprache. Schalte das PeerTube-Netz an.`);
   if (any.length && !on.length) throw new Hint(tx`Keine deiner eingeschalteten Quellen kennt Videos aus dieser Zeit. Schalte eine von archive.org an.`);
   if (!on.length) throw new Hint(tx`Alle Quellen sind aus. Schalte unter „Quellen“ mindestens eine an.`);
@@ -295,7 +314,7 @@ async function searchBoth(q, words) {
   return [...out.values()];
 }
 async function searchAll(q) {
-  const on = S.sources.filter(s => s.on && inEra(s) && inLang(s)), w = q.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => (x.length > 1 || /[\u3040-\u9fff\uac00-\ud7af]/.test(x)) && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
+  const on = S.sources.filter(s => s.on && !bannedSrc(s) && inEra(s) && inLang(s)), w = q.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/\s+/).filter(x => (x.length > 1 || /[\u3040-\u9fff\uac00-\ud7af]/.test(x)) && !/^(and|or|not)$/i.test(x)).map(x => x.replace(/^-+/, '')).filter(Boolean);
   if (!w.length) throw new Hint(tx`Gib mindestens ein Wort ein.`);
   const words = w.join(' '), low = w.map(x => x.toLowerCase());
   const run = {

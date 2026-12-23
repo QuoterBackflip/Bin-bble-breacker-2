@@ -2,7 +2,7 @@
 
 [English version below](#privacy-policy-for-bubble-breaker)
 
-Stand: 22. Dezember 2026
+Stand: 23. Dezember 2026
 
 **Verantwortlich:**
 Waldemar Scheiermann (QuoterBackflip)  
@@ -33,6 +33,7 @@ Beim Suchen, Vorschlagen und Abspielen fragt die App die Quellen an, die du eing
 - **Wikimedia Commons:** wikimedia.org
 - **YouTube (Google):** nur wenn du einen YouTube-Kanal oder eine YouTube-Playlist hinzufügst
 - **Eigene Links und Feeds:** die Seite, die du selbst hinzufügst
+- **GitHub:** die App holt etwa einmal am Tag eine Liste mit Vorschlägen und gesperrten Quellen von raw.githubusercontent.com
 - **Google Play:** die App fragt, ob es eine neuere Version gibt, welche Beträge zum Unterstützen angeboten werden und ob noch ein Kauf offen ist
 
 Manche Videos laufen im eingebetteten Player der jeweiligen Seite. Dieser kann Cookies oder ähnliche Techniken nutzen. Dafür gelten die Datenschutzerklärungen dieser Anbieter. Einige Anbieter sitzen außerhalb der EU, zum Beispiel in den USA.
@@ -63,7 +64,7 @@ Die App richtet sich nicht an Kinder. Ändert sich etwas an dieser Erklärung, s
 
 # Privacy policy for Bubble-Breaker
 
-Last updated: December 22, 2026
+Last updated: December 23, 2026
 
 **Controller:**
 Waldemar Scheiermann (QuoterBackflip)  
@@ -94,6 +95,7 @@ When searching, suggesting and playing, the app contacts the sources you have sw
 - **Wikimedia Commons:** wikimedia.org
 - **YouTube (Google):** only if you add a YouTube channel or playlist
 - **Your own links and feeds:** the site you add yourself
+- **GitHub:** about once a day the app fetches a list of suggestions and blocked sources from raw.githubusercontent.com
 - **Google Play:** the app asks whether a newer version exists, which amounts are offered for supporting the app and whether a purchase is still open
 
 Some videos play in the site's embedded player, which may use cookies or similar technologies. The privacy policies of those providers apply. Some of them are based outside the EU, for example in the USA.

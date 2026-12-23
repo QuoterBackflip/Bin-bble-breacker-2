@@ -1,6 +1,8 @@
 name: APK bauen
 on:
   push:
+    # Neue Vorschläge oder Sperren brauchen keine neue App-Version
+    paths-ignore: [quellen.json, '**.md']
   workflow_dispatch:
 permissions:
   contents: read
