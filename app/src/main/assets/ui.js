@@ -391,7 +391,7 @@ function addSource(s) {
   const { n, sample, poster, ...k } = s; S.sources.unshift({ ...k, on: true }); save(); retune(); toast(tx`${tr(s.name)} ist jetzt eine Quelle.`); return true;
 }
 const addBtn = s => { const b = h('button', { className: 'ib add', 'aria-label': tx`${s.name} als Quelle merken`, onclick: () => { addSource(s); done(); } }, icon('plus')), done = () => { b.disabled = true; b.className = 'ib'; b.replaceChildren(icon('check')); }; if (has(s)) done(); return b; };
-function addOffer(s) { if (!has(s)) $('chain').prepend(h('div', {}, h('h2', {}, tx`Mehr davon?`), h('div', { className: 'item' }, h('div', { className: 't' }, h('b', {}, tr(s.name)), h('small', {}, tr(s.note || ''))), addBtn(s)))); }
+function addOffer(s) { if (!has(s)) $('chain').prepend(h('div', {}, h('h2', {}, tx`Mehr davon?`), h('div', { className: 'item' }, h('div', { className: 't' }, h('b', {}, tr(s.name)), h('small', {}, said(s.note))), addBtn(s)))); }
 const thumb = u => u ? h('img', { src: u, alt: '', loading: 'lazy', onerror: e => e.target.replaceWith(h('div', { className: 'ph' })) }) : h('div', { className: 'ph' });
 const card = s => h('div', { className: 'item' }, thumb(s.poster), h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, s.name), h('small', {}, s.sample || s.note)), addBtn(s));
 
@@ -426,7 +426,7 @@ function pickGroup(g) { S.set.group = groups().includes(g) ? g : ''; save(); res
 function drawSources() {
   drawGroups();
   const row = s => h('div', { className: 'item' },
-    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, luck(s) < 1 ? tx`Oft Müll, kommt seltener` : luck(s) >= 1.3 ? tx`Schaust du gern, kommt öfter` : tr(s.note || ''))),
+    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, luck(s) < 1 ? tx`Oft Müll, kommt seltener` : luck(s) >= 1.3 ? tx`Schaust du gern, kommt öfter` : said(s.note))),
     h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${tr(s.name)}`, 'aria-expanded': 'false', onclick: e => more(e.currentTarget, s) }, icon('dots')),
     h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
   const own = S.sources.filter(s => !s.preset), pre = S.sources.filter(s => s.preset);

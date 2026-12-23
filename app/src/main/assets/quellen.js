@@ -27,6 +27,87 @@ const BUILTIN = {
    }
   },
   {
+   "kind": "ptchan",
+   "ref": "peertube.beeldengeluid.nl/openbeelden",
+   "name": "Open Beelden",
+   "url": "https://peertube.beeldengeluid.nl/c/openbeelden",
+   "note": {
+    "de": "Historische Aufnahmen aus den Niederlanden",
+    "en": "Historical footage from the Netherlands",
+    "es": "Imágenes históricas de los Países Bajos",
+    "fr": "Images historiques des Pays-Bas",
+    "it": "Filmati storici dai Paesi Bassi",
+    "pt": "Imagens históricas dos Países Baixos",
+    "pl": "Historyczne nagrania z Holandii",
+    "tr": "Hollanda’dan tarihî görüntüler",
+    "ru": "Исторические кадры из Нидерландов",
+    "ar": "لقطات تاريخية من هولندا",
+    "id": "Rekaman sejarah dari Belanda",
+    "hi": "नीदरलैंड के ऐतिहासिक दृश्य",
+    "zh": "荷兰历史影像",
+    "ko": "네덜란드의 역사 영상",
+    "ja": "オランダの歴史映像"
+   }
+  },
+  {
+   "kind": "ptinst",
+   "ref": "tilvids.com",
+   "name": "TILvids",
+   "url": "https://tilvids.com",
+   "note": {
+    "de": "Wissen und Technik, von Hand ausgewählt",
+    "en": "Hand-picked science and tech",
+    "es": "Ciencia y tecnología, seleccionadas a mano",
+    "fr": "Sciences et technique, choisies à la main",
+    "it": "Scienza e tecnologia, scelte a mano",
+    "pt": "Ciência e tecnologia, escolhidas a dedo",
+    "pl": "Nauka i technika, wybrane ręcznie",
+    "tr": "Elle seçilmiş bilim ve teknoloji",
+    "ru": "Наука и техника, отобрано вручную",
+    "ar": "علوم وتقنية مختارة يدويًا",
+    "id": "Sains dan teknologi pilihan",
+    "hi": "चुने हुए विज्ञान और तकनीक वीडियो",
+    "zh": "人工精选的科学与科技",
+    "ko": "엄선한 과학과 기술",
+    "ja": "厳選された科学と技術"
+   }
+  },
+  {
+   "kind": "ptchan",
+   "ref": "peertube.beeldengeluid.nl/themindoftheuniverse",
+   "name": "The Mind of the Universe",
+   "url": "https://peertube.beeldengeluid.nl/c/themindoftheuniverse",
+   "note": {
+    "de": "Große Forscher im Gespräch",
+    "en": "Leading scientists in conversation",
+    "es": "Conversaciones con grandes científicos",
+    "fr": "Entretiens avec de grands scientifiques",
+    "it": "Conversazioni con grandi scienziati",
+    "pt": "Conversas com grandes cientistas",
+    "pl": "Rozmowy z wybitnymi naukowcami",
+    "tr": "Önde gelen bilim insanlarıyla söyleşiler",
+    "ru": "Беседы с выдающимися учёными",
+    "ar": "حوارات مع كبار العلماء",
+    "id": "Percakapan dengan ilmuwan terkemuka",
+    "hi": "प्रमुख वैज्ञानिकों से बातचीत",
+    "zh": "对话顶尖科学家",
+    "ko": "저명한 과학자들과의 대화",
+    "ja": "一流の科学者との対話"
+   }
+  },
+  {
+   "kind": "ptinst",
+   "ref": "framatube.org",
+   "name": "Framatube",
+   "url": "https://framatube.org",
+   "lang": [
+    "fr"
+   ],
+   "note": {
+    "fr": "Logiciels libres et numérique"
+   }
+  },
+  {
    "kind": "ptinst",
    "ref": "peertube.heise.de",
    "name": "heise online",
@@ -97,5 +178,15 @@ const BUILTIN = {
    }
   }
  ],
- "gesperrt": []
+ "gesperrt": [
+  "host:player.ojamajo.moe",
+  "host:po0.online",
+  "host:*.apps.education.fr",
+  "host:tube-sciences-technologies.apps.education.fr",
+  "host:tube-arts-lettres-sciences-humaines.apps.education.fr",
+  "host:tube-numerique-educatif.apps.education.fr",
+  "host:tube-langues-vivantes.apps.education.fr",
+  "host:tube-action-educative.apps.education.fr",
+  "host:peertube.lyceeconnecte.fr"
+ ]
 };

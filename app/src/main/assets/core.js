@@ -47,16 +47,22 @@ function topicWords(t) { // Suchwörter eines Themas in den gewählten Sprachen
   const l = spoken() || (SPEECH[LANG][2] ? [LANG, 'en'] : ['de', 'en']); // ohne Auswahl: Sprache der App plus Englisch
   return l.map(x => x === 'de' ? t[0] : x === 'en' ? t[1] : SPEECH[x][2].split('|')[TOPICS.indexOf(t)]);
 }
+// min: so oft muss ein Video mindestens angesehen worden sein. q: Zusatzfilter für archive.org. w: Anteil beim Ziehen. speech: Sprachen der Quelle.
 const PRESETS = [
-  { kind: 'sepia', ref: '', name: 'PeerTube-Netz', note: 'Unabhängige Videoseiten weltweit', on: true },
-  { kind: 'archive', ref: 'collection:prelinger', name: 'Prelinger-Archiv', note: 'Alte Lehr- und Werbefilme', url: 'https://archive.org/details/prelinger', on: true },
-  { kind: 'archive', ref: 'collection:classic_cartoons', name: 'Klassische Cartoons', note: 'archive.org', url: 'https://archive.org/details/classic_cartoons', on: true },
-  { kind: 'archive', ref: 'collection:computerchronicles', name: 'Computer Chronicles', note: 'Computer-Fernsehen der 80er und 90er', url: 'https://archive.org/details/computerchronicles', on: true },
-  { kind: 'archive', ref: 'collection:FedFlix', name: 'FedFlix', note: 'Filme aus US-Behörden, archive.org', url: 'https://archive.org/details/FedFlix', on: true },
-  { kind: 'ptinst', ref: 'video.blender.org', name: 'Blender Video', note: 'Animationsfilme und Making-ofs', url: 'https://video.blender.org', on: true },
+  { kind: 'commons', ref: 'Videos by Terra X|Videos by Terra X with German subtitle file unchecked', name: 'Terra X', note: {"de": "Kurze Erklärfilme vom ZDF", "en": "Short explainers from German TV (ZDF)", "es": "Vídeos explicativos de la TV alemana (ZDF)", "fr": "Courtes explications de la télé allemande (ZDF)", "it": "Brevi video della TV tedesca (ZDF)", "pt": "Vídeos explicativos da TV alemã (ZDF)", "pl": "Krótkie filmy niemieckiej telewizji ZDF", "tr": "Alman televizyonu ZDF’den kısa anlatımlar", "ru": "Короткие ролики немецкого ТВ (ZDF)", "ar": "شروحات قصيرة من التلفزيون الألماني ZDF", "id": "Video penjelasan singkat dari TV Jerman (ZDF)", "hi": "जर्मन टीवी ZDF के छोटे व्याख्या वीडियो", "zh": "德国电视二台的科普短片", "ko": "독일 ZDF 방송의 짧은 해설 영상", "ja": "ドイツZDFの短い解説動画"}, url: 'https://commons.wikimedia.org/wiki/Category:Videos_by_Terra_X', speech: ['de'], on: true },
+  { kind: 'commons', ref: 'Featured media', name: 'Wikimedia Featured', note: {"de": "Von der Wikipedia-Gemeinschaft ausgezeichnet", "en": "Awarded by the Wikipedia community", "es": "Premiados por la comunidad de Wikipedia", "fr": "Distinguées par la communauté Wikipédia", "it": "Premiati dalla comunità di Wikipedia", "pt": "Premiados pela comunidade da Wikipédia", "pl": "Wyróżnione przez społeczność Wikipedii", "tr": "Vikipedi topluluğunca ödüllendirildi", "ru": "Отмечены сообществом Википедии", "ar": "مميزة باختيار مجتمع ويكيبيديا", "id": "Pilihan komunitas Wikipedia", "hi": "विकिपीडिया समुदाय द्वारा चुने गए", "zh": "维基百科社区评选的优秀视频", "ko": "위키백과 공동체가 뽑은 영상", "ja": "ウィキペディアのコミュニティが選出"}, url: 'https://commons.wikimedia.org/wiki/Category:Featured_media', on: true },
+  { kind: 'ptinst', ref: 'tilvids.com', name: 'TILvids', note: {"de": "Wissen und Technik, von Hand ausgewählt", "en": "Hand-picked science and tech", "es": "Ciencia y tecnología, seleccionadas a mano", "fr": "Sciences et technique, choisies à la main", "it": "Scienza e tecnologia, scelte a mano", "pt": "Ciência e tecnologia, escolhidas a dedo", "pl": "Nauka i technika, wybrane ręcznie", "tr": "Elle seçilmiş bilim ve teknoloji", "ru": "Наука и техника, отобрано вручную", "ar": "علوم وتقنية مختارة يدويًا", "id": "Sains dan teknologi pilihan", "hi": "चुने हुए विज्ञान और तकनीक वीडियो", "zh": "人工精选的科学与科技", "ko": "엄선한 과학과 기술", "ja": "厳選された科学と技術"}, url: 'https://tilvids.com', min: 50, on: true },
+  { kind: 'ptchan', ref: 'peertube.beeldengeluid.nl/themindoftheuniverse', name: 'The Mind of the Universe', note: {"de": "Große Forscher im Gespräch", "en": "Leading scientists in conversation", "es": "Conversaciones con grandes científicos", "fr": "Entretiens avec de grands scientifiques", "it": "Conversazioni con grandi scienziati", "pt": "Conversas com grandes cientistas", "pl": "Rozmowy z wybitnymi naukowcami", "tr": "Önde gelen bilim insanlarıyla söyleşiler", "ru": "Беседы с выдающимися учёными", "ar": "حوارات مع كبار العلماء", "id": "Percakapan dengan ilmuwan terkemuka", "hi": "प्रमुख वैज्ञानिकों से बातचीत", "zh": "对话顶尖科学家", "ko": "저명한 과학자들과의 대화", "ja": "一流の科学者との対話"}, url: 'https://peertube.beeldengeluid.nl/c/themindoftheuniverse', speech: ['en'], w: .5, on: true },
+  { kind: 'archive', ref: 'collection:silent_films', q: 'downloads:[5000 TO 99999999] AND avg_rating:[3.5 TO 5]', name: 'Stummfilme', note: {"de": "Chaplin, Keaton und andere Klassiker", "en": "Chaplin, Keaton and other classics", "es": "Chaplin, Keaton y otros clásicos", "fr": "Chaplin, Keaton et autres classiques", "it": "Chaplin, Keaton e altri classici", "pt": "Chaplin, Keaton e outros clássicos", "pl": "Chaplin, Keaton i inne klasyki", "tr": "Chaplin, Keaton ve diğer klasikler", "ru": "Чаплин, Китон и другая классика", "ar": "تشابلن وكيتون وكلاسيكيات أخرى", "id": "Chaplin, Keaton, dan film klasik lain", "hi": "चैपलिन, कीटन और अन्य क्लासिक", "zh": "卓别林、基顿等经典默片", "ko": "채플린, 키턴 등 고전 영화", "ja": "チャップリン、キートンなどの名作"}, url: 'https://archive.org/details/silent_films', on: true },
+  { kind: 'archive', ref: 'collection:prelinger', q: 'downloads:[5000 TO 99999999] AND avg_rating:[3.5 TO 5]', name: 'Prelinger-Archiv', note: 'Alte Lehr- und Werbefilme', url: 'https://archive.org/details/prelinger', on: true },
+  { kind: 'archive', ref: 'collection:classic_cartoons', q: 'downloads:[5000 TO 99999999]', name: 'Klassische Cartoons', note: 'archive.org', url: 'https://archive.org/details/classic_cartoons', on: true },
+  { kind: 'archive', ref: 'collection:computerchronicles', q: 'downloads:[3000 TO 99999999]', name: 'Computer Chronicles', note: 'Computer-Fernsehen der 80er und 90er', url: 'https://archive.org/details/computerchronicles', w: .5, on: true },
+  { kind: 'ptinst', ref: 'video.blender.org', name: 'Blender Video', note: 'Animationsfilme und Making-ofs', url: 'https://video.blender.org', min: 100, w: .5, on: true },
   { kind: 'nasa', ref: '', name: 'NASA', note: 'Raumfahrt', url: 'https://images.nasa.gov', on: true },
+  { kind: 'sepia', ref: '', name: 'PeerTube-Netz', note: 'Unabhängige Videoseiten weltweit', min: 100, w: .35, on: true },
   { kind: 'ccc', ref: '', name: 'Chaos Computer Club', note: 'Vorträge, media.ccc.de', url: 'https://media.ccc.de', on: false },
-  { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false }
+  { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false },
+  { kind: 'archive', ref: 'collection:FedFlix', name: 'FedFlix', note: 'Filme aus US-Behörden, archive.org', url: 'https://archive.org/details/FedFlix', on: false } // enthält auch Kriegs- und KZ-Aufnahmen, deshalb nicht von allein an
 ];
 const sid = s => s.kind + '|' + s.ref;
 
@@ -76,13 +82,17 @@ const said = x => typeof x === 'string' ? tr(x) : x ? x[LANG] || x.en || x.de : 
 const inGroup = s => !S.set.group || arr(s.groups).includes(S.set.group);
 const offers = () => LISTED.offer.filter(s => (!s.lang || arr(s.lang).includes(LANG)) && !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s)).map(({ lang, ...s }) => ({ ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }));
 // Gesperrt wird ein Video („ia:kennung“), eine ganze Seite („host:beispiel.org“) oder eine Quelle bzw. ein Kanal („ptchan|seite/kanal“).
-const bannedSrc = s => LISTED.ban.has(sid(s)) || /^pt/.test(s.kind) && LISTED.ban.has('host:' + s.ref.split('/')[0]);
-const banned = v => LISTED.ban.size > 0 && (LISTED.ban.has(v.key) || !!v.host && LISTED.ban.has('host:' + v.host) || !!v.channel && bannedSrc(v.channel));
+const bannedSrc = s => LISTED.ban.has(sid(s)) || /^pt/.test(s.kind) && bannedHost(s.ref.split('/')[0]);
+// „host:*.beispiel.org“ sperrt alle Seiten darunter.
+const bannedHost = h => LISTED.ban.has('host:' + h) || h.split('.').some((_, i, a) => LISTED.ban.has('host:*.' + a.slice(i + 1).join('.')));
+const banned = v => LISTED.ban.size > 0 && (LISTED.ban.has(v.key) || !!v.host && bannedHost(v.host) || !!v.channel && bannedSrc(v.channel));
 const S = { sources: DB.get('sources', null) || PRESETS.map(p => ({ ...p, preset: true })), likes: DB.get('likes', []), later: DB.get('later', []), seen: DB.get('seen', []), set: { len: 'all', lang: 'all', count: '10', mode: 'win', auto: 'yes', steer: 'yes', subs: 'yes', even: 'yes', era: 0, ui: 'auto', group: '', ...DB.get('set', {}) }, log: DB.get('log', []), trash: DB.get('trash', []), junk: DB.get('junk', {}), lists: DB.get('lists', []) };
 const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.set('later', S.later); DB.set('seen', S.seen.slice(-1500)); DB.set('set', S.set); DB.set('log', S.log.slice(-600)); DB.set('trash', S.trash.slice(-1000)); DB.set('junk', S.junk); DB.set('lists', S.lists); };
 { const old = DB.get('presets', null), had = new Set(old || S.sources.map(sid)); // neue Startquellen auch bei schon benutzter App ergänzen, gelöschte nicht zurückholen
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
-  DB.set('presets', PRESETS.map(sid)); }
+  DB.set('presets', PRESETS.map(sid));
+  S.sources = S.sources.map(s => { const p = s.preset && PRESETS.find(p => sid(p) === sid(s)); return p ? { ...p, preset: true, on: s.on, ...(s.groups ? { groups: s.groups } : {}) } : s; }); // Filter und Texte immer vom neuesten Stand
+  if (DB.get('presetsV', 1) < 2) { for (const s of S.sources) if (s.preset && s.ref === 'collection:FedFlix') s.on = false; DB.set('presetsV', 2); DB.set('sources', S.sources); } }
 S.sources = S.sources.filter(s => !(s.preset && s.ref.startsWith('collection:opensource_movies'))); // keine Startquelle mehr, steht jetzt unter „Vorschläge“
 if (S.set.lang !== 'deen' && !SPEECH[S.set.lang]) S.set.lang = 'all';
 try { localStorage.removeItem('bb.aikey'); localStorage.removeItem('bb.ai'); localStorage.removeItem('bb.ytkey'); } catch {} // Schlüssel früherer Versionen löschen
@@ -119,7 +129,7 @@ const HOST = /^[a-z0-9.-]+\.[a-z]{2,}$/i;
 function ptItem(v, host) {
   const ch = v.channel || {}, h = ch.host || (v.account || {}).host || host;
   if (!HOST.test(h) || !v.uuid || v.isLive || v.nsfw) return null;
-  return { key: 'pt:' + v.uuid, kind: 'pt', host: h, id: v.uuid, title: plain(v.name), by: plain(ch.displayName || ch.name), dur: +v.duration || 0, tags: arr(v.tags), cat: (v.category || {}).label, year: yearOf(v.originallyPublishedAt || v.publishedAt), page: `https://${h}/w/${v.uuid}`,
+  return { key: 'pt:' + v.uuid, kind: 'pt', host: h, id: v.uuid, title: plain(v.name), by: plain(ch.displayName || ch.name), dur: +v.duration || 0, tags: arr(v.tags), cat: (v.category || {}).label, views: v.views, year: yearOf(v.originallyPublishedAt || v.publishedAt), page: `https://${h}/w/${v.uuid}`,
     poster: https(v.thumbnailUrl) || (v.thumbnailPath ? `https://${host || h}${v.thumbnailPath}` : ''),
     channel: ch.name ? { kind: 'ptchan', ref: h + '/' + ch.name, name: plain(ch.displayName || ch.name), note: h, url: `https://${h}/c/${ch.name}` } : null };
 }
@@ -127,9 +137,28 @@ const durQ = () => ({ all: '', mini: '&durationMax=179', short: '&durationMax=59
 const langQ = () => (spoken() || []).flatMap(x => x === 'zh' ? ['zh', 'zh-Hans', 'zh-Hant'] : [x]).map(x => '&languageOneOf[]=' + x).join('');
 const iaLang = () => spoken() ? ` AND language:(${spoken().map(x => SPEECH[x][1]).join(' OR ')})` : '';
 // Welche Quellen können zur gewählten Sprache etwas sagen? Eigene Kanäle und Feeds sind bewusst gewählt und bleiben.
-const inLang = s => { const l = spoken(); return !l || !s.preset || /^(sepia|archive|ptinst)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
+const inLang = s => { const l = spoken(); return !l || !s.preset || arr(s.speech).some(x => l.includes(x)) || /^(sepia|archive|ptinst)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
 const eraQ = () => { const e = era(); return e ? `&startDate=${e.from}-01-01T00:00:00.000Z&endDate=${e.to}-12-31T23:59:59.000Z` : ''; };
-const sepia = (q, start, count) => get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(q)}&start=${start}&count=${count}&nsfw=false${durQ()}${langQ()}${eraQ()}`);
+const sepia = (q, start, count, sort = '') => get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(q)}&start=${start}&count=${count}&nsfw=false${durQ()}${langQ()}${eraQ()}${sort && '&sort=' + sort}`);
+// Müllfilter für die mitgelieferten Quellen. Was jemand selbst hinzufügt, bleibt ungefiltert.
+const minViews = s => s.kind === 'sepia' && spoken() && !spoken().includes('en') ? 20 : s.min || 0; // kleinere Sprachen haben weniger Zuschauer
+const DULL = /^\W*(test|essai|prueba|prova|untitled|unnamed|ohne titel|sans titre)(\W|\d|$)|^(img|vid|dsc|mov|mvi|pxl|gopr|video)?[\s_-]*\d[\d\s_.-]*(\.\w{2,4})?$|\b(home movie|outtakes?|stock (footage|scenes?|shots?)|livestream test)\b/i;
+const poor = (v, s) => !!s.preset && (DULL.test(v.title) || v.views != null && v.views < minViews(s) || S.set.len === 'all' && v.dur > 0 && v.dur < 45);
+function mixed(l, n = 3) { const m = new Map(); return shuffle(l).filter(v => { const k = v.channel ? sid(v.channel) : v.key, c = (m.get(k) || 0) + 1; m.set(k, c); return c <= n; }); } // höchstens n vom selben Kanal, damit keine Serie alles füllt
+/* Liste nach Aufrufen sortiert: zufällig hineingreifen, aber nur so tief, wie genug Leute zugeschaut haben. Die Tiefe merkt sich cache[k]. */
+async function popular(load, cache, k, min, item, ok) {
+  if (cache[k] == null) {
+    const d = await load(0, 50), l = arr(d.data); cache[k] = Math.min(d.total || 0, 5000);
+    if (l.length < 50 || l[l.length - 1].views < min) { cache[k] = 0; cache[k + '#'] = l.map(item).filter(v => v && ok(v)); }
+  }
+  if (!cache[k]) return mixed(cache[k + '#']);
+  for (let i = 0; i < 5; i++) {
+    const at = rnd(Math.max(1, cache[k] - 49)), l = arr((await load(at, 50)).data), good = l.map(item).filter(v => v && ok(v));
+    if (!l.length || l[l.length - 1].views < min) cache[k] = Math.max(50, at + l.filter(v => v.views >= min).length);
+    if (good.length) return mixed(good);
+  }
+  return [];
+}
 async function paged(url, cache) { // zufällige Seite einer PeerTube-Liste
   let total = cache.total, d;
   if (total == null) { d = await get(url(0)); total = cache.total = d.total || 0; if (total <= 20) return d.data || []; }
@@ -171,15 +200,14 @@ const needApp = () => { if (!NATIVE) throw new Hint(tx`YouTube läuft nur in der
 const tagged = (l, t) => t ? l.map(v => v && { ...v, topic: t[0] }) : l;
 const PROV = {
   sepia: async (s, c) => {
-    const t = pickTopic(), rare = spoken() && spoken().some(x => SPEECH[x][2]), q = rare && Math.random() < .5 ? '' : pickOne(topicWords(t)), k = 'n' + q + durQ() + langQ();
-    if (c[k] == null) { const d = await sepia(q, 0, 20); c[k] = d.total || 0; if (c[k] <= 20) return tagged(arr(d.data).map(v => ptItem(v)), q ? t : null); }
-    return tagged(arr((await sepia(q, rnd(Math.max(1, Math.min(c[k], 1000) - 19)), 20)).data).map(v => ptItem(v)), q ? t : null);
+    const t = pickTopic(), l = spoken(), q = l && l.some(x => SPEECH[x][2]) && Math.random() < .5 ? '' : pickOne(topicWords(t));
+    return tagged(await popular((at, n) => sepia(q, at, n, '-views'), c, 'n' + q + durQ() + langQ() + eraQ(), minViews(s), v => ptItem(v), v => !banned(v) && !poor(v, s)), q ? t : null);
   },
   ptchan: async (s, c) => { const [h, n] = s.ref.split('/'); return (await paged(p => `https://${h}/api/v1/video-channels/${enc(n)}/videos?start=${p}&count=20&nsfw=false`, c)).map(v => ptItem(v, h)); },
   ptacc: async (s, c) => { const [h, n] = s.ref.split('/'); return (await paged(p => `https://${h}/api/v1/accounts/${enc(n)}/videos?start=${p}&count=20&nsfw=false`, c)).map(v => ptItem(v, h)); },
-  ptinst: async (s, c) => (await paged(p => `https://${s.ref}/api/v1/videos?start=${p}&count=20&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`, c)).map(v => ptItem(v, s.ref)),
+  ptinst: async (s, c) => s.min ? popular((at, n) => get(`https://${s.ref}/api/v1/videos?start=${at}&count=${n}&nsfw=false&isLocal=true&sort=-views${langQ()}`), c, 'n' + langQ(), s.min, v => ptItem(v, s.ref), v => !poor(v, s)) : (await paged(p => `https://${s.ref}/api/v1/videos?start=${p}&count=20&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`, c)).map(v => ptItem(v, s.ref)),
   archive: async (s, c) => {
-    const q = `(${s.ref}) AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''}`;
+    const q = `(${s.ref})${s.q ? ' AND ' + s.q : ''} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''}`;
     if (c.n == null) c.n = (await iaQ(q, 1, 1)).numFound;
     return arr((await iaQ(q, 1 + rnd(Math.max(1, Math.ceil(Math.min(c.n, 9900) / 20))), 20)).docs).map(iaItem);
   },
@@ -282,10 +310,10 @@ async function drawFrom(s, skip = new Set()) {
     pools.set(id, pool);
     let tries = 0;
     while (pool.length && tries < 4) {
-      const v = pool.pop(); if (!fits(v) || skip.has(v.key) || isTrash(v)) continue;
+      const v = pool.pop(); if (!fits(v) || skip.has(v.key) || isTrash(v) || poor(v, s)) continue;
       if (seen.has(v.key)) { old ||= v; continue; }
       tries++;
-      try { const play = await resolve(v); if (await measured(v, play)) return { ...v, play, from: { id, name: s.name } }; } catch {}
+      try { const play = await resolve(v); if (await measured(v, play) && !poor(v, s)) return { ...v, play, from: { id, name: s.name } }; } catch {}
     }
   }
   if (old) { const play = await resolve(old); if (await measured(old, play)) return { ...old, play, from: { id, name: s.name } }; } // kleine Quelle: schon alles gesehen
@@ -297,7 +325,7 @@ async function draw(skip) {
   if (any.length && !on.length) throw new Hint(tx`Keine deiner eingeschalteten Quellen kennt Videos aus dieser Zeit. Schalte eine von archive.org an.`);
   if (!on.length) throw new Hint(tx`Alle Quellen sind aus. Schalte unter „Quellen“ mindestens eine an.`);
   const ready = on.filter(s => (cool.get(sid(s)) || 0) < Date.now());
-  const order = (ready.length ? ready : on).map(s => [Math.random() ** (1 / luck(s)), s]).sort((a, b) => b[0] - a[0]).map(x => x[1]); // eine Quelle nie zweimal hintereinander, wenn es andere gibt
+  const order = (ready.length ? ready : on).map(s => [Math.random() ** (1 / (luck(s) * (s.w || 1))), s]).sort((a, b) => b[0] - a[0]).map(x => x[1]); // eine Quelle nie zweimal hintereinander, wenn es andere gibt
   if (order.length > 1 && sid(order[0]) === lastSrc) order.push(order.shift());
   let hint;
   for (const s of order.slice(0, 12)) {
@@ -324,7 +352,7 @@ async function searchAll(q) {
     ptchan: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/video-channels/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
     ptacc: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/accounts/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
     ptinst: s => get(`https://${s.ref}/api/v1/search/videos?search=${enc(words)}&count=30&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`).then(d => arr(d.data).map(v => ptItem(v, s.ref))),
-    archive: s => iaQ(`(${s.ref}) AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => arr(d.docs).map(iaItem)),
+    archive: s => iaQ(`(${s.ref})${s.q ? ' AND ' + s.q : ''} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => arr(d.docs).map(iaItem)),
     nasa: () => get(`https://images-api.nasa.gov/search?q=${enc(words)}&media_type=video&page_size=30`).then(nasaItems),
     ccc: s => get('https://api.media.ccc.de/public/events/search?q=' + enc(words)).then(d => arr(d.events).filter(e => !s.ref || String(e.conference_url).endsWith('/' + s.ref)).map(e => cccItem(e))),
     commons: s => commonsList((s.ref ? `incategory:"${s.ref}" ` : '') + words, 'relevance')
