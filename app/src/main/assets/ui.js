@@ -74,6 +74,31 @@ async function subtitles(v, m) { // läuft nebenher, das Video wartet nicht dara
     m.querySelectorAll('track').forEach(x => x.remove()); m.append(t); t.track.mode = 'showing';
   } catch {}
 }
+/* ---------- Gleiche Lautstärke: misst, wie laut ein Video ist, und regelt sanft nach ---------- */
+// Der Ton darf nur gemessen werden, wenn die Videoseite es erlaubt (CORS). Sonst läuft das Video ganz normal ohne Ausgleich.
+const noCors = new Set(); let sound = null, evenBroken = false;
+const canEven = src => S.set.even === 'yes' && !evenBroken && typeof AudioContext === 'function' && !noCors.has(new URL(src).host);
+async function even(v, m) {
+  try {
+    sound ||= new AudioContext(); if (sound.state !== 'running') await Promise.race([sound.resume(), new Promise(r => setTimeout(r, 800))]);
+    if (sound.state !== 'running' || cur !== v || !m.isConnected || m.even) return; // ohne laufende Tonausgabe wäre das Video stumm
+    const src = sound.createMediaElementSource(m), low = sound.createBiquadFilter(), ear = sound.createAnalyser(), gain = m.even = sound.createGain(), cap = sound.createDynamicsCompressor();
+    low.type = 'highpass'; low.frequency.value = 100; ear.fftSize = 8192; Object.entries({ threshold: -4, knee: 0, ratio: 20, attack: .003, release: .25 }).forEach(([k, x]) => { cap[k].value = x; });
+    src.connect(low).connect(ear); src.connect(gain).connect(cap).connect(sound.destination);
+    const buf = new Float32Array(ear.fftSize); let avg = 0, heard = 0, dead = 0;
+    const t = setInterval(() => {
+      if (cur !== v || !m.isConnected) { clearInterval(t); for (const n of [src, low, gain, cap]) n.disconnect(); return; }
+      if (m.paused) return;
+      if (sound.state !== 'running') { sound.resume().catch(() => {}); if (++dead > 8) { clearInterval(t); evenBroken = true; const at = m.currentTime; play(v); const n = $('screen').querySelector('video'); if (n) n.addEventListener('loadedmetadata', () => { n.currentTime = at; }, { once: true }); } return; }
+      dead = 0; if (S.set.even !== 'yes') { gain.gain.setTargetAtTime(1, sound.currentTime, .3); return; }
+      if (m.muted || m.volume < .05) return; // Schlaf-Timer blendet über m.volume aus, das wird herausgerechnet
+      ear.getFloatTimeDomainData(buf); let p = 0; for (const x of buf) p += x * x; p /= buf.length * m.volume ** 2;
+      if (p < 1e-5 || heard > 5 && p < avg / 30) return; // Stille und Pausen nicht hochziehen
+      heard++; avg += (p - avg) * Math.max(1 / heard, .03);
+      const db = Math.min(10, Math.max(-12, -20 - 10 * Math.log10(avg))); if (heard > 2) gain.gain.setTargetAtTime(10 ** (db / 20), sound.currentTime, heard < 20 ? .3 : 1.5);
+    }, 200);
+  } catch {}
+}
 function play(v) {
   cur = v; began = Date.now(); S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); if (v.from) junkOf(v.from.id).n++; save();
   watching();
@@ -81,7 +106,8 @@ function play(v) {
     const m = h('video', { controls: true, controlslist: 'nofullscreen', autoplay: true, playsInline: true, poster: v.poster || '' });
     m.onended = () => cur === v && ended();
     const skip = () => { if (cur !== v || !m.isConnected) return; toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); next(); };
-    m.onerror = skip;
+    m.onerror = () => { if (cur !== v || !m.crossOrigin) return skip(); noCors.add(new URL(v.play.src).host); m.removeAttribute('crossorigin'); m.src = v.play.src; m.play().catch(() => {}); };
+    if (canEven(v.play.src)) { m.crossOrigin = 'anonymous'; m.addEventListener('playing', () => { if (m.crossOrigin && !m.even) even(v, m); }); }
     m.onplaying = () => { stuck = 0; };
     // Hängt der Server, nicht ewig warten. Nach drei Hängern in Folge liegt es eher am eigenen Netz, dann bleibt das Video stehen.
     const watch = () => setTimeout(() => { if (cur !== v || !m.isConnected || m.currentTime > 0 || m.readyState > 2) return; if (document.hidden || m.paused || !navigator.onLine) return watch(); if (stuck++ < 3) skip(); }, WAIT); watch();
@@ -419,7 +445,7 @@ $('url').addEventListener('paste', e => { // ganze Nachricht eingefügt: Playlis
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
 const goText = () => { if (S.set.group && !groups().includes(S.set.group)) S.set.group = ''; const o = $('count').selectedOptions[0].text; $('gosub').textContent = S.set.count === '0' ? tx`Eine endlose Playlist aus deinen Quellen.` : timed() ? tx`Eine Zufalls-Playlist aus deinen Quellen, etwa ${o}.` : tx`Eine Playlist mit ${S.set.count} zufälligen Videos aus deinen Quellen.`; if (S.set.group) $('gosub').textContent += ' ' + tx`Nur Quellen aus der Gruppe „${S.set.group}“.`; };
 for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
-for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'subs']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (k === 'subs') { const m = $('screen').querySelector('video'); if (m && cur) subtitles(cur, m); } else if (!/^(mode|auto)$/.test(k)) retune(); }; }
+for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'subs', 'even']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (k === 'subs') { const m = $('screen').querySelector('video'); if (m && cur) subtitles(cur, m); } else if (!/^(mode|auto|even)$/.test(k)) retune(); }; }
 
 const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); };
 $('era').max = ERAS.length - 1; $('era').value = S.set.era; eraText();

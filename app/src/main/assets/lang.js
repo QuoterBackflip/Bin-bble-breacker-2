@@ -78,6 +78,8 @@ const EN = {// Oberfläche
 'Eine neue Version ist da.':'A new version is available.',
 'Aktualisieren':'Update',
 'Untertitel':'Subtitles',
+"Gleiche Lautstärke":"Even volume",
+"Leise Videos werden lauter, laute leiser. Bei YouTube geht das nicht. Auch manche anderen Seiten lassen es nicht zu, dann bleibt der Ton, wie er ist.":"Quiet videos get louder, loud ones quieter. This doesn’t work with YouTube. Some other sites don’t allow it either, then the sound stays as it is.",
 "Nur bei dir gespeichert, niemand sonst sieht sie.":"Saved only on your device, nobody else sees them.",
 "Für alle vorschlagen":"Suggest for everyone",
 "Entfernen":"Remove",

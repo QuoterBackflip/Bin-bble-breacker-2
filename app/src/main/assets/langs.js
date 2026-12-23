@@ -243,7 +243,9 @@ const MORE_KEYS = [
 "Gruppen",
 "Neue Gruppe",
 "Name der Gruppe",
-"Nur Quellen aus der Gruppe „{}“."
+"Nur Quellen aus der Gruppe „{}“.",
+"Gleiche Lautstärke",
+"Leise Videos werden lauter, laute leiser. Bei YouTube geht das nicht. Auch manche anderen Seiten lassen es nicht zu, dann bleibt der Ton, wie er ist."
 ];
 const MORE = {
 ar: [
@@ -489,7 +491,9 @@ ar: [
 "المجموعات",
 "مجموعة جديدة",
 "اسم المجموعة",
-"مصادر مجموعة «{}» فقط."
+"مصادر مجموعة «{}» فقط.",
+"مستوى صوت موحّد",
+"ترتفع أصوات الفيديوهات المنخفضة وتنخفض المرتفعة. لا يعمل ذلك مع YouTube. بعض المواقع الأخرى لا تسمح به أيضًا، فيبقى الصوت كما هو."
 ],
 es: [
 "Buscar",
@@ -734,7 +738,9 @@ es: [
 "Grupos",
 "Nuevo grupo",
 "Nombre del grupo",
-"Solo fuentes del grupo «{}»."
+"Solo fuentes del grupo «{}».",
+"Volumen uniforme",
+"Los vídeos bajos suenan más alto y los altos más bajo. Con YouTube no funciona. Algunos otros sitios tampoco lo permiten; entonces el sonido queda como está."
 ],
 fr: [
 "Chercher",
@@ -979,7 +985,9 @@ fr: [
 "Groupes",
 "Nouveau groupe",
 "Nom du groupe",
-"Seulement les sources du groupe « {} »."
+"Seulement les sources du groupe « {} ».",
+"Volume égal",
+"Les vidéos faibles sont plus fortes, les fortes plus douces. Cela ne marche pas avec YouTube. D’autres sites ne le permettent pas non plus : le son reste alors tel quel."
 ],
 hi: [
 "खोजें",
@@ -1224,7 +1232,9 @@ hi: [
 "समूह",
 "नया समूह",
 "समूह का नाम",
-"सिर्फ़ “{}” समूह के स्रोत।"
+"सिर्फ़ “{}” समूह के स्रोत।",
+"एक जैसी आवाज़",
+"धीमे वीडियो तेज़ और तेज़ वीडियो धीमे हो जाते हैं। YouTube पर यह काम नहीं करता। कुछ दूसरी साइटें भी इसकी अनुमति नहीं देतीं, तब आवाज़ वैसी ही रहती है।"
 ],
 id: [
 "Cari",
@@ -1469,7 +1479,9 @@ id: [
 "Grup",
 "Grup baru",
 "Nama grup",
-"Hanya sumber dari grup “{}”."
+"Hanya sumber dari grup “{}”.",
+"Volume merata",
+"Video yang pelan jadi lebih keras, yang keras jadi lebih pelan. Tidak berfungsi di YouTube. Beberapa situs lain juga tidak mengizinkannya, maka suaranya tetap seperti semula."
 ],
 it: [
 "Cerca",
@@ -1714,7 +1726,9 @@ it: [
 "Gruppi",
 "Nuovo gruppo",
 "Nome del gruppo",
-"Solo fonti del gruppo «{}»."
+"Solo fonti del gruppo «{}».",
+"Volume uniforme",
+"I video bassi diventano più forti, quelli forti più bassi. Con YouTube non funziona. Anche alcuni altri siti non lo permettono, allora l’audio resta com’è."
 ],
 ja: [
 "検索",
@@ -1959,7 +1973,9 @@ ja: [
 "グループ",
 "新しいグループ",
 "グループの名前",
-"グループ「{}」のソースのみ。"
+"グループ「{}」のソースのみ。",
+"音量をそろえる",
+"音の小さい動画は大きく、大きい動画は小さくします。YouTube では使えません。ほかにも対応しないサイトがあり、その場合は元の音のままです。"
 ],
 ko: [
 "검색",
@@ -2204,7 +2220,9 @@ ko: [
 "그룹",
 "새 그룹",
 "그룹 이름",
-"“{}” 그룹의 소스만."
+"“{}” 그룹의 소스만.",
+"일정한 음량",
+"소리가 작은 동영상은 키우고 큰 동영상은 줄여요. YouTube에서는 작동하지 않아요. 다른 일부 사이트도 허용하지 않으며, 그때는 소리가 그대로예요."
 ],
 pl: [
 "Szukaj",
@@ -2449,7 +2467,9 @@ pl: [
 "Grupy",
 "Nowa grupa",
 "Nazwa grupy",
-"Tylko źródła z grupy „{}”."
+"Tylko źródła z grupy „{}”.",
+"Równa głośność",
+"Ciche filmy stają się głośniejsze, a głośne cichsze. Na YouTube to nie działa. Niektóre inne strony też na to nie pozwalają, wtedy dźwięk się nie zmienia."
 ],
 pt: [
 "Buscar",
@@ -2694,7 +2714,9 @@ pt: [
 "Grupos",
 "Novo grupo",
 "Nome do grupo",
-"Só fontes do grupo «{}»."
+"Só fontes do grupo «{}».",
+"Volume uniforme",
+"Os vídeos baixos ficam mais altos e os altos mais baixos. Com o YouTube não funciona. Alguns outros sites também não o permitem; nesse caso, o som fica como está."
 ],
 ru: [
 "Найти",
@@ -2939,7 +2961,9 @@ ru: [
 "Группы",
 "Новая группа",
 "Название группы",
-"Только источники из группы «{}»."
+"Только источники из группы «{}».",
+"Ровная громкость",
+"Тихие видео становятся громче, громкие — тише. С YouTube это не работает. Некоторые другие сайты тоже этого не позволяют, тогда звук остаётся как есть."
 ],
 tr: [
 "Ara",
@@ -3184,7 +3208,9 @@ tr: [
 "Gruplar",
 "Yeni grup",
 "Grubun adı",
-"Yalnızca “{}” grubundaki kaynaklar."
+"Yalnızca “{}” grubundaki kaynaklar.",
+"Eşit ses düzeyi",
+"Kısık videolar yükselir, yüksek sesli olanlar kısılır. YouTube’da çalışmaz. Bazı diğer siteler de izin vermez, o zaman ses olduğu gibi kalır."
 ],
 zh: [
 "搜索",
@@ -3429,6 +3455,8 @@ zh: [
 "分组",
 "新建分组",
 "分组名称",
-"仅播放分组“{}”中的来源。"
+"仅播放分组“{}”中的来源。",
+"统一音量",
+"声音小的视频会变大，声音大的会变小。对 YouTube 无效。有些其他网站也不允许，这时声音保持不变。"
 ],
 };
