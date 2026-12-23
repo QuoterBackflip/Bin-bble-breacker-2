@@ -6,7 +6,7 @@ const why = e => e instanceof Hint ? e.message : tx`Das hat nicht geklappt. Die 
 const mins = d => !d ? '' : d < 60 ? tx`${d} Sek.` : tx`${Math.round(d / 60)} Min.`;
 let cur = null, ticket = 0;
 
-const PATH = { x: '<path d="M7 7l10 10M17 7L7 17"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.500L19 7.500"/>' };
+const PATH = { dots: '<circle cx="5" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="19" cy="12" r="1.300" fill="currentColor"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.500L19 7.500"/>' };
 const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${PATH[n]}</svg>`; return t.content.firstChild; };
 document.addEventListener('click', e => { // kleines i: Erklärung auf- und zuklappen
   const b = e.target.closest('.i'); if (!b) return; const p = b.closest('[data-info]').querySelector('.info'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) rise(p);
@@ -143,10 +143,13 @@ async function step(pos) {
 }
 /* Übersprungenes zählt nicht: Für jedes weggewischte Video rückt ein neues nach. Von allein endet die Playlist nur, wenn wirklich geschaut wurde. */
 let began = 0;
+const watched = (v, m = $('screen').querySelector('video')) => { const dur = v.dur || (m && isFinite(m.duration) ? m.duration : 0); return (m ? m.currentTime : (Date.now() - began) / 1000) >= (dur ? dur / 2 : 120); };
+function enjoyed(v, d = 1) { if (v.from) { const j = junkOf(v.from.id); j.good = Math.max(0, (j.good || 0) + d); save(); } }
+setInterval(() => { if (cur && !cur.enjoyed && !$('watch').hidden && watched(cur)) { cur.enjoyed = true; enjoyed(cur); } }, 2000);
 function pass(l) {
   const v = l.items[l.pos]; if (l.fixed || !v || v.passed) return;
   const m = $('screen').querySelector('video'), at = m ? m.currentTime : (Date.now() - began) / 1000, dur = v.dur || (m && isFinite(m.duration) ? m.duration : 0), last = l.max > 0 && l.pos >= l.max - 1;
-  if (!last && at >= (dur ? dur / 2 : 120)) return;
+  if (!last && watched(v)) return;
   v.passed = true; if (l.mins) { v.lost = Math.max(0, dur - at, last ? 600 : 0); l.max = 0; l.drop = []; } else if (l.max) l.max++;
 }
 function next() {
@@ -154,7 +157,7 @@ function next() {
   if (l.pos >= 0 && !l.items[l.pos]) return step(l.pos); // sucht noch
   pass(l); return step(l.pos + 1);
 }
-const ended = () => { if (nap.end) return fallAsleep(); if (S.set.auto === 'yes') list ? step(list.pos + 1) : surprise(); };
+const ended = () => { if (cur && !cur.enjoyed) { cur.enjoyed = true; enjoyed(cur); } if (nap.end) return fallAsleep(); if (S.set.auto === 'yes') list ? step(list.pos + 1) : surprise(); };
 function finish() { list.pos = list.items.length; drawQueue(); $('screen').replaceChildren(h('div', { className: 'msg' }, tx`Playlist zu Ende.`, list.q ? h('button', { className: 'btn', onclick: () => search(list.q, list.words) }, tx`Nochmal suchen`) : null, h('button', { className: 'btn main', onclick: surprise }, tx`Überrasch mich`))); }
 function drawQueue() {
   const l = list; if (!l) return; const neu = l.items.length > (l.shown || 0); l.shown = l.items.length;
@@ -203,7 +206,7 @@ function showHint() {
 }
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) showHint(); else { hideHint(); dragEnd(false); } });
 $('full').onclick = goFull; $('skip').onclick = () => next();
-function playList(vs, i = 0) { show('zufall'); begin({ items: vs.map(({ play, ...v }) => v), pos: i - 1, max: 0, fixed: true }); }
+function playList(vs, i = 0) { show('zufall'); begin({ items: vs.map(({ play, enjoyed: _, passed: __, lost: ___, ...v }) => v), pos: i - 1, max: 0, fixed: true }); }
 async function playFrom(s) {
   show('zufall'); const t = ++ticket; cur = null; $('queue').replaceChildren(); list = null; $('title').textContent = tr(s.name); $('meta').textContent = ''; $('chain').replaceChildren(); watching(); busy(tx`Schaue rein …`);
   try { const v = await drawFrom(s); if (t === ticket) { play(v); addOffer(s); } } catch (e) { if (t === ticket) { toast(e instanceof Hint ? e.message : tx`Hier kam kein passendes Video.`); next(); } }
@@ -284,7 +287,7 @@ $('ui').value = S.set.ui; $('ui').onchange = e => { S.set.ui = e.target.value; s
 /* ---------- Gefällt mir -> Kette ---------- */
 const inList = k => !!cur && S[k].some(l => l.key === cur.key);
 function marks() { for (const [k, id, on, off] of [['likes', 'like', tx`Gemocht`, tx`Mag ich`], ['later', 'later', tx`Gespeichert`, tx`Später`]]) { const l = inList(k), b = $(id); b.disabled = !cur; b.setAttribute('aria-pressed', l); b.lastElementChild.textContent = l ? on : off; } $('trash').disabled = $('share').disabled = !cur; }
-function toggle(k) { const was = inList(k), { play: _, ended: __, ...keep } = cur; S[k] = was ? S[k].filter(l => l.key !== cur.key) : [keep, ...S[k]]; save(); marks(); return !was; }
+function toggle(k) { const was = inList(k), { play: _, ended: __, ...keep } = cur; S[k] = was ? S[k].filter(l => l.key !== cur.key) : [keep, ...S[k]]; save(); if (k === 'likes') enjoyed(cur, was ? -1 : 1); marks(); return !was; }
 const pop = e => move(e, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 300 });
 $('later').onclick = () => { pop($('later')); if (cur && toggle('later')) toast(tx`Liegt unter „Gemerkt“ für später.`); };
 $('like').onclick = async () => {
@@ -308,14 +311,26 @@ const thumb = u => u ? h('img', { src: u, alt: '', loading: 'lazy', onerror: e =
 const card = s => h('div', { className: 'item' }, thumb(s.poster), h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, s.name), h('small', {}, s.sample || s.note)), addBtn(s));
 
 /* ---------- Quellen ---------- */
+function more(b, s) { // eigene Quelle: teilen, vorschlagen, entfernen
+  const item = b.closest('.item'), open = item.nextElementSibling; if (open && open.className === 'sub2') { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+  b.setAttribute('aria-expanded', 'true');
+  item.after(h('div', { className: 'sub2' },
+    ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'btn', onclick: () => shareSource(s) }, tx`Teilen`), h('button', { className: 'btn', onclick: () => writeMail('Quelle vorschlagen / Suggest a source', `${tr(s.name)}\n${s.url}`) }, tx`Für alle vorschlagen`)]),
+    h('button', { className: 'btn', onclick: () => { S.sources = S.sources.filter(x => x !== s); save(); retune(); drawSources(); } }, tx`Entfernen`)));
+}
+async function shareSource(s) {
+  const text = `${tr(s.name)}\n${s.url}\n\n${tx`Teile diesen Link an Bubble-Breaker, dann hast du die Quelle auch.`}`;
+  if (port) return port.postMessage(JSON.stringify({ text }));
+  try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast(s.url); } } catch {}
+}
 function drawSources() {
   const row = s => h('div', { className: 'item' },
-    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, luck(s) < 1 ? tx`Oft Müll, kommt seltener` : tr(s.note || ''))),
-    s.preset ? null : h('button', { className: 'ib', 'aria-label': tx`${tr(s.name)} entfernen`, onclick: () => { S.sources = S.sources.filter(x => x !== s); save(); retune(); drawSources(); } }, icon('x')),
+    h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, luck(s) < 1 ? tx`Oft Müll, kommt seltener` : luck(s) >= 1.3 ? tx`Schaust du gern, kommt öfter` : tr(s.note || ''))),
+    s.preset ? null : h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${tr(s.name)}`, 'aria-expanded': 'false', onclick: e => more(e.currentTarget, s) }, icon('dots')),
     h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
   const own = S.sources.filter(s => !s.preset), pre = S.sources.filter(s => s.preset);
   const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, s.note)), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers();
-  $('mine').replaceChildren(...(own.length ? [h('h2', {}, tx`Von dir`), ...own.map(row)] : []), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []), h('h2', {}, tx`Von Anfang an dabei`), ...pre.map(row));
+  $('mine').replaceChildren(...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []), h('h2', {}, tx`Von Anfang an dabei`), ...pre.map(row));
 }
 async function addLink(text) {
   const n = $('addnote'); n.className = 'note'; n.textContent = tx`Schaue mir den Link an …`;
@@ -362,7 +377,8 @@ function drawSaved() {
   $('saved').replaceChildren(...part('later', tx`Später ansehen`, tx`Noch nichts gespeichert.`), ...part('likes', tx`Gefällt mir`, tx`Noch nichts dabei.`));
 }
 const SUPPORT = 'tibetania5@gmail.com'; let version = '';
-$('mail').onclick = () => { location.href = `mailto:${SUPPORT}?subject=${enc(`Bubble-Breaker ${version}`.trim())}&body=${enc('\n\n---\n' + navigator.userAgent + '\n' + LANG)}`; };
+function writeMail(what, text) { location.href = `mailto:${SUPPORT}?subject=${enc(`Bubble-Breaker ${version} ${what}`.replace(/ +/g, ' ').trim())}&body=${enc(text)}`; }
+$('mail').onclick = () => writeMail('', '\n\n---\n' + navigator.userAgent + '\n' + LANG);
 $('privacy').onclick = () => window.open('https://github.com/QuoterBackflip/Bin-bble-breacker-2/blob/main/DATENSCHUTZ.md' + (LANG === 'de' ? '' : '#privacy-policy-for-bubble-breaker'), '_blank', 'noopener');
 /* von der Android-Hülle aufgerufen */
 window.BB = {

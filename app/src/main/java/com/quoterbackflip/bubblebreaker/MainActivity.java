@@ -180,6 +180,7 @@ public class MainActivity extends Activity {
             if (o.has("update")) { startUpdate(false); return; }
             if (o.has("keyboard")) { getSystemService(InputMethodManager.class).showSoftInput(web, 0); return; }
             if (o.has("tip")) { support.buy(o.getString("tip")); return; }
+            if (!o.has("image")) { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, o.getString("text")), null)); return; }
             byte[] jpg = Base64.decode(o.getString("image"), Base64.DEFAULT);
             try (FileOutputStream out = new FileOutputStream(CardProvider.file(this))) { out.write(jpg); }
             Uri uri = CardProvider.uri(this);

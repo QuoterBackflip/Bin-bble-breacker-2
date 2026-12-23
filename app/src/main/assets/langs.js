@@ -207,7 +207,14 @@ const MORE_KEYS = [
 "Wisch nach oben für das nächste Video, nach unten für das vorige.",
 "Wisch am Rand nach oben für das nächste Video, nach unten für das vorige.",
 "Videos, die du überspringst, zählen nicht mit. Dafür kommt automatisch ein neues nach.",
-"Vorschläge"
+"Vorschläge",
+"Nur bei dir gespeichert, niemand sonst sieht sie.",
+"Für alle vorschlagen",
+"Entfernen",
+"Schaust du gern, kommt öfter",
+"Teile diesen Link an Bubble-Breaker, dann hast du die Quelle auch.",
+"Mehr zu {}",
+"Was du gern schaust, kommt etwas öfter. Was oft im Müll landet, kommt seltener. Wegwischen zählt nicht."
 ];
 const MORE = {
 ar: [
@@ -417,7 +424,14 @@ ar: [
 "اسحب لأعلى للفيديو التالي، ولأسفل للفيديو السابق.",
 "اسحب عند الحافة لأعلى للفيديو التالي، ولأسفل للفيديو السابق.",
 "الفيديوهات التي تتخطاها لا تُحسب، ويُضاف فيديو جديد بدلًا منها تلقائيًا.",
-"اقتراحات"
+"اقتراحات",
+"محفوظة على جهازك فقط، ولا يراها أحد غيرك.",
+"اقترح للجميع",
+"إزالة",
+"تحب مشاهدته، يظهر أكثر",
+"شارك هذا الرابط مع Bubble-Breaker لتحصل على المصدر أيضًا.",
+"المزيد عن {}",
+"ما تحب مشاهدته يظهر أكثر قليلًا، وما ينتهي كثيرًا في المهملات يظهر أقل. التمرير لا يُحسب."
 ],
 es: [
 "Buscar",
@@ -626,7 +640,14 @@ es: [
 "Desliza hacia arriba para el siguiente vídeo y hacia abajo para el anterior.",
 "Desliza por el borde hacia arriba para el siguiente vídeo y hacia abajo para el anterior.",
 "Los vídeos que saltas no cuentan. En su lugar se añade uno nuevo automáticamente.",
-"Sugerencias"
+"Sugerencias",
+"Guardadas solo en tu dispositivo, nadie más las ve.",
+"Sugerir para todos",
+"Quitar",
+"Te gusta verlo, aparece más",
+"Comparte este enlace con Bubble-Breaker y tendrás también la fuente.",
+"Más sobre {}",
+"Lo que te gusta ver aparece un poco más. Lo que acaba a menudo en la basura aparece menos. Deslizar para pasar no cuenta."
 ],
 fr: [
 "Chercher",
@@ -835,7 +856,14 @@ fr: [
 "Balaie vers le haut pour la vidéo suivante, vers le bas pour la précédente.",
 "Balaie le bord vers le haut pour la vidéo suivante, vers le bas pour la précédente.",
 "Les vidéos que tu passes ne comptent pas. Une nouvelle est ajoutée automatiquement à la place.",
-"Suggestions"
+"Suggestions",
+"Enregistrées uniquement chez toi, personne d’autre ne les voit.",
+"Proposer à tous",
+"Supprimer",
+"Tu aimes regarder, plus fréquent",
+"Partage ce lien avec Bubble-Breaker pour avoir cette source aussi.",
+"Plus sur {}",
+"Ce que tu aimes regarder revient un peu plus souvent. Ce qui finit souvent à la corbeille revient moins. Balayer ne compte pas."
 ],
 hi: [
 "खोजें",
@@ -1044,7 +1072,14 @@ hi: [
 "अगले वीडियो के लिए ऊपर और पिछले के लिए नीचे स्वाइप करें।",
 "अगले वीडियो के लिए किनारे पर ऊपर और पिछले के लिए नीचे स्वाइप करें।",
 "जो वीडियो आप छोड़ते हैं, वे नहीं गिने जाते। उनकी जगह अपने आप नया वीडियो जुड़ जाता है।",
-"सुझाव"
+"सुझाव",
+"सिर्फ़ आपके डिवाइस पर सेव है, कोई और नहीं देख सकता।",
+"सबके लिए सुझाएँ",
+"हटाएँ",
+"आपको पसंद है, ज़्यादा दिखेगा",
+"यह लिंक Bubble-Breaker के साथ शेयर करें, तो यह स्रोत आपके पास भी होगा।",
+"{} के बारे में और",
+"जो आप पसंद से देखते हैं, वह थोड़ा ज़्यादा आता है। जो अक्सर कूड़े में जाता है, वह कम आता है। स्वाइप करके हटाना नहीं गिना जाता।"
 ],
 id: [
 "Cari",
@@ -1253,7 +1288,14 @@ id: [
 "Geser ke atas untuk video berikutnya, ke bawah untuk video sebelumnya.",
 "Geser di tepi ke atas untuk video berikutnya, ke bawah untuk video sebelumnya.",
 "Video yang kamu lewati tidak dihitung. Video baru otomatis ditambahkan sebagai gantinya.",
-"Saran"
+"Saran",
+"Hanya tersimpan di perangkatmu, tidak ada orang lain yang melihatnya.",
+"Sarankan untuk semua",
+"Hapus",
+"Kamu suka menontonnya, lebih sering",
+"Bagikan tautan ini ke Bubble-Breaker agar kamu juga punya sumbernya.",
+"Lainnya tentang {}",
+"Yang kamu suka tonton muncul sedikit lebih sering. Yang sering masuk sampah muncul lebih jarang. Menggeser tidak dihitung."
 ],
 it: [
 "Cerca",
@@ -1462,7 +1504,14 @@ it: [
 "Scorri verso l’alto per il video successivo, verso il basso per il precedente.",
 "Scorri sul bordo verso l’alto per il video successivo, verso il basso per il precedente.",
 "I video che salti non contano. Al loro posto ne viene aggiunto uno nuovo automaticamente.",
-"Suggerimenti"
+"Suggerimenti",
+"Salvate solo sul tuo dispositivo, nessun altro le vede.",
+"Suggerisci a tutti",
+"Rimuovi",
+"Lo guardi volentieri, appare di più",
+"Condividi questo link con Bubble-Breaker per avere anche tu la fonte.",
+"Altro su {}",
+"Ciò che guardi volentieri appare un po’ più spesso. Ciò che finisce spesso nel cestino appare meno. Scorrere via non conta."
 ],
 ja: [
 "検索",
@@ -1671,7 +1720,14 @@ ja: [
 "上にスワイプで次の動画、下にスワイプで前の動画。",
 "端を上にスワイプで次の動画、下にスワイプで前の動画。",
 "スキップした動画は数に入りません。代わりに新しい動画が自動で追加されます。",
-"おすすめ"
+"おすすめ",
+"この端末だけに保存され、ほかの人には見えません。",
+"みんなにおすすめする",
+"削除",
+"よく見るので多めに表示",
+"このリンクを Bubble-Breaker に共有すると、このソースを追加できます。",
+"{} のメニュー",
+"よく見るものは少し多く、よくゴミ箱に入れるものは少なく表示されます。スワイプで飛ばしても影響しません。"
 ],
 ko: [
 "검색",
@@ -1880,7 +1936,14 @@ ko: [
 "위로 밀면 다음 동영상, 아래로 밀면 이전 동영상이에요.",
 "가장자리에서 위로 밀면 다음 동영상, 아래로 밀면 이전 동영상이에요.",
 "건너뛴 동영상은 세지 않아요. 대신 새 동영상이 자동으로 추가돼요.",
-"추천"
+"추천",
+"내 기기에만 저장되며 다른 사람은 볼 수 없어요.",
+"모두에게 추천",
+"삭제",
+"즐겨 봄, 더 자주 나와요",
+"이 링크를 Bubble-Breaker로 공유하면 이 소스를 추가할 수 있어요.",
+"{} 더보기",
+"즐겨 보는 소스는 조금 더 자주 나오고, 자주 버리는 소스는 덜 나와요. 밀어서 넘기는 것은 세지 않아요."
 ],
 pl: [
 "Szukaj",
@@ -2089,7 +2152,14 @@ pl: [
 "Przesuń w górę, aby zobaczyć następny film, w dół – poprzedni.",
 "Przesuń przy krawędzi w górę, aby zobaczyć następny film, w dół – poprzedni.",
 "Pominięte filmy się nie liczą. Zamiast nich automatycznie dodawany jest nowy.",
-"Propozycje"
+"Propozycje",
+"Zapisane tylko u ciebie, nikt inny ich nie widzi.",
+"Zaproponuj wszystkim",
+"Usuń",
+"Lubisz to oglądać, częściej",
+"Udostępnij ten link aplikacji Bubble-Breaker, a też będziesz mieć to źródło.",
+"Więcej o {}",
+"To, co lubisz oglądać, pojawia się trochę częściej. To, co często trafia do kosza, rzadziej. Przesunięcie dalej się nie liczy."
 ],
 pt: [
 "Buscar",
@@ -2298,7 +2368,14 @@ pt: [
 "Desliza para cima para o próximo vídeo, para baixo para o anterior.",
 "Desliza na margem para cima para o próximo vídeo, para baixo para o anterior.",
 "Os vídeos que saltas não contam. Em vez deles, entra um novo automaticamente.",
-"Sugestões"
+"Sugestões",
+"Guardadas só no teu dispositivo, mais ninguém as vê.",
+"Sugerir a todos",
+"Remover",
+"Gostas de ver, aparece mais",
+"Partilha este link com o Bubble-Breaker para teres também a fonte.",
+"Mais sobre {}",
+"O que gostas de ver aparece um pouco mais. O que vai muitas vezes para o lixo aparece menos. Deslizar para passar não conta."
 ],
 ru: [
 "Найти",
@@ -2507,7 +2584,14 @@ ru: [
 "Смахни вверх для следующего видео, вниз — для предыдущего.",
 "Смахни у края вверх для следующего видео, вниз — для предыдущего.",
 "Пропущенные видео не считаются. Вместо них автоматически добавляется новое.",
-"Предложения"
+"Предложения",
+"Хранятся только у тебя, больше никто их не видит.",
+"Предложить всем",
+"Удалить",
+"Любишь смотреть, чаще",
+"Отправь эту ссылку в Bubble-Breaker, и источник будет и у тебя.",
+"Подробнее: {}",
+"То, что ты любишь смотреть, появляется чуть чаще. То, что часто попадает в корзину, — реже. Пролистывание не считается."
 ],
 tr: [
 "Ara",
@@ -2716,7 +2800,14 @@ tr: [
 "Sonraki video için yukarı, önceki için aşağı kaydır.",
 "Sonraki video için kenarda yukarı, önceki için aşağı kaydır.",
 "Atladığın videolar sayılmaz. Yerine otomatik olarak yenisi eklenir.",
-"Öneriler"
+"Öneriler",
+"Yalnızca cihazında kayıtlı, başka kimse görmez.",
+"Herkese öner",
+"Kaldır",
+"Severek izliyorsun, daha sık",
+"Bu bağlantıyı Bubble-Breaker ile paylaş, kaynak sende de olsun.",
+"{} hakkında daha fazla",
+"Severek izlediklerin biraz daha sık gelir. Sık sık çöpe gidenler daha az gelir. Kaydırıp geçmek sayılmaz."
 ],
 zh: [
 "搜索",
@@ -2925,6 +3016,13 @@ zh: [
 "向上滑动看下一个视频，向下滑动看上一个。",
 "在边缘向上滑动看下一个视频，向下滑动看上一个。",
 "跳过的视频不计入数量，会自动补上新的视频。",
-"推荐来源"
+"推荐来源",
+"仅保存在你的设备上，其他人看不到。",
+"推荐给所有人",
+"移除",
+"你喜欢看，出现更多",
+"把此链接分享给 Bubble-Breaker，你也能添加这个来源。",
+"{} 的更多选项",
+"你喜欢看的内容会稍多出现，经常被丢弃的会减少。滑走不计入。"
 ],
 };

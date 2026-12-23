@@ -247,8 +247,9 @@ async function resolve(v) {
 }
 
 /* ---------- Müll: weg für immer; liefert eine Quelle oft Müll, kommt sie seltener ---------- */
-const junkOf = id => S.junk[id] ||= { n: 0, bad: 0 }; // n = gespielt, bad = Müll
-const luck = s => { const j = S.junk[sid(s)]; return !j || j.bad < 3 ? 1 : Math.max(.15, 1 - 1.5 * j.bad / Math.max(j.n, j.bad)); };
+const junkOf = id => S.junk[id] ||= { n: 0, bad: 0 }; // n = gespielt, bad = Müll, good = gern geschaut (mindestens halb gesehen oder „Mag ich“). Wegwischen zählt nicht.
+// Lieblinge kommen höchstens 1,6-mal so oft, sonst würde aus der Wundertüte wieder eine Blase.
+const luck = s => { const j = S.junk[sid(s)]; if (!j) return 1; const g = j.good || 0; return j.bad < 3 ? 1 + .6 * g / (g + 5) : Math.max(.15, 1 - 1.5 * j.bad / Math.max(j.n, j.bad)); };
 const chanId = v => v.channel ? 'k:' + sid(v.channel) : '';
 const isTrash = v => banned(v) || S.trash.includes(v.key) || !!v.channel && !S.sources.some(s => sid(s) === sid(v.channel)) && (S.junk[chanId(v)] || {}).bad >= 2; // zweimal Müll vom selben fremden Kanal: Kanal bleibt draußen
 function markTrash(v, on = true) {
@@ -384,7 +385,9 @@ async function fromLink(text) {
   const h = u.hostname.replace(/^(www|m)\./, ''), p = u.pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch { return x; } });
   if (/^(youtube\.com|youtu\.be|music\.youtube\.com)$/.test(h)) return ytSource(u);
   if (/(^|\.)(tiktok|instagram|facebook|twitch|kick|netflix|vimeo|dailymotion|x|twitter)\.(com|tv)$/.test(h)) throw new Hint(tx`Videos von ${h} kann die App nicht abspielen. Nimm einen Link von einer der Seiten hier drunter.`);
+  const same = LISTED.offer.find(s => s.url.replace(/\/$/, '') === u.href.replace(/\/$/, '')); if (same) { const { lang, ...s } = same; return { ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }; }
   if (h === 'archive.org') {
+    const by = p[0] === 'search' && (u.searchParams.get('query') || '').match(/^creator:"([^"]+)"$/); if (by) return iaChan(by[1]);
     if (!/^(details|download|embed)$/.test(p[0]) || !p[1] || p[1][0] === '@') throw new Hint(tx`Nimm bei archive.org den Link zu einer Sammlung oder einem Video.`);
     const d = (await get('https://archive.org/metadata/' + enc(p[1]))).metadata; if (!d) throw new Hint(tx`Das gibt es bei archive.org nicht.`);
     const col = (id, name) => ({ kind: 'archive', ref: 'collection:' + id, name, note: 'archive.org', url: 'https://archive.org/details/' + id });

@@ -18,7 +18,7 @@ E-Mail: tibetania5@gmail.com
 
 ## Was auf deinem Handy gespeichert wird
 
-Nur lokal in der App: deine Quellen und Einstellungen, gemerkte und gelikte Videos (Titel und Link), eine Liste schon gezeigter Videos, die Themen, die du geschaut hast, und aussortierte Videos.
+Nur lokal in der App: deine Quellen und Einstellungen, gemerkte und gelikte Videos (Titel und Link), eine Liste schon gezeigter Videos, die Themen, die du geschaut hast, wie gern du eine Quelle schaust, und aussortierte Videos. Eigene Quellen bleiben auf deinem Handy, außer du teilst sie oder schlägst sie uns per E-Mail vor.
 
 Du löschst alles, indem du in Android die App-Daten löschst oder die App entfernst. Ist die Android-Sicherung auf deinem Handy eingeschaltet, kann Google eine Kopie dieser App-Daten in deinem eigenen Google-Konto ablegen. Das steuerst du in den Android-Einstellungen.
 
@@ -80,7 +80,7 @@ Email: tibetania5@gmail.com
 
 ## What is stored on your phone
 
-Only locally, in the app: your sources and settings, saved and liked videos (title and link), a list of videos already shown, the topics you watched, and videos you threw out.
+Only locally, in the app: your sources and settings, saved and liked videos (title and link), a list of videos already shown, the topics you watched, how much you like a source, and videos you threw out. Your own sources stay on your phone unless you share them or suggest them to us by email.
 
 You delete everything by clearing the app data in Android or uninstalling the app. If Android backup is turned on, Google may keep a copy of this app data in your own Google account. You control this in Android settings.
 
