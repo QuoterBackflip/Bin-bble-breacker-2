@@ -59,7 +59,7 @@ const PRESETS = [
   { kind: 'archive', ref: 'collection:computerchronicles', q: 'downloads:[3000 TO 99999999]', name: 'Computer Chronicles', note: 'Computer-Fernsehen der 80er und 90er', url: 'https://archive.org/details/computerchronicles', w: .5, on: true },
   { kind: 'ptinst', ref: 'video.blender.org', name: 'Blender Video', note: 'Animationsfilme und Making-ofs', url: 'https://video.blender.org', min: 100, w: .5, on: true },
   { kind: 'nasa', ref: '', name: 'NASA', note: 'Raumfahrt', url: 'https://images.nasa.gov', on: true },
-  { kind: 'sepia', ref: '', name: 'PeerTube-Netz', note: 'Unabhängige Videoseiten weltweit', min: 100, w: .35, on: true },
+  { kind: 'sepia', ref: '', name: 'PeerTube-Netz', note: 'Unabhängige Videoseiten weltweit', min: 100, w: .35, on: false }, // auch raubkopierte Filme dabei, deshalb nicht von allein an und nur mit freier Lizenz
   { kind: 'ccc', ref: '', name: 'Chaos Computer Club', note: 'Vorträge, media.ccc.de', url: 'https://media.ccc.de', on: false },
   { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false },
   { kind: 'archive', ref: 'collection:FedFlix', name: 'FedFlix', note: 'Filme aus US-Behörden, archive.org', url: 'https://archive.org/details/FedFlix', on: false } // enthält auch Kriegs- und KZ-Aufnahmen, deshalb nicht von allein an
@@ -80,7 +80,7 @@ async function refreshList() {
 }
 const said = x => typeof x === 'string' ? tr(x) : x ? x[LANG] || x.en || x.de : '';
 const inGroup = s => !S.set.group || arr(s.groups).includes(S.set.group);
-const offers = () => LISTED.offer.filter(s => (!s.lang || arr(s.lang).includes(LANG)) && !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s)).map(({ lang, ...s }) => ({ ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }));
+const offers = () => LISTED.offer.filter(s => (!s.lang || arr(s.lang).some(x => x === LANG || x === S.set.lang)) && !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s)).sort((a, b) => !!b.lang - !!a.lang).map(({ lang, ...s }) => ({ ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }));
 // Gesperrt wird ein Video („ia:kennung“), eine ganze Seite („host:beispiel.org“) oder eine Quelle bzw. ein Kanal („ptchan|seite/kanal“).
 const bannedSrc = s => LISTED.ban.has(sid(s)) || /^pt/.test(s.kind) && bannedHost(s.ref.split('/')[0]);
 // „host:*.beispiel.org“ sperrt alle Seiten darunter.
@@ -92,7 +92,7 @@ const save = () => { DB.set('sources', S.sources); DB.set('likes', S.likes); DB.
   for (const p of PRESETS) if (!had.has(sid(p)) && !S.sources.some(x => sid(x) === sid(p))) S.sources.push({ ...p, preset: true });
   DB.set('presets', PRESETS.map(sid));
   S.sources = S.sources.map(s => { const p = s.preset && PRESETS.find(p => sid(p) === sid(s)); return p ? { ...p, preset: true, on: s.on, ...(s.groups ? { groups: s.groups } : {}) } : s; }); // Filter und Texte immer vom neuesten Stand
-  if (DB.get('presetsV', 1) < 2) { for (const s of S.sources) if (s.preset && s.ref === 'collection:FedFlix') s.on = false; DB.set('presetsV', 2); DB.set('sources', S.sources); } }
+  if (DB.get('presetsV', 1) < 3) { for (const s of S.sources) if (s.preset && (s.ref === 'collection:FedFlix' || s.kind === 'sepia')) s.on = false; DB.set('presetsV', 3); DB.set('sources', S.sources); } }
 S.sources = S.sources.filter(s => !(s.preset && s.ref.startsWith('collection:opensource_movies'))); // keine Startquelle mehr, steht jetzt unter „Vorschläge“
 if (S.set.lang !== 'deen' && !SPEECH[S.set.lang]) S.set.lang = 'all';
 try { localStorage.removeItem('bb.aikey'); localStorage.removeItem('bb.ai'); localStorage.removeItem('bb.ytkey'); } catch {} // Schlüssel früherer Versionen löschen
@@ -129,7 +129,7 @@ const HOST = /^[a-z0-9.-]+\.[a-z]{2,}$/i;
 function ptItem(v, host) {
   const ch = v.channel || {}, h = ch.host || (v.account || {}).host || host;
   if (!HOST.test(h) || !v.uuid || v.isLive || v.nsfw) return null;
-  return { key: 'pt:' + v.uuid, kind: 'pt', host: h, id: v.uuid, title: plain(v.name), by: plain(ch.displayName || ch.name), dur: +v.duration || 0, tags: arr(v.tags), cat: (v.category || {}).label, views: v.views, year: yearOf(v.originallyPublishedAt || v.publishedAt), page: `https://${h}/w/${v.uuid}`,
+  return { key: 'pt:' + v.uuid, kind: 'pt', host: h, id: v.uuid, title: plain(v.name), by: plain(ch.displayName || ch.name), dur: +v.duration || 0, tags: arr(v.tags), cat: (v.category || {}).label, views: v.views, free: (v.licence || {}).id >= 1 && v.licence.id <= 7, year: yearOf(v.originallyPublishedAt || v.publishedAt), page: `https://${h}/w/${v.uuid}`,
     poster: https(v.thumbnailUrl) || (v.thumbnailPath ? `https://${host || h}${v.thumbnailPath}` : ''),
     channel: ch.name ? { kind: 'ptchan', ref: h + '/' + ch.name, name: plain(ch.displayName || ch.name), note: h, url: `https://${h}/c/${ch.name}` } : null };
 }
@@ -143,7 +143,7 @@ const sepia = (q, start, count, sort = '') => get(`https://sepiasearch.org/api/v
 // Müllfilter für die mitgelieferten Quellen. Was jemand selbst hinzufügt, bleibt ungefiltert.
 const minViews = s => s.kind === 'sepia' && spoken() && !spoken().includes('en') ? 20 : s.min || 0; // kleinere Sprachen haben weniger Zuschauer
 const DULL = /^\W*(test|essai|prueba|prova|untitled|unnamed|ohne titel|sans titre)(\W|\d|$)|^(img|vid|dsc|mov|mvi|pxl|gopr|video)?[\s_-]*\d[\d\s_.-]*(\.\w{2,4})?$|\b(home movie|outtakes?|stock (footage|scenes?|shots?)|livestream test)\b/i;
-const poor = (v, s) => !!s.preset && (DULL.test(v.title) || v.views != null && v.views < minViews(s) || S.set.len === 'all' && v.dur > 0 && v.dur < 45);
+const poor = (v, s) => !!s.preset && (s.kind === 'sepia' && !v.free || DULL.test(v.title) || v.views != null && v.views < minViews(s) || S.set.len === 'all' && v.dur > 0 && v.dur < 45);
 function mixed(l, n = 3) { const m = new Map(); return shuffle(l).filter(v => { const k = v.channel ? sid(v.channel) : v.key, c = (m.get(k) || 0) + 1; m.set(k, c); return c <= n; }); } // höchstens n vom selben Kanal, damit keine Serie alles füllt
 /* Liste nach Aufrufen sortiert: zufällig hineingreifen, aber nur so tief, wie genug Leute zugeschaut haben. Die Tiefe merkt sich cache[k]. */
 async function popular(load, cache, k, min, item, ok) {

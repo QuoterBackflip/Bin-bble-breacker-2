@@ -4,6 +4,188 @@ const BUILTIN = {
  "stand": "2026-12-23",
  "vorschlaege": [
   {
+   "kind": "youtube",
+   "ref": "UCHpFyLQgg4h9VZuFyby7RbQ",
+   "name": "サイエンスチャンネル（JST）",
+   "url": "https://www.youtube.com/channel/UCHpFyLQgg4h9VZuFyby7RbQ",
+   "lang": [
+    "ja"
+   ],
+   "note": {
+    "ja": "科学と技術、YouTube",
+    "en": "科学と技術、YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCFCtZJTuJhE18k8IXwmXTYQ",
+   "name": "EBS 다큐",
+   "url": "https://www.youtube.com/channel/UCFCtZJTuJhE18k8IXwmXTYQ",
+   "lang": [
+    "ko"
+   ],
+   "note": {
+    "ko": "다큐멘터리, YouTube",
+    "en": "다큐멘터리, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCiNrmbGfxRnzVVqg4a9banQ",
+   "name": "公共電視-我們的島",
+   "url": "https://www.youtube.com/channel/UCiNrmbGfxRnzVVqg4a9banQ",
+   "lang": [
+    "zh"
+   ],
+   "note": {
+    "zh": "環境紀錄報導，YouTube",
+    "en": "環境紀錄報導，YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCc7pPNFBvIhI4iV7m8plJuA",
+   "name": "DW हिन्दी",
+   "url": "https://www.youtube.com/channel/UCc7pPNFBvIhI4iV7m8plJuA",
+   "lang": [
+    "hi"
+   ],
+   "note": {
+    "hi": "विज्ञान और तकनीक, YouTube",
+    "en": "विज्ञान और तकनीक, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCjr8T3-OrM9-DF_sCTuk0iA",
+   "name": "DW Indonesia",
+   "url": "https://www.youtube.com/channel/UCjr8T3-OrM9-DF_sCTuk0iA",
+   "lang": [
+    "id"
+   ],
+   "note": {
+    "id": "Sains, teknologi, dan lingkungan, YouTube",
+    "en": "Sains, teknologi, dan lingkungan, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UC0LSnqrwqtMwl2YwfUpO66g",
+   "name": "الجزيرة الوثائقية",
+   "url": "https://www.youtube.com/channel/UC0LSnqrwqtMwl2YwfUpO66g",
+   "lang": [
+    "ar"
+   ],
+   "note": {
+    "ar": "أفلام وثائقية، YouTube",
+    "en": "أفلام وثائقية، YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCVgvnGSFU41kIhEc09aztEg",
+   "name": "Arzamas",
+   "url": "https://www.youtube.com/channel/UCVgvnGSFU41kIhEc09aztEg",
+   "lang": [
+    "ru"
+   ],
+   "note": {
+    "ru": "История и культура, YouTube",
+    "en": "История и культура, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCdVBWUBCuREx1Q2Ikw9R8Mw",
+   "name": "TRT Belgesel",
+   "url": "https://www.youtube.com/channel/UCdVBWUBCuREx1Q2Ikw9R8Mw",
+   "lang": [
+    "tr"
+   ],
+   "note": {
+    "tr": "Belgeseller, YouTube",
+    "en": "Belgeseller, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCuaSMQWO4ZG4EMSXRL0fldA",
+   "name": "Centrum Nauki Kopernik",
+   "url": "https://www.youtube.com/channel/UCuaSMQWO4ZG4EMSXRL0fldA",
+   "lang": [
+    "pl"
+   ],
+   "note": {
+    "pl": "Nauka, YouTube",
+    "en": "Nauka, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCx7EWheHmjCW3vX8K2d09vg",
+   "name": "Geopop",
+   "url": "https://www.youtube.com/channel/UCx7EWheHmjCW3vX8K2d09vg",
+   "lang": [
+    "it"
+   ],
+   "note": {
+    "it": "Scienza e società, YouTube",
+    "en": "Scienza e società, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCkJ8uPxz6UvoI6ihgQJZnww",
+   "name": "DW Brasil",
+   "url": "https://www.youtube.com/channel/UCkJ8uPxz6UvoI6ihgQJZnww",
+   "lang": [
+    "pt"
+   ],
+   "note": {
+    "pt": "Jornalismo e reportagens, YouTube",
+    "en": "Jornalismo e reportagens, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCQ1GpKa15ulyoQuxz7H4rng",
+   "name": "DW Documental",
+   "url": "https://www.youtube.com/channel/UCQ1GpKa15ulyoQuxz7H4rng",
+   "lang": [
+    "es"
+   ],
+   "note": {
+    "es": "Documentales, YouTube",
+    "en": "Documentales, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCwI-JbGNsojunnHbFAc0M4Q",
+   "name": "ARTE",
+   "url": "https://www.youtube.com/channel/UCwI-JbGNsojunnHbFAc0M4Q",
+   "lang": [
+    "fr"
+   ],
+   "note": {
+    "fr": "Documentaires et culture, YouTube",
+    "en": "Documentaires et culture, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCLLibJTCy3sXjHLVaDimnpQ",
+   "name": "ARTE",
+   "url": "https://www.youtube.com/channel/UCLLibJTCy3sXjHLVaDimnpQ",
+   "lang": [
+    "de"
+   ],
+   "note": {
+    "de": "Dokus und Wissen, YouTube",
+    "en": "Dokus und Wissen, YouTube"
+   }
+  },
+  {
    "kind": "archive",
    "ref": "collection:universal_newsreels",
    "name": "Universal Newsreels",
@@ -187,6 +369,11 @@ const BUILTIN = {
   "host:tube-numerique-educatif.apps.education.fr",
   "host:tube-langues-vivantes.apps.education.fr",
   "host:tube-action-educative.apps.education.fr",
-  "host:peertube.lyceeconnecte.fr"
+  "host:peertube.lyceeconnecte.fr",
+  "host:www.pony.tube",
+  "ptchan|peertube.uno/cinema_channel",
+  "ptchan|peertube.uno/sicurezza_informatica",
+  "ptchan|peertube.uno/socialnetwork_channel",
+  "ptchan|peertube.uno/fibonacci_fucina"
  ]
 };
