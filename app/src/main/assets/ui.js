@@ -431,7 +431,7 @@ function drawSources() {
     h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
   // Hinzugefügte Vorschläge gehören in die normale Liste; „Von dir“ ist nur, was per Link oder über „Entdecken“ dazukam. Eingeschaltete zuerst.
   const known = s => s.preset || s.found || LISTED.offer.some(o => sid(o) === sid(s)), own = S.sources.filter(s => !known(s)), pre = S.sources.filter(known).sort((a, b) => !!b.on - !!a.on || !!b.preset - !!a.preset);
-  const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, s.note)), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers(), found = finds();
+  const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, said(s.note))), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers(), found = finds();
   $('mine').replaceChildren(...(found.length ? [h('h2', { id: 'found' }, tx`Automatisch gefunden`), ...found.map(idea)] : []), ...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
 }
 async function addLink(text) {
@@ -445,8 +445,11 @@ $('url').addEventListener('paste', e => { // ganze Nachricht eingefügt: Playlis
 });
 $('auto2').onclick = async () => { // Quellen automatisch suchen
   const b = $('auto2'), n = $('addnote'); b.disabled = true; n.className = 'note'; n.textContent = tx`Suche etwas Neues …`;
-  try { const r = await scout(true); n.className = r === null ? 'note bad' : 'note'; n.textContent = r === null ? (navigator.onLine ? tx`Die Suche ist gerade nicht erreichbar.` : tx`Kein Internet.`) : r ? '' : tx`Diesmal nichts Neues gefunden. Tippe nochmal, dann kommen andere Themen dran.`;
-    if (r) { drawSources(); const l = $('found'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  try { const r = await scout(true), bad = r === null, add = (r || []).filter(s => s.trust && !has(s));
+    if (add.length) { S.sources.push(...add.map(s => ({ ...s, on: true }))); save(); retune(); }
+    n.className = bad ? 'note bad' : 'note';
+    n.textContent = bad ? (navigator.onLine ? tx`Die Suche ist gerade nicht erreichbar.` : tx`Kein Internet.`) : add.length ? add.map(s => tx`${s.name} ist jetzt eine Quelle.`).join(' ') : r.length ? '' : tx`Diesmal nichts Neues gefunden. Tippe nochmal, dann kommen andere Themen dran.`;
+    if (!bad && r.length) drawSources();
   } finally { b.disabled = false; b.focus({ preventScroll: true }); }
 };
 $('add').onsubmit = e => { e.preventDefault(); if ($('url').value.trim()) addLink($('url').value); };
@@ -507,4 +510,4 @@ window.BB = {
 drawPlus();
 drawBox();
 setTimeout(() => refreshList().then(() => { if (tab === 'quellen') drawSources(); }).catch(() => {}), 2500);
-setTimeout(() => scout().then(neu => { if (neu && tab === 'quellen') drawSources(); }).catch(() => {}), 15000); // erst, wenn das erste Video läuft
+setTimeout(() => scout().then(neu => { if (neu && neu.length && tab === 'quellen') drawSources(); }).catch(() => {}), 15000); // erst, wenn das erste Video läuft

@@ -59,6 +59,7 @@ const PRESETS = [
   { kind: 'archive', ref: 'collection:computerchronicles', q: 'downloads:[3000 TO 99999999]', name: 'Computer Chronicles', note: 'Computer-Fernsehen der 80er und 90er', url: 'https://archive.org/details/computerchronicles', w: .5, on: true },
   { kind: 'ptinst', ref: 'video.blender.org', name: 'Blender Video', note: 'Animationsfilme und Making-ofs', url: 'https://video.blender.org', min: 100, w: .5, on: true },
   { kind: 'nasa', ref: '', name: 'NASA', note: 'Raumfahrt', url: 'https://images.nasa.gov', on: true },
+  { kind: 'loc', ref: '', name: 'Library of Congress', note: {"de": "Historische Filme und Vorträge", "en": "Historic films and talks", "es": "Películas históricas y charlas", "fr": "Films historiques et conférences", "it": "Film storici e conferenze", "pt": "Filmes históricos e palestras", "pl": "Filmy historyczne i wykłady", "tr": "Tarihî filmler ve konuşmalar", "ru": "Исторические фильмы и лекции", "ar": "أفلام تاريخية ومحاضرات", "id": "Film sejarah dan ceramah", "hi": "ऐतिहासिक फ़िल्में और व्याख्यान", "zh": "历史影片与讲座", "ko": "역사 영상과 강연", "ja": "歴史的な映画と講演"}, url: 'https://www.loc.gov/film-and-videos/', speech: ['en'], on: true },
   { kind: 'sepia', ref: '', name: 'PeerTube-Netz', note: 'Unabhängige Videoseiten weltweit', min: 100, w: .35, on: false }, // auch raubkopierte Filme dabei, deshalb nicht von allein an und nur mit freier Lizenz
   { kind: 'ccc', ref: '', name: 'Chaos Computer Club', note: 'Vorträge, media.ccc.de', url: 'https://media.ccc.de', on: false },
   { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false },
@@ -121,7 +122,7 @@ const ERAS = [['Bunt durcheinander'], ['Vor 1950', 1880, 1949], ['50er', 1950, 1
 const era = () => ERAS[S.set.era] && S.set.era > 0 ? { from: ERAS[S.set.era][1], to: ERAS[S.set.era][2] } : null;
 const yearOf = x => +(String(x || '').match(/\b(1[89]\d\d|20\d\d)/) || [])[1] || 0;
 // Vor 2010 sagt das Hochladejahr nichts über das Alter, da zählt nur, was ein echtes Jahr kennt.
-const inEra = s => { const e = era(); return !e || s.kind === 'archive' || e.from >= 2000 && /^(ccc|nasa)$/.test(s.kind) || e.from >= 2010 && !/^(feed|commons)$/.test(s.kind); };
+const inEra = s => { const e = era(); return !e || /^(archive|loc)$/.test(s.kind) || e.from >= 2000 && /^(ccc|nasa)$/.test(s.kind) || e.from >= 2010 && !/^(feed|commons)$/.test(s.kind); };
 const iaEra = () => { const e = era(); return e ? ` AND year:[${e.from} TO ${e.to}]` : ''; };
 
 /* ---------- PeerTube ---------- */
@@ -140,10 +141,12 @@ const iaLang = () => spoken() ? ` AND language:(${spoken().map(x => SPEECH[x][1]
 const inLang = s => { const l = spoken(); return !l || !s.preset || arr(s.speech).some(x => l.includes(x)) || /^(sepia|archive|ptinst)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
 const eraQ = () => { const e = era(); return e ? `&startDate=${e.from}-01-01T00:00:00.000Z&endDate=${e.to}-12-31T23:59:59.000Z` : ''; };
 const sepia = (q, start, count, sort = '') => get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(q)}&start=${start}&count=${count}&nsfw=false${durQ()}${langQ()}${eraQ()}${sort && '&sort=' + sort}`);
-// Müllfilter für die mitgelieferten Quellen. Was jemand selbst hinzufügt, bleibt ungefiltert.
+// Müllfilter für mitgelieferte, vorgeschlagene und automatisch gefundene Quellen. Was jemand selbst hinzufügt, bleibt ungefiltert.
 const minViews = s => s.kind === 'sepia' && spoken() && !spoken().includes('en') ? 20 : s.min || 0; // kleinere Sprachen haben weniger Zuschauer
 const DULL = /^\W*(test|essai|prueba|prova|untitled|unnamed|ohne titel|sans titre)(\W|\d|$)|^(img|vid|dsc|mov|mvi|pxl|gopr|video)?[\s_-]*\d[\d\s_.-]*(\.\w{2,4})?$|\b(home movie|outtakes?|stock (footage|scenes?|shots?)|livestream test)\b/i;
-const poor = (v, s) => !!s.preset && (s.kind === 'sepia' && !v.free || DULL.test(v.title) || v.views != null && v.views < minViews(s) || S.set.len === 'all' && v.dur > 0 && v.dur < 45);
+const offerOf = s => LISTED.offer.find(o => sid(o) === sid(s));
+const iaQ2 = s => { const q = s.q || (offerOf(s) || {}).q; return typeof q === 'string' && q ? ' AND ' + q : ''; };
+const poor = (v, s) => !!(s.preset || s.found || s.kind !== 'youtube' && offerOf(s)) && (s.kind === 'sepia' && !v.free || DULL.test(v.title) || v.views != null && v.views < minViews(s) || S.set.len === 'all' && v.dur > 0 && v.dur < 45);
 function mixed(l, n = 3) { const m = new Map(); return shuffle(l).filter(v => { const k = v.channel ? sid(v.channel) : v.key, c = (m.get(k) || 0) + 1; m.set(k, c); return c <= n; }); } // höchstens n vom selben Kanal, damit keine Serie alles füllt
 /* Liste nach Aufrufen sortiert: zufällig hineingreifen, aber nur so tief, wie genug Leute zugeschaut haben. Die Tiefe merkt sich cache[k]. */
 async function popular(load, cache, k, min, item, ok) {
@@ -196,6 +199,14 @@ async function commonsList(q, sort) {
     });
   }
 
+/* Library of Congress: Filme mit direkter Videodatei */
+const locItems = d => arr(d.results).map(r => {
+  if (r.access_restricted) return null;
+  let src = ''; for (const x of arr(r.resources)) if (x && typeof x === 'object') src ||= Object.values(x).flat(3).map(y => typeof y === 'string' ? y : y && typeof y === 'object' && y.url || '').find(y => /^https?:\/\/tile\.loc\.gov\/.+\.mp4$/i.test(y)) || '';
+  if (!(src = https(src))) return null;
+  return { key: 'loc:' + String(r.id).replace(/\/$/, '').split('/').pop(), kind: 'direct', src, title: plain(r.title), by: 'Library of Congress', year: yearOf(r.date), dur: +(arr(r.resources).find(x => x && x.duration > 0) || {}).duration || 0, tags: arr(r.subject), page: https(r.id), poster: https(arr(r.image_url)[0]), channel: null };
+});
+const locList = (q, page) => { const e = era(); return get(`https://www.loc.gov/film-and-videos/?fo=json&q=${enc(q)}&c=25&sp=${page}&fa=online-format:video${e ? `&dates=${e.from}/${e.to}` : ''}&at=results,pagination`); };
 const needApp = () => { if (!NATIVE) throw new Hint(tx`YouTube läuft nur in der installierten App.`); };
 const tagged = (l, t) => t ? l.map(v => v && { ...v, topic: t[0] }) : l;
 const PROV = {
@@ -207,7 +218,7 @@ const PROV = {
   ptacc: async (s, c) => { const [h, n] = s.ref.split('/'); return (await paged(p => `https://${h}/api/v1/accounts/${enc(n)}/videos?start=${p}&count=20&nsfw=false`, c)).map(v => ptItem(v, h)); },
   ptinst: async (s, c) => s.min ? popular((at, n) => get(`https://${s.ref}/api/v1/videos?start=${at}&count=${n}&nsfw=false&isLocal=true&sort=-views${langQ()}`), c, 'n' + langQ(), s.min, v => ptItem(v, s.ref), v => !poor(v, s)) : (await paged(p => `https://${s.ref}/api/v1/videos?start=${p}&count=20&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`, c)).map(v => ptItem(v, s.ref)),
   archive: async (s, c) => {
-    const q = `(${s.ref})${s.q ? ' AND ' + s.q : ''} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''}`;
+    const q = `(${s.ref})${iaQ2(s)} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''}`;
     if (c.n == null) c.n = (await iaQ(q, 1, 1)).numFound;
     return arr((await iaQ(q, 1 + rnd(Math.max(1, Math.ceil(Math.min(c.n, 9900) / 20))), 20)).docs).map(iaItem);
   },
@@ -223,6 +234,10 @@ const PROV = {
     if (!a) { c.list ??= (await get('https://api.media.ccc.de/public/conferences')).conferences.filter(x => x.event_last_released_at).map(x => ({ a: x.acronym, y: yearOf(x.event_last_released_at) })); const e = era(); a = pickOne(e ? c.list.filter(x => x.y >= e.from && x.y <= e.to) : c.list)?.a; if (!a) return []; }
     const d = await get('https://api.media.ccc.de/public/conferences/' + enc(a));
     return arr(d.events).map(e => cccItem(e, a, plain(d.title)));
+  },
+  loc: async (s, c) => {
+    const t = pickTopic(), k = t[1] + (S.set.era || 0), d = await locList(t[1], 1 + rnd(Math.min(c[k] || 1, 10)));
+    c[k] = Math.max(1, Math.floor(+(d.pagination || {}).total || 1)); return tagged(locItems(d), t);
   },
   commons: s => commonsList(s.ref ? `incategory:"${s.ref}"` : pickTopic()[1], 'random'),
   youtube: async s => {
@@ -352,9 +367,10 @@ async function searchAll(q) {
     ptchan: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/video-channels/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
     ptacc: s => { const [H, n] = s.ref.split('/'); return get(`https://${H}/api/v1/accounts/${enc(n)}/videos?search=${enc(words)}&count=30&nsfw=false`).then(d => arr(d.data).map(v => ptItem(v, H))); },
     ptinst: s => get(`https://${s.ref}/api/v1/search/videos?search=${enc(words)}&count=30&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`).then(d => arr(d.data).map(v => ptItem(v, s.ref))),
-    archive: s => iaQ(`(${s.ref})${s.q ? ' AND ' + s.q : ''} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => arr(d.docs).map(iaItem)),
+    archive: s => iaQ(`(${s.ref})${iaQ2(s)} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => arr(d.docs).map(iaItem)),
     nasa: () => get(`https://images-api.nasa.gov/search?q=${enc(words)}&media_type=video&page_size=30`).then(nasaItems),
     ccc: s => get('https://api.media.ccc.de/public/events/search?q=' + enc(words)).then(d => arr(d.events).filter(e => !s.ref || String(e.conference_url).endsWith('/' + s.ref)).map(e => cccItem(e))),
+    loc: () => locList(words, 1).then(locItems),
     commons: s => commonsList((s.ref ? `incategory:"${s.ref}" ` : '') + words, 'relevance')
   };
   const r = await Promise.allSettled(on.map(async s => (run[s.kind] ? await run[s.kind](s) : (await PROV[s.kind](s, {})).filter(v => v && low.every(x => v.title.toLowerCase().includes(x))))
@@ -390,29 +406,62 @@ async function discover(words, notId) {
 /* ---------- Automatische Quellensuche: einmal am Tag, im Handy, ohne eigenen Server. Findet nur, hinzufügen muss man selbst ---------- */
 const finds = () => arr(DB.get('finds', null)).filter(s => !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s) && !LISTED.offer.some(o => sid(o) === sid(s)));
 const solid = v => v && v.free && !banned(v) && !DULL.test(v.title) && v.dur >= 60 && v.dur <= 3600; // länger als eine Stunde sind im offenen Netz oft kopierte Spielfilme
-async function scout(now = false) { // now: vom Knopf unter „Quellen“, sofort; liefert null, wenn die Suche nicht erreichbar ist
-  if (!now && (S.set.scout !== 'yes' || Date.now() - DB.get('scoutAt', 0) < 20 * 3600000)) return false;
-  if (!navigator.onLine) return null;
-  const old = arr(DB.get('finds', null)), known = new Set([...S.sources, ...old, ...LISTED.offer].map(sid)), cand = new Map(), l = spoken();
-  const langs = l || [LANG, 'en'], lq = langs.flatMap(x => x === 'zh' ? ['zh', 'zh-Hans', 'zh-Hant'] : [x]).map(x => '&languageOneOf[]=' + x).join('');
-  let ok = false;
-  for (const t of new Set([pickTopic(), pickTopic(), pickTopic()])) for (const w of new Set(topicWords(t))) {
-    try {
+const RUDE = /\b(nud(e|ity|es)|sex\w*|porn\w*|erotic\w*|genital\w*|penis|vagina\w*|masturbat\w*|striptease|ejaculat\w*|autopsy|surger(y|ies)|execution\w*|corpses?)\b/i;
+const ARCH = [['georgesmelies', 'Georges Méliès'], ['segundodechomon', 'Segundo de Chomón'], ['silenthalloffame', 'Silent Hall of Fame'], ['globiansfilmfestival', 'Globians Film Festival']]; // von Hand geprüfte Sammlungen
+const uiLangs = () => spoken() || [LANG, 'en'];
+/* Je Art von Quelle ein Sucher. trust: von Redaktion oder Gemeinschaft geprüft, darf auf Knopfdruck direkt dazu; der Rest wird nur vorgeschlagen. */
+const SCOUTS = {
+  async site(known) { // ganze Videoseiten aus dem öffentlichen PeerTube-Verzeichnis
+    const d = await get(`https://instances.joinpeertube.org/api/v1/instances?start=${rnd(7) * 100}&count=100&healthy=true&sort=-totalLocalVideos`), out = [], l = uiLangs();
+    const list = arr(d.data).filter(x => x && HOST.test(x.host || '') && !x.isNSFW && /^(do_not_list|blur)$/.test(x.defaultNSFWPolicy) && x.totalLocalVideos >= 40 && x.totalLocalVideos <= 6000 && arr(x.languages).some(y => l.includes(String(y && y.id || y).slice(0, 2))) && !RUDE.test(x.name + ' ' + x.shortDescription) && !known.has('ptinst|' + x.host) && !bannedHost(x.host));
+    for (const x of shuffle(list).slice(0, 7)) {
+      if (out.length >= 2) break;
+      try {
+        const v = arr((await get(`https://${x.host}/api/v1/videos?start=0&count=30&nsfw=false&isLocal=true&sort=-views`)).data).map(y => ptItem(y, x.host)).filter(Boolean), good = v.filter(solid);
+        if (good.length >= 10 && good.length >= v.length * .6 && good[9].views >= 30 && new Set(good.map(y => y.channel && y.channel.ref)).size > 1) out.push({ kind: 'ptinst', ref: x.host, name: /^peertube$/i.test(plain(x.name)) ? x.host : plain(x.name).slice(0, 60) || x.host, note: 'Ganze Videoseite', url: 'https://' + x.host, min: 20 });
+      } catch {}
+    }
+    return out;
+  },
+  async channel(known) { // einzelne PeerTube-Kanäle
+    const cand = new Map(), out = [], lq = uiLangs().flatMap(x => x === 'zh' ? ['zh', 'zh-Hans', 'zh-Hant'] : [x]).map(x => '&languageOneOf[]=' + x).join(''), t = pickTopic(); let ok = false;
+    for (const w of new Set(topicWords(t))) try {
       const d = await get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(w)}&start=0&count=50&nsfw=false&sort=-views${lq}`); ok = true;
       for (const v of arr(d.data).map(x => ptItem(x))) if (solid(v) && v.views >= 20 && v.channel && !known.has(sid(v.channel)) && !((S.junk[chanId(v)] || {}).bad >= 2)) cand.set(sid(v.channel), v.channel);
     } catch {}
-  }
-  if (!ok) return null; // nicht erreichbar: beim nächsten Start nochmal
-  const fresh = [];
-  for (const c of shuffle([...cand.values()]).slice(0, 8)) {
-    if (fresh.length >= 3) break;
-    try { // Kanal ansehen: genug Videos, überwiegend brauchbar, jemand schaut zu
+    if (!ok) throw new Error('nicht erreichbar');
+    for (const c of shuffle([...cand.values()]).slice(0, 5)) try {
       const [h, n] = c.ref.split('/'), d = await get(`https://${h}/api/v1/video-channels/${enc(n)}/videos?start=0&count=20&nsfw=false&sort=-views`), v = arr(d.data).map(x => ptItem(x, h)).filter(Boolean), good = v.filter(solid);
-      if (d.total >= 5 && good.length >= 5 && good.length >= v.length * .7 && good[Math.floor(good.length / 2)].views >= 20) fresh.push({ ...c, found: true });
+      if (d.total >= 5 && good.length >= 5 && good.length >= v.length * .7 && good[Math.floor(good.length / 2)].views >= 20) { out.push(c); break; }
     } catch {}
+    return out;
+  },
+  async ccc(known) { // Veranstaltungen und Vortragsreihen auf media.ccc.de
+    const l = uiLangs(), want = [l.includes('de') && 'deu', l.includes('en') && 'eng'].filter(Boolean); if (!want.length || S.sources.some(s => s.kind === 'ccc' && !s.ref && s.on)) return []; // die ganze Seite ist schon an
+    const all = arr((await get('https://api.media.ccc.de/public/conferences')).conferences).filter(x => x.event_last_released_at && !known.has('ccc|' + x.acronym));
+    for (const x of shuffle(all).slice(0, 3)) try { const d = await get('https://api.media.ccc.de/public/conferences/' + enc(x.acronym)); if (arr(d.events).filter(e => want.some(y => String(e.original_language).includes(y))).length >= 8) return [{ kind: 'ccc', ref: x.acronym, name: plain(d.title), note: 'media.ccc.de', url: 'https://media.ccc.de/c/' + x.acronym, trust: true }]; } catch {}
+    return [];
+  },
+  async commons(known) { // Kategorien mit frei lizenzierten Videos
+    const t = pickTopic(), n = new Map(), d = await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=${enc('filetype:video ' + t[1])}&prop=categories&clshow=!hidden&cllimit=500&origin=*`);
+    for (const p of arr((d.query || {}).pages)) for (const k of arr(p.categories)) { const x = String(k.title).replace(/^Category:/, ''); if (/\b(videos?|films?|animations?)\b/i.test(x) && !RUDE.test(x) && !/["|]|\b(unidentified|uploaded|files|media needing|by user)\b/i.test(x)) n.set(x, (n.get(x) || 0) + 1); }
+    for (const x of [...n.keys()].filter(x => !known.has('commons|' + x)).sort((a, b) => n.get(b) - n.get(a)).slice(0, 4)) try { const v = (await commonsList(`incategory:"${x}"`, 'relevance')).filter(Boolean); if (!v.some(y => RUDE.test(y.title)) && v.filter(y => y.dur >= 45 && !DULL.test(y.title)).length >= 8) return [{ kind: 'commons', ref: x, name: x, note: 'Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/Category:' + enc(x.replace(/ /g, '_')), trust: true }]; } catch {}
+    return [];
+  },
+  async archive(known) { // Sammlungen bei archive.org
+    const x = pickOne(ARCH.filter(x => !known.has('archive|collection:' + x[0]))); if (!x || (await iaQ(`collection:${x[0]} AND mediatype:movies`, 1, 1)).numFound < 10) return [];
+    return [{ kind: 'archive', ref: 'collection:' + x[0], name: x[1], note: 'archive.org', url: 'https://archive.org/details/' + x[0], trust: true }];
   }
-  DB.set('scoutAt', Date.now()); if (fresh.length) DB.set('finds', [...fresh, ...old].slice(0, 6));
-  return fresh.length > 0;
+};
+async function scout(now = false) { // now: vom Knopf unter „Quellen“, sofort. null: nichts erreichbar, false: nicht dran, sonst die Funde
+  if (!now && (S.set.scout !== 'yes' || Date.now() - DB.get('scoutAt', 0) < 20 * 3600000)) return false;
+  if (!navigator.onLine) return null;
+  const old = arr(DB.get('finds', null)), known = new Set([...S.sources, ...old, ...LISTED.offer].map(sid));
+  const r = await Promise.allSettled(Object.values(SCOUTS).map(f => f(known)));
+  if (r.every(x => x.status === 'rejected')) return null; // beim nächsten Start nochmal
+  const fresh = r.flatMap(x => x.status === 'fulfilled' ? x.value : []).filter(s => !bannedSrc(s)).map(s => ({ ...s, found: true }));
+  DB.set('scoutAt', Date.now()); if (fresh.length) DB.set('finds', [...fresh, ...old].slice(0, 12));
+  return fresh;
 }
 
 /* ---------- Link -> Quelle ---------- */

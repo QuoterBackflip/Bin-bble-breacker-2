@@ -357,7 +357,8 @@ const BUILTIN = {
     "zh": "由用户上传，未经审核",
     "ko": "사용자가 올린 영상, 검토되지 않음",
     "ja": "ユーザー投稿、未確認"
-   }
+   },
+   "q": "downloads:[2000 TO 99999999] AND avg_rating:[3.5 TO 5]"
   }
  ],
  "gesperrt": [
@@ -374,6 +375,8 @@ const BUILTIN = {
   "ptchan|peertube.uno/cinema_channel",
   "ptchan|peertube.uno/sicurezza_informatica",
   "ptchan|peertube.uno/socialnetwork_channel",
-  "ptchan|peertube.uno/fibonacci_fucina"
+  "ptchan|peertube.uno/fibonacci_fucina",
+  "host:peertube.mgtow.pl",
+  "host:ufasofilmebi.net"
  ]
 };
