@@ -67,7 +67,7 @@ function suggest(s) { // Vorschlag kommt per Mail mit fertigem Eintrag für quel
   sheet(LT[7], s ? tr(s.name) : LT[6], ...(url ? [url] : []), pick, send, h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)); $('plusbox').back = document.activeElement;
 }
 const watching = () => { $('start').hidden = true; $('find').hidden = true; $('watch').hidden = false; };
-function goBox() { $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); drawAsk(); rise($('start')); $('main').scrollTop = 0; }
+function goBox() { cool0(); holding = false; $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); drawAsk(); rise($('start')); $('main').scrollTop = 0; }
 
 let tab = 'zufall';
 function show(v) {
@@ -75,7 +75,7 @@ function show(v) {
   for (const b of all) { const on = b.dataset.v === v; on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); $('v-' + b.dataset.v).hidden = !on; }
   $('nav').style.setProperty('--i', i); tab = v;
   if (i !== was) move($('v-' + v), [{ opacity: 0, transform: `translateX(${i > was === (document.dir !== 'rtl') ? 26 : -26}px)` }, { opacity: 1, transform: 'none' }]);
-  if (v !== 'zufall') { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
+  if (v !== 'zufall') { holding = false; const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
   if (v === 'quellen') drawSources(); if (v === 'gemerkt') drawSaved(); if (v === 'entdecken') { drawBubble(); drawTopics(); }
   $('main').scrollTop = 0;
 }
@@ -109,7 +109,7 @@ const noCors = new Set(); let sound = null, evenBroken = false;
 const canEven = src => S.set.even === 'yes' && !evenBroken && typeof AudioContext === 'function' && !noCors.has(new URL(src).host);
 async function even(v, m) {
   try {
-    sound ||= new AudioContext(); if (sound.state !== 'running') await Promise.race([sound.resume(), new Promise(r => setTimeout(r, 800))]);
+    sound ||= new AudioContext({ latencyHint: 'playback' }); if (sound.state !== 'running') await Promise.race([sound.resume(), new Promise(r => setTimeout(r, 800))]);
     if (sound.state !== 'running' || cur !== v || !m.isConnected || m.even) return; // ohne laufende Tonausgabe wäre das Video stumm
     const src = sound.createMediaElementSource(m), low = sound.createBiquadFilter(), ear = sound.createAnalyser(), gain = m.even = sound.createGain(), cap = sound.createDynamicsCompressor();
     low.type = 'highpass'; low.frequency.value = 100; ear.fftSize = 8192; Object.entries({ threshold: -4, knee: 0, ratio: 20, attack: .003, release: .25 }).forEach(([k, x]) => { cap[k].value = x; });
@@ -128,20 +128,45 @@ async function even(v, m) {
     }, 200);
   } catch {}
 }
+/* Langsame Seiten: lieber einmal kurz vorladen als ständig ruckeln, und das nächste Video schon bereitlegen */
+const ahead = m => { for (let i = 0; i < m.buffered.length; i++) if (m.buffered.start(i) <= m.currentTime + .3 && m.buffered.end(i) >= m.currentTime) return m.buffered.end(i) - m.currentTime; return 0; };
+const loaded = (m, s) => ahead(m) >= Math.min(s, Math.max(0, (m.duration || 1e9) - m.currentTime - .5));
+let warm = null, holding = false;
+const cool0 = () => { if (warm) { warm.m.removeAttribute('src'); warm.m.load(); } warm = null; };
+function mkVideo(v) { const m = h('video', { controls: true, controlslist: 'nofullscreen', playsInline: true, preload: 'auto', poster: v.poster || '' }); if (canEven(v.play.src)) m.crossOrigin = 'anonymous'; return m; }
+function smooth(v, m, skip) {
+  let stalls = 0, t = 0; const here = () => cur === v && m.isConnected, off = () => { clearInterval(t); t = 0; holding = false; const e = $('stage').querySelector('.hold'); if (e) e.remove(); };
+  m.addEventListener('playing', off); m.addEventListener('emptied', off);
+  m.addEventListener('waiting', () => {
+    if (!here() || t || m.seeking || m.currentTime < .1 || loaded(m, 3)) return;
+    if (++stalls >= 4 && m.currentTime < 90) { if (v.from) cool.set(v.from.id, Date.now() + 180000); return skip(); } // gleich am Anfang viermal gestockt: Seite ist zu langsam
+    holding = true; m.pause(); $('stage').append(h('div', { className: 'hold bubs3' }, h('i'), h('i'), h('i')));
+    let best = 0, since = Date.now(); clearInterval(t);
+    t = setInterval(() => {
+      if (!here() || !holding) return off(); const a = ahead(m); if (a > best + .2 || document.hidden || !navigator.onLine) { best = Math.max(best, a); since = Date.now(); }
+      if (loaded(m, stalls > 1 ? 20 : 10)) { off(); return void m.play().catch(() => {}); }
+      if (Date.now() - since > 20000) { off(); a > 2 ? m.play().catch(() => {}) : skip(); }
+    }, 250);
+  });
+  const w = setInterval(() => { // läuft dieses Video sicher, das nächste anladen
+    if (!here()) return clearInterval(w); const n = list && list.items[list.pos + 1]; if (holding || m.paused || !loaded(m, 25) || !n || !n.play || !n.play.src || warm && warm.key === n.key) return;
+    cool0(); warm = { key: n.key, m: mkVideo(n) }; warm.m.src = n.play.src;
+  }, 2000);
+}
 function play(v) {
   cur = v; began = Date.now(); S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); if (v.from) junkOf(v.from.id).n++; save();
   watching();
   if (v.play.src) {
-    const m = h('video', { controls: true, controlslist: 'nofullscreen', autoplay: true, playsInline: true, poster: v.poster || '' });
+    const ready = warm && warm.key === v.key && !warm.m.error ? warm.m : null; if (ready) warm = null; else cool0(); holding = false; const m = ready || mkVideo(v);
     m.onended = () => cur === v && ended();
     const skip = () => { if (cur !== v || !m.isConnected) return; toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); next(); };
     m.onerror = () => { if (cur !== v || !m.crossOrigin) return skip(); noCors.add(new URL(v.play.src).host); m.removeAttribute('crossorigin'); m.src = v.play.src; m.play().catch(() => {}); };
-    if (canEven(v.play.src)) { m.crossOrigin = 'anonymous'; m.addEventListener('playing', () => { if (m.crossOrigin && !m.even) even(v, m); }); }
+    if (m.crossOrigin) { m.addEventListener('playing', () => { if (m.crossOrigin && !m.even) even(v, m); }); }
     m.onplaying = () => { stuck = 0; };
     // Hängt der Server, nicht ewig warten. Nach drei Hängern in Folge liegt es eher am eigenen Netz, dann bleibt das Video stehen.
     const watch = () => setTimeout(() => { if (cur !== v || !m.isConnected || m.currentTime > 0 || m.readyState > 2) return; if (document.hidden || m.paused || !navigator.onLine) return watch(); if (stuck++ < 3) skip(); }, WAIT); watch();
-    m.src = v.play.src; $('screen').replaceChildren(m); m.play().catch(() => {}); subtitles(v, m);
-  } else $('screen').replaceChildren(frame(v.play.embed));
+    if (!ready) m.src = v.play.src; $('screen').replaceChildren(m); smooth(v, m, skip); m.play().catch(() => {}); subtitles(v, m);
+  } else cool0(), $('screen').replaceChildren(frame(v.play.embed));
   $('watch').style.setProperty('--tone', tone(topicOf(v))); move($('screen'), [{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 450 }); rise($('title'), 60); rise($('meta'), 110);
   $('title').textContent = v.title;
   $('meta').textContent = [...new Set([v.by, v.from && tr(v.from.name), /^(ia|ccc|nasa)$/.test(v.kind) && v.year || '', mins(v.dur)])].filter(Boolean).join(' · ');
@@ -157,9 +182,11 @@ const AHEAD = 4;
 const total = l => l.items.reduce((a, v) => a + (v.dur || 0) - (v.lost || 0), 0); // lost: übersprungene Sekunden
 const skipped = (l, to = l.items.length) => l.items.slice(0, to).filter(v => v.passed).length;
 const fresh = () => ({ items: [], pos: -1, drop: [], max: timed() ? 0 : +S.set.count, mins: timed() ? +S.set.count.slice(1) : 0 });
+const busyVideo = () => { const m = $('screen').querySelector('video'); return !!m && !m.ended && !m.error && (holding || !m.paused && !loaded(m, 8)); };
 async function fill(l) {
   if (l.run || l.fixed) return; l.run = true;
   while (l === list && (l.mins ? !l.max && total(l) < l.mins * 54 :l.max ? l.items.length < l.max : l.items.length - l.pos < AHEAD + 1)) {
+    for (let i = 0; i < 40 && l.items.length && busyVideo(); i++) await new Promise(r => setTimeout(r, 500)); if (l !== list) break; // erst das laufende Video, dann weitersuchen
     try { const v = l.q ? await fromSearch(l) : await draw(new Set([...l.items.map(x => x.key), ...l.drop])); if (l !== list) break; l.err = null; if (!v) { l.max = l.items.length; break; } if (l.mins && total(l) + v.dur > l.mins * 66) { l.drop.push(v.key); if (l.drop.length < 12) continue; if (l.items.length) break; } l.items.push(v); }
     catch (e) { l.err = e; break; }
     drawQueue(); if (l.wake) l.wake();
@@ -317,6 +344,7 @@ function setNap(v) {
   if (+v) { nap.at = Date.now() + v * 60000; nap.tick = setInterval(() => { const left = (nap.at - Date.now()) / 1000; if (left <= 0) fallAsleep(); else if (left < FADE) dim(left / FADE); }, 500); }
 }
 function fallAsleep() {
+  holding = false;
   const v = cur, m = $('screen').querySelector('video'), at = m && !m.ended ? m.currentTime : 0, done = m ? m.ended : v && v.ended; if (m) m.pause();
   setNap('0'); $('sleep').value = '0'; $('dim').style.opacity = 0; ticket++;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -561,7 +589,7 @@ window.BB = {
   plus(on, fresh) { plus.own = on; DB.set('plus', on); drawPlus(); if (fresh) toast(tx`Danke! Plus ist freigeschaltet.`); },
   tip(r) { toast(r === 'thanks' ? tx`Danke! Das hilft der App sehr.` : r === 'wait' ? tx`Deine Zahlung ist noch offen. Google Play schließt sie ab, sobald sie bestätigt ist.` : tx`Der Kauf hat nicht geklappt.`); },
   back() { if (closePlus()) return true; if (document.fullscreenElement) { document.exitFullscreen(); return true; } if ($('v-zufall').hidden) { show('zufall'); return true; } if (!$('watch').hidden) { goBox(); return true; } return false; },
-  pause() { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
+  pause() { holding = false; const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
 };
 drawPlus();
 drawBox(); drawAsk();

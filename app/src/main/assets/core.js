@@ -239,7 +239,7 @@ async function commonsList(q, sort, count = 20) {
     return arr((d.query || {}).pages).map(p => {
       const i = arr(p.videoinfo)[0]; if (!i) return null;
       const f = arr(i.derivatives).filter(x => /webm|mp4/.test(x.type) && x.height <= 720).sort((a, b) => b.height - a.height)[0];
-      const src = https(f ? f.src : /\.(webm|mp4)$/i.test(i.url) ? i.url : ''); if (!src) return null;
+      const src = https(f ? f.src : /\.(webm|mp4)$/i.test(i.url) && !heavy(i.size, i.duration, 6) ? i.url : ''); if (!src) return null;
       return { key: 'wm:' + p.pageid, kind: 'direct', src, title: p.title.replace(/^File:|\.\w+$/g, ''), by: credit(i.extmetadata || {}), high: +i.height || 0, year: yearOf(((i.extmetadata || {}).DateTimeOriginal || {}).value), dur: +i.duration || 0, tags: [], page: https(i.descriptionurl), poster: https(i.thumburl), channel: null };
     });
   }
@@ -302,6 +302,7 @@ const PROV = {
 const code2 = s => { s = String(arr(s)[0] || '').trim(); return Object.keys(SPEECH).find(k => SPEECH[k][1].toLowerCase().split(' or ').includes(s.toLowerCase())) || (/^[a-z]{2}([-_]|$)/i.exec(s) ? s.slice(0, 2).toLowerCase() : ''); };
 const toVtt = s => { s = s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); return !s.includes('-->') ? '' : /^WEBVTT/.test(s) ? s : 'WEBVTT\n\n' + s.replace(/(\d+):(\d\d):(\d\d)[,.](\d{3})/g, (_, a, b, c, d) => `${a.padStart(2, '0')}:${b}:${c}.${d}`); };
 const bestSub = l => [LANG, 'en'].map(k => l.find(x => x.lang === k && x.url)).find(Boolean);
+const heavy = (bytes, sec, mbit) => bytes > 0 && sec > 0 && bytes * 8 / sec > mbit * 1e6; // so große Dateien stocken unterwegs, vor allem bei archive.org
 async function resolve(v) {
   if (banned(v)) throw new Error('gesperrt');
   if (v.kind === 'direct') return { src: v.src };
@@ -320,7 +321,7 @@ async function resolve(v) {
   if (v.kind === 'ia') {
     const d = await get('https://archive.org/metadata/' + v.id);
     const f = arr(d.files).filter(x => /\.(mp4|webm)$/i.test(x.name) && !x.private).sort((a, b) => (/h\.?264|512kb/i.test(b.format) - /h\.?264|512kb/i.test(a.format)) || a.size - b.size)[0];
-    if (!f) throw new Error('kein Video');
+    if (!f || heavy(f.size, secs(f.length), 3)) throw new Error('kein Video');
     v.dur = Math.round(secs(f.length));
     const at = n => `https://archive.org/download/${v.id}/${n.split('/').map(enc).join('/')}`, bare = n => n.replace(/\.[^./]*$/, ''), own = [bare(f.name), bare(f.original || f.name)];
     // „Film.en.srt“ gehört zu „Film.mp4“; ohne Kürzel (oder „asr“, automatisch erkannt) gilt die Sprache des Films
