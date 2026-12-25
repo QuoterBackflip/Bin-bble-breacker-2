@@ -130,6 +130,7 @@ const EN = {// Oberfläche
 "{} lässt sich gerade nicht öffnen. Prüfe den Link oder versuch es später nochmal.":"{} can’t be opened right now. Check the link or try again later.",
 "Unter diesem Link gibt es nichts. Prüfe, ob er vollständig ist.":"There’s nothing at this link. Check that it’s complete.",
 "Bringt ein Video Untertitel mit, werden sie angezeigt, wenn es sie in deiner Sprache oder auf Englisch gibt. Übersetzt wird nichts. Viele Videos haben keine.":"If a video comes with subtitles, they are shown when available in your language or in English. Nothing is translated. Many videos have none.",
+"Thema antippen und Playlist starten":"Tap a topic to start a playlist about it.",
 'Datenschutz':'Privacy',
 
 'YouTube-Nutzungsbedingungen':'YouTube Terms of Service',

@@ -13,8 +13,8 @@ if (TV) {
 .tv :focus{outline:4px solid var(--ink);outline-offset:3px}.tv nav button:focus{background:var(--pop);color:var(--popink);outline:0}.tv nav button:focus svg{color:inherit!important}
 .tv .btn:focus,.tv .chips button:focus,.tv .tools button:focus{background:var(--pop);color:var(--popink)}.tv .tools button{border-radius:14px}
 .tv .item .t:focus{border-radius:8px}
-.tv #v-zufall{min-height:0;height:100%}.tv #start{grid-template-columns:1fr auto 1fr;align-items:center;align-content:center;gap:14px 8px}
-.tv #bbot{display:flex!important}.tv #btop,.tv #bbot{max-width:220px;margin:0 auto}.tv #go{grid-column:2;grid-row:1;width:160px;height:160px}.tv #bbot{grid-column:3;grid-row:1}.tv #gosub,.tv #time{grid-column:1/-1;margin:0 auto}
+.tv #v-zufall{min-height:0;height:100%}.tv #start{grid-template-columns:1fr 1fr;align-items:center;align-content:center;gap:14px 24px}
+.tv #go{grid-column:1;grid-row:1}.tv #themes{grid-column:2;grid-row:1}.tv #gosub{grid-column:1;grid-row:2}.tv #time{grid-column:2;grid-row:2}
 .tv #watch:not([hidden]){position:fixed;inset:0;background:#000;z-index:8}.tv #stage{position:absolute;inset:0;margin:0;aspect-ratio:auto;box-shadow:none}.tv .top,.tv #skip,.tv #open,.tv #share{display:none!important}
 .tv .tools{grid-template-columns:repeat(4,130px)}.tv .tools button{font-size:14px}
 #panel,#hud{position:absolute;inset:auto 0 0;z-index:2;padding:60px 48px 27px;background:linear-gradient(#1b103000,#1b1030e6 60px,#1b1030 60%)}#panel{max-height:72%;overflow-y:auto;scrollbar-width:none}.tv #panel .big{width:auto;min-width:260px;margin-top:12px}.tv .mrow,.tv #menu button,.tv #queue,.tv #chain{max-width:640px}
@@ -29,7 +29,7 @@ if (TV) {
   $('privacy').onclick = () => toast('github.com/QuoterBackflip/Bin-bble-breacker-2/blob/main/DATENSCHUTZ.md', '', null, 15000);
 
   const panel = h('div', { id: 'panel', hidden: true }), bar = h('i'), clock = h('small'), name = h('b'), hud = h('div', { id: 'hud', className: 'off' }, name, h('div', { className: 'bar' }, bar), h('div', { className: 'row' }, h('small', {}, tx`Hoch: nächstes Video · Runter: Menü · Links und rechts: spulen · OK: Pause`), clock));
-  panel.append(...['title', 'meta', 'next'].map($), document.querySelector('.tools'), ...['menu', 'chain', 'queue'].map($)); $('watch').append(hud, panel);
+  panel.append(...['about', 'title', 'meta', 'next'].map($), document.querySelector('.tools'), ...['menu', 'chain', 'queue'].map($)); $('watch').append(hud, panel);
 
   /* ---------- Player ---------- */
   const yt = { at: 0, len: 0, state: 1 }; // Stand des YouTube-Players, er meldet ihn laufend

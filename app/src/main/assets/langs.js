@@ -265,7 +265,8 @@ const MORE_KEYS = [
 "Name der Gruppe",
 "Nur Quellen aus der Gruppe „{}“.",
 "Gleiche Lautstärke",
-"Leise Videos werden lauter, laute leiser. Bei YouTube geht das nicht. Auch manche anderen Seiten lassen es nicht zu, dann bleibt der Ton, wie er ist."
+"Leise Videos werden lauter, laute leiser. Bei YouTube geht das nicht. Auch manche anderen Seiten lassen es nicht zu, dann bleibt der Ton, wie er ist.",
+"Thema antippen und Playlist starten"
 ];
 const MORE = {
 ar: [
@@ -533,7 +534,8 @@ ar: [
 "اسم المجموعة",
 "مصادر مجموعة «{}» فقط.",
 "مستوى صوت موحّد",
-"ترتفع أصوات الفيديوهات المنخفضة وتنخفض المرتفعة. لا يعمل ذلك مع YouTube. بعض المواقع الأخرى لا تسمح به أيضًا، فيبقى الصوت كما هو."
+"ترتفع أصوات الفيديوهات المنخفضة وتنخفض المرتفعة. لا يعمل ذلك مع YouTube. بعض المواقع الأخرى لا تسمح به أيضًا، فيبقى الصوت كما هو.",
+"اضغط على موضوع لتبدأ قائمة عنه."
 ],
 es: [
 "Buscar",
@@ -800,7 +802,8 @@ es: [
 "Nombre del grupo",
 "Solo fuentes del grupo «{}».",
 "Volumen uniforme",
-"Los vídeos bajos suenan más alto y los altos más bajo. Con YouTube no funciona. Algunos otros sitios tampoco lo permiten; entonces el sonido queda como está."
+"Los vídeos bajos suenan más alto y los altos más bajo. Con YouTube no funciona. Algunos otros sitios tampoco lo permiten; entonces el sonido queda como está.",
+"Toca un tema para iniciar una lista."
 ],
 fr: [
 "Chercher",
@@ -1067,7 +1070,8 @@ fr: [
 "Nom du groupe",
 "Seulement les sources du groupe « {} ».",
 "Volume égal",
-"Les vidéos faibles sont plus fortes, les fortes plus douces. Cela ne marche pas avec YouTube. D’autres sites ne le permettent pas non plus : le son reste alors tel quel."
+"Les vidéos faibles sont plus fortes, les fortes plus douces. Cela ne marche pas avec YouTube. D’autres sites ne le permettent pas non plus : le son reste alors tel quel.",
+"Touche un thème pour lancer une playlist."
 ],
 hi: [
 "खोजें",
@@ -1334,7 +1338,8 @@ hi: [
 "समूह का नाम",
 "सिर्फ़ “{}” समूह के स्रोत।",
 "एक जैसी आवाज़",
-"धीमे वीडियो तेज़ और तेज़ वीडियो धीमे हो जाते हैं। YouTube पर यह काम नहीं करता। कुछ दूसरी साइटें भी इसकी अनुमति नहीं देतीं, तब आवाज़ वैसी ही रहती है।"
+"धीमे वीडियो तेज़ और तेज़ वीडियो धीमे हो जाते हैं। YouTube पर यह काम नहीं करता। कुछ दूसरी साइटें भी इसकी अनुमति नहीं देतीं, तब आवाज़ वैसी ही रहती है।",
+"किसी विषय पर टैप करो, प्लेलिस्ट शुरू होगी।"
 ],
 id: [
 "Cari",
@@ -1601,7 +1606,8 @@ id: [
 "Nama grup",
 "Hanya sumber dari grup “{}”.",
 "Volume merata",
-"Video yang pelan jadi lebih keras, yang keras jadi lebih pelan. Tidak berfungsi di YouTube. Beberapa situs lain juga tidak mengizinkannya, maka suaranya tetap seperti semula."
+"Video yang pelan jadi lebih keras, yang keras jadi lebih pelan. Tidak berfungsi di YouTube. Beberapa situs lain juga tidak mengizinkannya, maka suaranya tetap seperti semula.",
+"Ketuk tema untuk memulai playlist."
 ],
 it: [
 "Cerca",
@@ -1868,7 +1874,8 @@ it: [
 "Nome del gruppo",
 "Solo fonti del gruppo «{}».",
 "Volume uniforme",
-"I video bassi diventano più forti, quelli forti più bassi. Con YouTube non funziona. Anche alcuni altri siti non lo permettono, allora l’audio resta com’è."
+"I video bassi diventano più forti, quelli forti più bassi. Con YouTube non funziona. Anche alcuni altri siti non lo permettono, allora l’audio resta com’è.",
+"Tocca un tema per avviare una playlist."
 ],
 ja: [
 "検索",
@@ -2135,7 +2142,8 @@ ja: [
 "グループの名前",
 "グループ「{}」のソースのみ。",
 "音量をそろえる",
-"音の小さい動画は大きく、大きい動画は小さくします。YouTube では使えません。ほかにも対応しないサイトがあり、その場合は元の音のままです。"
+"音の小さい動画は大きく、大きい動画は小さくします。YouTube では使えません。ほかにも対応しないサイトがあり、その場合は元の音のままです。",
+"テーマをタップするとプレイリストが始まります。"
 ],
 ko: [
 "검색",
@@ -2402,7 +2410,8 @@ ko: [
 "그룹 이름",
 "“{}” 그룹의 소스만.",
 "일정한 음량",
-"소리가 작은 동영상은 키우고 큰 동영상은 줄여요. YouTube에서는 작동하지 않아요. 다른 일부 사이트도 허용하지 않으며, 그때는 소리가 그대로예요."
+"소리가 작은 동영상은 키우고 큰 동영상은 줄여요. YouTube에서는 작동하지 않아요. 다른 일부 사이트도 허용하지 않으며, 그때는 소리가 그대로예요.",
+"주제를 누르면 재생목록이 시작돼요."
 ],
 pl: [
 "Szukaj",
@@ -2669,7 +2678,8 @@ pl: [
 "Nazwa grupy",
 "Tylko źródła z grupy „{}”.",
 "Równa głośność",
-"Ciche filmy stają się głośniejsze, a głośne cichsze. Na YouTube to nie działa. Niektóre inne strony też na to nie pozwalają, wtedy dźwięk się nie zmienia."
+"Ciche filmy stają się głośniejsze, a głośne cichsze. Na YouTube to nie działa. Niektóre inne strony też na to nie pozwalają, wtedy dźwięk się nie zmienia.",
+"Dotknij tematu, aby uruchomić playlistę."
 ],
 pt: [
 "Buscar",
@@ -2936,7 +2946,8 @@ pt: [
 "Nome do grupo",
 "Só fontes do grupo «{}».",
 "Volume uniforme",
-"Os vídeos baixos ficam mais altos e os altos mais baixos. Com o YouTube não funciona. Alguns outros sites também não o permitem; nesse caso, o som fica como está."
+"Os vídeos baixos ficam mais altos e os altos mais baixos. Com o YouTube não funciona. Alguns outros sites também não o permitem; nesse caso, o som fica como está.",
+"Toque em um tema para iniciar uma playlist."
 ],
 ru: [
 "Найти",
@@ -3203,7 +3214,8 @@ ru: [
 "Название группы",
 "Только источники из группы «{}».",
 "Ровная громкость",
-"Тихие видео становятся громче, громкие — тише. С YouTube это не работает. Некоторые другие сайты тоже этого не позволяют, тогда звук остаётся как есть."
+"Тихие видео становятся громче, громкие — тише. С YouTube это не работает. Некоторые другие сайты тоже этого не позволяют, тогда звук остаётся как есть.",
+"Нажми на тему, и начнётся плейлист."
 ],
 tr: [
 "Ara",
@@ -3470,7 +3482,8 @@ tr: [
 "Grubun adı",
 "Yalnızca “{}” grubundaki kaynaklar.",
 "Eşit ses düzeyi",
-"Kısık videolar yükselir, yüksek sesli olanlar kısılır. YouTube’da çalışmaz. Bazı diğer siteler de izin vermez, o zaman ses olduğu gibi kalır."
+"Kısık videolar yükselir, yüksek sesli olanlar kısılır. YouTube’da çalışmaz. Bazı diğer siteler de izin vermez, o zaman ses olduğu gibi kalır.",
+"Bir konuya dokun, listesi başlasın."
 ],
 zh: [
 "搜索",
@@ -3737,6 +3750,7 @@ zh: [
 "分组名称",
 "仅播放分组“{}”中的来源。",
 "统一音量",
-"声音小的视频会变大，声音大的会变小。对 YouTube 无效。有些其他网站也不允许，这时声音保持不变。"
+"声音小的视频会变大，声音大的会变小。对 YouTube 无效。有些其他网站也不允许，这时声音保持不变。",
+"点一个主题就会开始播放列表。"
 ],
 };

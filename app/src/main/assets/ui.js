@@ -31,10 +31,10 @@ function burst(el, color) { // Blase platzt: Ring dehnt sich, Tropfen fliegen
   }
   setTimeout(() => fx.remove(), 1000);
 }
-function drawBox() { // Startseite: sechs bunte Themenblasen, bei jedem Besuch andere
-  const mk = t => { const b = h('button', { className: 'float', style: `--c:${tone(t[0])};--d:${-Math.random() * 6}s;--s:${5 + Math.random() * 3}s;--y:${rnd(16) - 8}px;--z:${86 + rnd(14)}px`, 'aria-label': tx`Playlist zu ${tr(t[0])}`, onclick: () => { burst(b, tone(t[0])); topicList(t); } }, h('span', {}, tr(t[0]))); return b; };
+function drawBox() { // Startseite: sechs gleich große Themenblasen, bei jedem Besuch andere
+  const mk = t => { const b = h('button', { className: 'float', style: `--c:${tone(t[0])}`, 'aria-label': tx`Playlist zu ${tr(t[0])}`, onclick: () => { burst(b, tone(t[0])); topicList(t); } }, h('span', { style: tr(t[0]).length > 9 ? 'font-size:12px' : '' }, tr(t[0]))); return b; };
   const l = shuffle(TOPICS.filter(t => tr(t[0]).length < 11)).slice(0, 6).map(mk);
-  $('btop').replaceChildren(...l.slice(0, 3)); $('bbot').replaceChildren(...l.slice(3));
+  $('cloud').replaceChildren(...l);
   l.forEach((b, i) => move(b.firstChild, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 520, delay: i * 45, easing: 'cubic-bezier(.3,1.5,.5,1)' }));
 }
 const watching = () => { $('start').hidden = true; $('find').hidden = true; $('watch').hidden = false; };
@@ -148,7 +148,7 @@ function search(q, words) {
   if (S.set.mode === 'full') { watching(); goFull(); }
   return begin({ ...fresh(), q, words });
 }
-$('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) { $('q').blur(); search(q); } };
+$('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) { $('q').blur(); search(q); } else $('q').focus(); };
 function begin(l) { list = l; watching(); return step(l.pos + 1); }
 function surprise() {
   watching();
@@ -159,6 +159,7 @@ async function step(pos) {
   const l = list, t = ++ticket; if (!l) return surprise();
   cur = null; $('title').textContent = ''; $('meta').textContent = ''; $('chain').replaceChildren(); marks();
   if (l.max && pos >= l.max || l.fixed && pos >= l.items.length) return finish();
+  $('about').hidden = !l.q; $('about').textContent = l.q ? tx`Playlist zu ${l.q}` : '';
   l.pos = pos; busy(l.q ? tx`Suche „${l.q}“ …` : tx`Suche etwas Neues …`); fill(l);
   while (!l.items[pos] && l.run) { await new Promise(r => l.wake = r); l.wake = null; if (t !== ticket) return; }
   if (t !== ticket) return;
@@ -482,8 +483,9 @@ const goText = () => { if (S.set.group && !groups().includes(S.set.group)) S.set
 for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
 for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'scout', 'subs', 'even']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (k === 'subs') { const m = $('screen').querySelector('video'); if (m && cur) subtitles(cur, m); } else if (!/^(mode|auto|even|scout)$/.test(k)) retune(); }; }
 
-const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); };
+const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); $('time').classList.toggle('set', S.set.era > 0); };
 $('era').max = ERAS.length - 1; $('era').value = S.set.era; eraText();
+ERAS.forEach((x, i) => { const at = `inset-inline-start:${i / (ERAS.length - 1) * 100}%`; $('scale').append(h('i', { style: at })); if (i % 2 === 0) $('scale').append(h('span', { style: at }, i ? String(x[1]) : tx`Alle`)); }); // Zeitskala: Alle, 1950, 1970, 1990, 2010
 $('era').oninput = e => { S.set.era = +e.target.value; eraText(); pop($('eraout')); };
 $('era').onchange = () => { save(); resetPools(); };
 goText();

@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;min-height:44px}
 :focus-visible{outline:3px solid var(--pop);outline-offset:2px}
 main{flex:1;overflow-y:auto;overflow-x:hidden}
-section{padding:16px 16px 28px}
+section{padding:16px 16px 28px}#v-zufall{padding-bottom:16px}
 h1{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
 h2{font-size:18px;margin:26px 0 8px}
 p.sub{color:var(--mute)}
@@ -25,25 +25,26 @@ p.sub{color:var(--mute)}
 #stage .msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px;background:var(--bg);color:var(--mute)}
 .bubs3{display:flex;gap:10px;height:44px;align-items:center}.bubs3 i{width:18px;height:18px;border-radius:50%;background:#ffcf33;animation:hop .9s ease-in-out infinite alternate}.bubs3 i:nth-child(2){background:#ff7a90;animation-delay:.2s}.bubs3 i:nth-child(3){background:#4fe0c8;animation-delay:.4s}
 @keyframes hop{from{transform:translateY(9px) scale(.8)}to{transform:translateY(-9px) scale(1.1)}}
-@keyframes float{from{transform:translateY(calc(var(--y) - 7px))}to{transform:translateY(calc(var(--y) + 7px))}}
 @keyframes breathe{from{box-shadow:0 0 0 10px #ffcf3330,0 0 0 22px #ffcf3318}to{box-shadow:0 0 0 16px #ffcf3326,0 0 0 38px #ffcf330d}}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.fx i{position:absolute;border-radius:50%}
-.cloud{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
-.float{padding:0;border-radius:50%;animation:float var(--s) ease-in-out var(--d) infinite alternate}
-.float span{display:grid;place-items:center;width:var(--z);height:var(--z);border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff9 0 7%,transparent 9%),var(--c);color:#1b1030;font-size:13px;font-weight:750;transition:scale .15s}
+#themes{width:100%;max-width:340px}#themes p{margin-bottom:8px;font-size:15px}
+.cloud{display:grid;grid-template-columns:repeat(3,84px);justify-content:space-evenly;gap:8px 0}
+.float{padding:0;width:84px;height:84px;border-radius:50%}
+.float span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 28px 20px,#fff9 0 6px,transparent 7px),var(--c);color:#1b1030;font-size:13px;line-height:1.2;text-align:center;font-weight:750;transition:scale .15s}
 .float:active span{scale:.88}
-#time{width:100%;max-width:340px;color:var(--mute);font-size:15px;text-align:start}#time output{color:var(--ink);font-weight:750;margin-inline-start:auto}#time .info{font-size:14px}
+#time{width:100%;max-width:360px;background:var(--card);border-radius:16px;padding:8px 16px 12px;color:var(--mute);font-size:14px;text-align:start}#time .line{min-height:44px}#time .i{margin-inline-end:-12px}#time output{color:var(--ink);font-weight:750;margin-inline-start:auto;text-align:end}#time.set output{color:var(--pop)}#time .info{font-size:14px;padding:10px 0 0}
+#scale{position:relative;height:28px;margin:-6px 14px 0;font-size:12px;line-height:1}#scale i{position:absolute;top:0;width:2px;height:6px;margin-inline-start:-1px;border-radius:1px;background:var(--mute)}#scale span{position:absolute;top:12px;width:60px;margin-inline-start:-30px;text-align:center;white-space:nowrap}#scale span:first-of-type{width:auto;margin-inline-start:-14px}
 #era{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;display:block;cursor:pointer}
 #era::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--pop) var(--p),var(--line) var(--p))}
 #era::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-height:640px){#bbot{display:none!important}}
-#v-zufall{display:flex;flex-direction:column;min-height:100%}#v-zufall[hidden]{display:none}#find{margin:0 0 14px}
-#start{flex:1;display:grid;justify-items:center;align-content:space-evenly;text-align:center;gap:10px;padding:4px 0}
-#go{width:172px;height:172px;margin:22px 0 20px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff8 0 6%,transparent 8%),var(--pop);color:var(--popink);font-size:22px;font-weight:800;line-height:1.15;animation:breathe 2.4s ease-in-out infinite alternate;transition:scale .15s}
+#v-zufall{display:flex;flex-direction:column;min-height:100%}#v-zufall[hidden]{display:none}#find{margin:0 0 8px;gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px}#find:focus-within{border-color:var(--pop)}#find input{border:0;background:none;outline:0}#find .btn{background:var(--line);border-radius:11px;min-height:48px;padding:0 18px}
+#start{flex:1;display:grid;justify-items:center;align-content:space-evenly;text-align:center;gap:16px;padding:4px 0}
+#go{width:144px;height:144px;margin:20px 0 12px;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff8 0 6%,transparent 8%),var(--pop);color:var(--popink);font-size:20px;font-weight:800;line-height:1.15;animation:breathe 2.4s ease-in-out infinite alternate;transition:scale .15s}
 #go:active{scale:.93}
 #watch{--tone:#ffcf33}#stage{box-shadow:0 22px 70px -26px var(--tone);transition:box-shadow .8s}
 #screen{position:absolute;inset:0}
+#about{color:var(--pop);font-weight:650;margin:14px 0 -10px;overflow-wrap:anywhere}
 #title{font-size:21px;line-height:1.25;font-weight:750;margin:16px 0 4px;overflow-wrap:anywhere}
 #meta{color:var(--mute);overflow-wrap:anywhere}
 .btn,.chips button,#bubs button{transition:scale .15s,background .2s,color .2s}.btn:active,.chips button:active,#bubs button:active{scale:.95}
@@ -117,14 +118,14 @@ video::cue{font-size:150%}
 <main id="main">
   <section id="v-zufall">
     <form id="find" role="search"><input type="text" id="q" enterkeyhint="search" autocomplete="off" placeholder="Stichwort oder Satz" aria-label="Nach Videos suchen"><button class="btn">Suchen</button></form>
-    <div id="start"><div class="cloud" id="btop"></div>
+    <div id="start">
       <button id="go">Überrasch mich</button><p class="sub" id="gosub"></p>
-      <div id="time" data-info><div class="line"><label for="era">Aus welcher Zeit?</label><output id="eraout" for="era"></output><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><input type="range" id="era" min="0" step="1"><p class="info" hidden>Sobald du eine Zeit wählst, kommen nur Videos, bei denen ein Jahr angegeben ist. Alte Filme kommen fast alle von archive.org. Bei YouTube und PeerTube zählt das Jahr, in dem das Video hochgeladen wurde.</p></div>
-      <div class="cloud" id="bbot"></div></div>
+      <div id="time" data-info><div class="line"><label for="era">Aus welcher Zeit?</label><output id="eraout" for="era"></output><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><input type="range" id="era" min="0" step="1"><div id="scale" aria-hidden="true"></div><p class="info" hidden>Sobald du eine Zeit wählst, kommen nur Videos, bei denen ein Jahr angegeben ist. Alte Filme kommen fast alle von archive.org. Bei YouTube und PeerTube zählt das Jahr, in dem das Video hochgeladen wurde.</p></div>
+      <div id="themes"><p class="sub">Thema antippen und Playlist starten</p><div class="cloud" id="cloud"></div></div></div>
     <div id="watch" hidden>
       <div class="line top"><button class="back" id="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg><span>Zur Box</span></button><button class="back" id="full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button></div>
       <div id="stage"><div id="screen"></div><div id="dim"></div><button id="skip">Nächstes</button></div>
-      <div id="title"></div><div id="meta"></div>
+      <div id="about" hidden></div><div id="title"></div><div id="meta"></div>
       <button class="btn main big" id="next">Nächstes</button>
       <div class="tools">
         <button id="like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg><span>Mag ich</span></button>
