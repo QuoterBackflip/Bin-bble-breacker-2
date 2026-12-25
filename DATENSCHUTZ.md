@@ -27,6 +27,8 @@ Du löschst alles, indem du in Android die App-Daten löschst oder die App entfe
 Beim Suchen, Vorschlagen und Abspielen fragt die App die Quellen an, die du eingeschaltet hast. Übertragen werden deine IP-Adresse, technische Angaben zu Gerät und App und, wenn du suchst oder ein Thema wählst, die Suchwörter.
 
 - **PeerTube-Netz:** die Suchseite sepiasearch.org und die jeweilige PeerTube-Seite, auf der ein Video liegt
+- **Library of Congress:** loc.gov
+- **Automatische Quellensuche:** etwa einmal am Tag, und wenn du den Knopf dafür antippst, sucht die App nach neuen Quellen. Sie fragt dafür mit allgemeinen Themenwörtern sepiasearch.org, freigegebene PeerTube-Seiten, media.ccc.de, wikimedia.org und archive.org an, auch wenn diese Quellen ausgeschaltet sind. Welche Themen drankommen, hängt davon ab, was du zuletzt geschaut hast. Die tägliche Suche ist in den Optionen abschaltbar
 - **Internet Archive:** archive.org
 - **NASA:** images.nasa.gov und zugehörige Adressen
 - **Chaos Computer Club:** media.ccc.de
@@ -49,6 +51,8 @@ Kaufst du Plus oder unterstützt du die App mit einem Betrag, läuft der Kauf ü
 ## Teilen und Fehler melden
 
 Teilst du ein Video, übergibt die App Bild und Link an die App, die du auswählst. Schreibst du uns eine E-Mail, nutzen wir deine Adresse und deinen Text nur, um dir zu antworten und den Fehler zu beheben. Die Mail enthält App-Version, Browser-Kennung und Sprache, das kannst du vor dem Senden löschen.
+
+Meldest du ein Video, wird es auf deinem Handy gesperrt. Danach kannst du uns eine E-Mail mit dem Link und der Kennung des Videos schicken oder die Webseite einer Meldestelle öffnen. Ohne dein Zutun wird nichts verschickt.
 
 ## Rechtsgrundlagen und deine Rechte
 
@@ -89,6 +93,8 @@ You delete everything by clearing the app data in Android or uninstalling the ap
 When searching, suggesting and playing, the app contacts the sources you have switched on. This transmits your IP address, technical details about device and app and, when you search or pick a topic, the search words.
 
 - **PeerTube network:** the search site sepiasearch.org and the PeerTube site that hosts a video
+- **Library of Congress:** loc.gov
+- **Automatic source search:** about once a day, and whenever you tap the button for it, the app looks for new sources. It uses general topic words to query sepiasearch.org, approved PeerTube sites, media.ccc.de, wikimedia.org and archive.org, even if those sources are switched off. Which topics are used depends on what you watched recently. The daily search can be turned off in the options
 - **Internet Archive:** archive.org
 - **NASA:** images.nasa.gov and related addresses
 - **Chaos Computer Club:** media.ccc.de
@@ -111,6 +117,8 @@ If you buy Plus or support the app with an amount, the purchase is handled by Go
 ## Sharing and reporting problems
 
 When you share a video, the app hands the image and link to the app you choose. If you email us, we use your address and message only to reply and fix the problem. The email contains app version, browser identifier and language, which you can delete before sending.
+
+If you report a video, it is blocked on your phone. You can then send us an email with the link and ID of the video or open the website of a hotline. Nothing is sent unless you do it.
 
 ## Legal bases and your rights
 

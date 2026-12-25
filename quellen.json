@@ -2,6 +2,188 @@
  "stand": "2026-12-23",
  "vorschlaege": [
   {
+   "kind": "youtube",
+   "ref": "UCHpFyLQgg4h9VZuFyby7RbQ",
+   "name": "サイエンスチャンネル（JST）",
+   "url": "https://www.youtube.com/channel/UCHpFyLQgg4h9VZuFyby7RbQ",
+   "lang": [
+    "ja"
+   ],
+   "note": {
+    "ja": "科学と技術、YouTube",
+    "en": "科学と技術、YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCFCtZJTuJhE18k8IXwmXTYQ",
+   "name": "EBS 다큐",
+   "url": "https://www.youtube.com/channel/UCFCtZJTuJhE18k8IXwmXTYQ",
+   "lang": [
+    "ko"
+   ],
+   "note": {
+    "ko": "다큐멘터리, YouTube",
+    "en": "다큐멘터리, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCiNrmbGfxRnzVVqg4a9banQ",
+   "name": "公共電視-我們的島",
+   "url": "https://www.youtube.com/channel/UCiNrmbGfxRnzVVqg4a9banQ",
+   "lang": [
+    "zh"
+   ],
+   "note": {
+    "zh": "環境紀錄報導，YouTube",
+    "en": "環境紀錄報導，YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCc7pPNFBvIhI4iV7m8plJuA",
+   "name": "DW हिन्दी",
+   "url": "https://www.youtube.com/channel/UCc7pPNFBvIhI4iV7m8plJuA",
+   "lang": [
+    "hi"
+   ],
+   "note": {
+    "hi": "विज्ञान और तकनीक, YouTube",
+    "en": "विज्ञान और तकनीक, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCjr8T3-OrM9-DF_sCTuk0iA",
+   "name": "DW Indonesia",
+   "url": "https://www.youtube.com/channel/UCjr8T3-OrM9-DF_sCTuk0iA",
+   "lang": [
+    "id"
+   ],
+   "note": {
+    "id": "Sains, teknologi, dan lingkungan, YouTube",
+    "en": "Sains, teknologi, dan lingkungan, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UC0LSnqrwqtMwl2YwfUpO66g",
+   "name": "الجزيرة الوثائقية",
+   "url": "https://www.youtube.com/channel/UC0LSnqrwqtMwl2YwfUpO66g",
+   "lang": [
+    "ar"
+   ],
+   "note": {
+    "ar": "أفلام وثائقية، YouTube",
+    "en": "أفلام وثائقية، YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCVgvnGSFU41kIhEc09aztEg",
+   "name": "Arzamas",
+   "url": "https://www.youtube.com/channel/UCVgvnGSFU41kIhEc09aztEg",
+   "lang": [
+    "ru"
+   ],
+   "note": {
+    "ru": "История и культура, YouTube",
+    "en": "История и культура, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCdVBWUBCuREx1Q2Ikw9R8Mw",
+   "name": "TRT Belgesel",
+   "url": "https://www.youtube.com/channel/UCdVBWUBCuREx1Q2Ikw9R8Mw",
+   "lang": [
+    "tr"
+   ],
+   "note": {
+    "tr": "Belgeseller, YouTube",
+    "en": "Belgeseller, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCuaSMQWO4ZG4EMSXRL0fldA",
+   "name": "Centrum Nauki Kopernik",
+   "url": "https://www.youtube.com/channel/UCuaSMQWO4ZG4EMSXRL0fldA",
+   "lang": [
+    "pl"
+   ],
+   "note": {
+    "pl": "Nauka, YouTube",
+    "en": "Nauka, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCx7EWheHmjCW3vX8K2d09vg",
+   "name": "Geopop",
+   "url": "https://www.youtube.com/channel/UCx7EWheHmjCW3vX8K2d09vg",
+   "lang": [
+    "it"
+   ],
+   "note": {
+    "it": "Scienza e società, YouTube",
+    "en": "Scienza e società, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCkJ8uPxz6UvoI6ihgQJZnww",
+   "name": "DW Brasil",
+   "url": "https://www.youtube.com/channel/UCkJ8uPxz6UvoI6ihgQJZnww",
+   "lang": [
+    "pt"
+   ],
+   "note": {
+    "pt": "Jornalismo e reportagens, YouTube",
+    "en": "Jornalismo e reportagens, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCQ1GpKa15ulyoQuxz7H4rng",
+   "name": "DW Documental",
+   "url": "https://www.youtube.com/channel/UCQ1GpKa15ulyoQuxz7H4rng",
+   "lang": [
+    "es"
+   ],
+   "note": {
+    "es": "Documentales, YouTube",
+    "en": "Documentales, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCwI-JbGNsojunnHbFAc0M4Q",
+   "name": "ARTE",
+   "url": "https://www.youtube.com/channel/UCwI-JbGNsojunnHbFAc0M4Q",
+   "lang": [
+    "fr"
+   ],
+   "note": {
+    "fr": "Documentaires et culture, YouTube",
+    "en": "Documentaires et culture, YouTube"
+   }
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCLLibJTCy3sXjHLVaDimnpQ",
+   "name": "ARTE",
+   "url": "https://www.youtube.com/channel/UCLLibJTCy3sXjHLVaDimnpQ",
+   "lang": [
+    "de"
+   ],
+   "note": {
+    "de": "Dokus und Wissen, YouTube",
+    "en": "Dokus und Wissen, YouTube"
+   }
+  },
+  {
    "kind": "archive",
    "ref": "collection:universal_newsreels",
    "name": "Universal Newsreels",
@@ -22,6 +204,87 @@
     "zh": "美国老新闻影片",
     "ko": "미국의 옛 극장 뉴스",
     "ja": "アメリカの昔のニュース映画"
+   }
+  },
+  {
+   "kind": "ptchan",
+   "ref": "peertube.beeldengeluid.nl/openbeelden",
+   "name": "Open Beelden",
+   "url": "https://peertube.beeldengeluid.nl/c/openbeelden",
+   "note": {
+    "de": "Historische Aufnahmen aus den Niederlanden",
+    "en": "Historical footage from the Netherlands",
+    "es": "Imágenes históricas de los Países Bajos",
+    "fr": "Images historiques des Pays-Bas",
+    "it": "Filmati storici dai Paesi Bassi",
+    "pt": "Imagens históricas dos Países Baixos",
+    "pl": "Historyczne nagrania z Holandii",
+    "tr": "Hollanda’dan tarihî görüntüler",
+    "ru": "Исторические кадры из Нидерландов",
+    "ar": "لقطات تاريخية من هولندا",
+    "id": "Rekaman sejarah dari Belanda",
+    "hi": "नीदरलैंड के ऐतिहासिक दृश्य",
+    "zh": "荷兰历史影像",
+    "ko": "네덜란드의 역사 영상",
+    "ja": "オランダの歴史映像"
+   }
+  },
+  {
+   "kind": "ptinst",
+   "ref": "tilvids.com",
+   "name": "TILvids",
+   "url": "https://tilvids.com",
+   "note": {
+    "de": "Wissen und Technik, von Hand ausgewählt",
+    "en": "Hand-picked science and tech",
+    "es": "Ciencia y tecnología, seleccionadas a mano",
+    "fr": "Sciences et technique, choisies à la main",
+    "it": "Scienza e tecnologia, scelte a mano",
+    "pt": "Ciência e tecnologia, escolhidas a dedo",
+    "pl": "Nauka i technika, wybrane ręcznie",
+    "tr": "Elle seçilmiş bilim ve teknoloji",
+    "ru": "Наука и техника, отобрано вручную",
+    "ar": "علوم وتقنية مختارة يدويًا",
+    "id": "Sains dan teknologi pilihan",
+    "hi": "चुने हुए विज्ञान और तकनीक वीडियो",
+    "zh": "人工精选的科学与科技",
+    "ko": "엄선한 과학과 기술",
+    "ja": "厳選された科学と技術"
+   }
+  },
+  {
+   "kind": "ptchan",
+   "ref": "peertube.beeldengeluid.nl/themindoftheuniverse",
+   "name": "The Mind of the Universe",
+   "url": "https://peertube.beeldengeluid.nl/c/themindoftheuniverse",
+   "note": {
+    "de": "Große Forscher im Gespräch",
+    "en": "Leading scientists in conversation",
+    "es": "Conversaciones con grandes científicos",
+    "fr": "Entretiens avec de grands scientifiques",
+    "it": "Conversazioni con grandi scienziati",
+    "pt": "Conversas com grandes cientistas",
+    "pl": "Rozmowy z wybitnymi naukowcami",
+    "tr": "Önde gelen bilim insanlarıyla söyleşiler",
+    "ru": "Беседы с выдающимися учёными",
+    "ar": "حوارات مع كبار العلماء",
+    "id": "Percakapan dengan ilmuwan terkemuka",
+    "hi": "प्रमुख वैज्ञानिकों से बातचीत",
+    "zh": "对话顶尖科学家",
+    "ko": "저명한 과학자들과의 대화",
+    "ja": "一流の科学者との対話"
+   }
+  },
+  {
+   "kind": "ptinst",
+   "ref": "framatube.org",
+   "name": "Framatube",
+   "url": "https://framatube.org",
+   "lang": [
+    "fr"
+   ],
+   "note": {
+    "fr": "Logiciels libres et numérique"
    }
   },
   {
@@ -70,30 +333,58 @@
     "ko": "학생들이 생물학 프로젝트를 소개해요",
     "ja": "学生が生物学プロジェクトを紹介"
    }
-  },
-  {
-   "kind": "archive",
-   "ref": "collection:opensource_movies AND licenseurl:*creativecommons* AND -subject:(adult OR erotic OR nude OR porn OR sex)",
-   "name": "Freie Videos auf archive.org",
-   "url": "https://archive.org/details/opensource_movies",
-   "note": {
-    "de": "Von Nutzern hochgeladen, nicht geprüft",
-    "en": "Uploaded by users, not reviewed",
-    "es": "Subidos por usuarios, sin revisar",
-    "fr": "Mises en ligne par des utilisateurs, non vérifiées",
-    "it": "Caricati dagli utenti, non verificati",
-    "pt": "Enviados por utilizadores, não verificados",
-    "pl": "Przesłane przez użytkowników, niesprawdzone",
-    "tr": "Kullanıcılar yükledi, denetlenmedi",
-    "ru": "Загружено пользователями, не проверено",
-    "ar": "رفعها مستخدمون، دون مراجعة",
-    "id": "Diunggah pengguna, tidak diperiksa",
-    "hi": "उपयोगकर्ताओं ने अपलोड किए, जाँचे नहीं गए",
-    "zh": "由用户上传，未经审核",
-    "ko": "사용자가 올린 영상, 검토되지 않음",
-    "ja": "ユーザー投稿、未確認"
-   }
   }
  ],
- "gesperrt": []
+ "freigegeben": [
+  {
+   "host": "tilvids.com",
+   "name": "TILvids"
+  },
+  {
+   "host": "video.blender.org",
+   "name": "Blender Video"
+  },
+  {
+   "host": "peertube.beeldengeluid.nl",
+   "name": "Beeld & Geluid"
+  },
+  {
+   "host": "framatube.org",
+   "name": "Framatube"
+  },
+  {
+   "host": "peertube.heise.de",
+   "name": "heise online"
+  },
+  {
+   "host": "mediathek.fs1.tv",
+   "name": "FS1 Salzburg"
+  },
+  {
+   "host": "video.igem.org",
+   "name": "iGEM"
+  },
+  {
+   "host": "tube.rsi.cnr.it",
+   "name": "Tube@CNR"
+  }
+ ],
+ "gesperrt": [
+  "host:player.ojamajo.moe",
+  "host:po0.online",
+  "host:*.apps.education.fr",
+  "host:tube-sciences-technologies.apps.education.fr",
+  "host:tube-arts-lettres-sciences-humaines.apps.education.fr",
+  "host:tube-numerique-educatif.apps.education.fr",
+  "host:tube-langues-vivantes.apps.education.fr",
+  "host:tube-action-educative.apps.education.fr",
+  "host:peertube.lyceeconnecte.fr",
+  "host:www.pony.tube",
+  "ptchan|peertube.uno/cinema_channel",
+  "ptchan|peertube.uno/sicurezza_informatica",
+  "ptchan|peertube.uno/socialnetwork_channel",
+  "ptchan|peertube.uno/fibonacci_fucina",
+  "host:peertube.mgtow.pl",
+  "host:ufasofilmebi.net"
+ ]
 }

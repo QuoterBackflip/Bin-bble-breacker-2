@@ -10,3 +10,10 @@ Zufällige Videos aus selbst gewählten Quellen, ohne Algorithmus. Eigenständig
 APK: Bei jedem Hochladen baut GitHub sie automatisch. Unter **Actions → APK bauen** herunterladen: `…-apk` fürs Handy, `…-playstore` für den Play Store.
 Gemerkte Videos sind nur Links; es wird nichts heruntergeladen.
 Signiert wird mit dem geheimen Schlüssel aus dem GitHub-Geheimnis `SIGNIERUNG`. Fehlt es, wird mit `app/test.keystore` nur zum Testen gebaut.
+
+## Sicherheit
+
+`quellen.json` wird von den Apps etwa einmal am Tag geholt, ohne neue App-Version:
+
+- `freigegeben`: Nur von diesen PeerTube-Seiten spielt die App Videos. Vor dem Eintragen prüfen: keine offene Anmeldung, erkennbarer Betreiber, saubere Inhalte.
+- `gesperrt`: einzelnes Video (`pt:…`, `ia:…`), Kanal (`ptchan|seite/kanal`) oder ganze Seite (`host:beispiel.org`). Die Kennungen stehen in jeder Melde-Mail.
