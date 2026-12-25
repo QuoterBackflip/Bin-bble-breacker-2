@@ -45,13 +45,15 @@ function drawAsk() {
   const c = homeLand(), close = () => { DB.set('landAsked', true); box.hidden = true; }, go = cls => h('button', { className: cls, onclick: () => { DB.set('landOk', true); close(); show('quellen'); $('lands').scrollIntoView(); } }, LT[5]);
   box.replaceChildren(h('b', {}, LT[0]), h('p', {}, LT[1]), h('div', { className: 'sub2' }, ...(c ? [h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); close(); setLand(c, true); retune(); toast(tx`${landName(c)} ist jetzt eine Quelle.`); $('go').focus(); } }, flag(c) + ' ' + landName(c)), go('btn')] : [go('btn main')]), h('button', { className: 'btn', onclick: () => { close(); $('go').focus(); } }, tx`Nicht jetzt`)));
 }
+let allLands = false;
 function drawLands() { // unter „Quellen“: ein Tipp schaltet ein Land an oder aus
   const all = lands(); $('lands').hidden = !all.length; if (!all.length) return;
-  const flip = (c, b) => { const on = !landOn(c), go = () => { setLand(c, on); DB.set('landAsked', true); retune(); drawLands(); [...$('lands').querySelectorAll('[data-c]')].find(x => x.dataset.c === c).focus(); };
+  const flip = (c, b) => { const on = !landOn(c), go = () => { setLand(c, on); DB.set('landAsked', true); retune(); drawLands(); [...$('lands').querySelectorAll('[data-c]')].find(x => x.dataset.c === c)?.focus(); };
     if (!on || DB.get('landOk', false) || !landOf(c, null).some(x => x.kind === 'youtube')) return go();
     sheet(flag(c) + ' ' + landName(c), LT[1], h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); closePlus(); go(); } }, LT[2]), h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)); $('plusbox').back = b; };
   const home = homeLand(), order = [...all].sort((a, b) => landOn(b) - landOn(a) || (b === home) - (a === home));
-  $('lands').replaceChildren(h('h2', {}, LT[3]), h('p', { className: 'sub' }, LT[4]), h('div', { className: 'chips' }, ...order.map(c => { const b = h('button', { 'data-c': c, title: landOf(c, null).map(x => x.name).join(', '), 'aria-pressed': String(landOn(c)), onclick: () => flip(c, b) }, flag(c) + ' ' + landName(c)); return b; })),
+  const few = allLands || order.length < 16 ? order : order.slice(0, Math.max(12, order.filter(landOn).length + 6));
+  $('lands').replaceChildren(h('h2', {}, LT[3]), h('p', { className: 'sub' }, LT[4]), h('div', { className: 'chips' }, ...few.map(c => { const b = h('button', { 'data-c': c, title: landOf(c, null).map(x => x.name).join(', '), 'aria-pressed': String(landOn(c)), onclick: () => flip(c, b) }, flag(c) + ' ' + landName(c)); return b; }), few === order ? null : h('button', { onclick: () => { allLands = true; drawLands(); $('lands').querySelectorAll('[data-c]')[few.length].focus(); } }, `${tx`Alle`} (${order.length})`)),
     ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'quiet', onclick: () => suggest(null) }, LT[6])]));
 }
 const ISO = 'AE AF AL AM AO AR AT AU AZ BA BD BE BF BG BH BI BJ BO BR BT BW BY CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DO DZ EC EE EG ER ES ET FI FJ FR GA GB GE GH GM GN GR GT GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KR KW KZ LA LB LK LR LS LT LU LV LY MA MD ME MG MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PG PH PK PL PS PT PY QA RO RS RU RW SA SD SE SG SI SK SL SN SO SR SS SV SY SZ TD TG TH TJ TM TN TR TT TW TZ UA UG US UY UZ VE VN YE ZA ZM ZW'.split(' ');

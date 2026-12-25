@@ -576,6 +576,188 @@
    "url": "https://tube.rsi.cnr.it",
    "lang": ["it"],
    "land": ["IT"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Nigeria",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Nigeria",
+   "land": ["NG"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Uganda",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Uganda",
+   "land": ["UG"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Niger",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Niger",
+   "land": ["NE"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from South Africa",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_South_Africa",
+   "land": ["ZA"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Zambia",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Zambia",
+   "land": ["ZM"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Botswana",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Botswana",
+   "land": ["BW"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from India",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_India",
+   "land": ["IN"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Nepal",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Nepal",
+   "land": ["NP"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Bangladesh",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Bangladesh",
+   "land": ["BD"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Thailand",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Thailand",
+   "land": ["TH"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Laos",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Laos",
+   "land": ["LA"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from China",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_China",
+   "land": ["CN"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Japan",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Japan",
+   "land": ["JP"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from South Korea",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_South_Korea",
+   "land": ["KR"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from the United Arab Emirates",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_the_United_Arab_Emirates",
+   "land": ["AE"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Turkey",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Turkey",
+   "land": ["TR"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Mexico",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Mexico",
+   "land": ["MX"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Peru",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Peru",
+   "land": ["PE"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Germany",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Germany",
+   "land": ["DE"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Austria",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Austria",
+   "land": ["AT"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from France",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_France",
+   "land": ["FR"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from the United Kingdom",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_the_United_Kingdom",
+   "land": ["GB"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Poland",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Poland",
+   "land": ["PL"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Sweden",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Sweden",
+   "land": ["SE"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from Norway",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_Norway",
+   "land": ["NO"]
+  },
+  {
+   "kind": "commons",
+   "ref": "Videos from the Czech Republic",
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/Category:Videos_from_the_Czech_Republic",
+   "land": ["CZ"]
   }
  ],
  "gesperrt": [

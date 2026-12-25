@@ -150,7 +150,7 @@ const inLang = s => { const l = spoken(); return !l ? true : s.kind === 'land' ?
 // Spricht eine mitgelieferte Quelle weder die Sprache der App noch Englisch, kommt sie ohne Sprachauswahl nur selten.
 const near = s => spoken() || !s.preset || !s.speech || s.speech.some(x => x === LANG || x === 'en') ? 1 : .2;
 /* Länder: jedes Land ist eine Quelle (kind „land“), die aus allen Quellen dieses Landes in quellen.json zieht. */
-const landOf = (ref, l = spoken()) => LISTED.lands.filter(x => arr(x.land).includes(ref) && (!l || !arr(x.lang).length || arr(x.lang).some(y => l.includes(y))) && !bannedSrc(x) && (NATIVE || x.kind !== 'youtube'));
+const landOf = (ref, l = spoken()) => LISTED.lands.filter(x => arr(x.land).includes(ref) && (!l || arr(x.lang).some(y => l.includes(y))) && !bannedSrc(x) && (NATIVE || x.kind !== 'youtube'));
 const landNames = (() => { try { return new Intl.DisplayNames([LANG], { type: 'region' }); } catch { return null; } })();
 const landName = c => landNames && landNames.of(c) || c;
 for (const s of S.sources) if (s.kind === 'land') s.name = landName(s.ref); // Ländernamen in der Sprache der App
@@ -223,13 +223,24 @@ async function tubeItems(x) {
 }
 const nasaItems = r => arr(r.collection.items).map(i => { const x = i.data[0]; return { key: 'nasa:' + x.nasa_id, kind: 'nasa', id: x.nasa_id, title: plain(x.title), by: 'NASA', year: yearOf(x.date_created), dur: 0, tags: arr(x.keywords), page: 'https://images.nasa.gov/details/' + enc(x.nasa_id), poster: https((arr(i.links).find(l => l.render === 'image') || {}).href), channel: null }; });
 const cccItem = (e, a = String(e.conference_url || '').split('/').pop(), name = plain(e.conference_title) || a) => ({ key: 'ccc:' + e.guid, kind: 'ccc', id: e.guid, title: plain(e.title), by: arr(e.persons).join(', ') || name, year: yearOf(e.date || e.release_date), dur: +e.length || 0, tags: arr(e.tags).filter(t => !/\d/.test(t)), page: https(e.frontend_link), poster: https(e.thumb_url), channel: a ? { kind: 'ccc', ref: a, name, note: 'media.ccc.de', url: 'https://media.ccc.de/c/' + a } : null });
-async function commonsList(q, sort) {
-    const d = await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=20&gsrsort=${sort}&gsrsearch=${enc('filetype:video ' + q)}&prop=videoinfo&viprop=url%7Csize%7Cderivatives&viurlwidth=480&origin=*`);
+// Freie Lizenzen verlangen meist Urheber und Lizenz, beides steht deshalb bei jedem Commons-Video.
+const credit = m => { const x = k => plain((m[k] || {}).value), who = x('Artist'), lic = x('LicenseShortName'); return [who.length > 60 ? who.slice(0, 59).trimEnd() + '…' : who, lic, 'Wikimedia Commons'].filter(Boolean).join(', '); };
+/* Länder-Sammlungen bei Commons: samt Unterkategorien. Klappt das nicht (zu viele Unterkategorien), nur die Kategorie selbst.
+   Hochladen darf dort jeder, deshalb fliegt nach Titel raus: Gewalt, Politik, Wiki-Schulungen; außerdem winzige Bilder. */
+const GRIM = /\b(wars?|warfare|battle|attack\w*|bomb\w*|airstrike|missiles?|massacre|genocide|shooting|shot dead|kill\w*|murder\w*|riots?|clash\w*|terror\w*|execut\w*|funeral|burial|corpse|dead|death|accident|crash|slaughter\w*|sacrific\w*|circumcision|police|arrest\w*|prison|torture|protest\w*|demonstration|military|army|troops|parade|krieg|unfall|polizei|demo|guerre|guerra|police|manifestation)\b/i;
+const DRY = /\b(wiki\w*|edit-?a-?thon|workshop|webinar|meeting|meetup|conference|parliament|president|minister|election|campaign|press|speech|interview with|tutorial|screencast|presentation|training)\b/i;
+async function landCommons(ref, c, sort = 'random', extra = '') {
+  const ok = l => l.filter(v => v && v.high >= 360 && !RUDE.test(v.title) && !GRIM.test(v.title) && !DRY.test(v.title)), ask = k => commonsList(`${k}:"${ref}"${extra}`, sort, 50);
+  if (c.flat) return ok(await ask('incategory'));
+  const l = ok(await ask('deepcat').catch(() => [])); if (l.length || extra) return l; const f = ok(await ask('incategory')); c.flat = f.length > 0; return f;
+}
+async function commonsList(q, sort, count = 20) {
+    const d = await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=${count}&gsrsort=${sort}&gsrsearch=${enc('filetype:video ' + q)}&prop=videoinfo&viprop=url%7Csize%7Cderivatives%7Cextmetadata&viextmetadatafilter=Artist%7CLicenseShortName%7CDateTimeOriginal&viurlwidth=480&origin=*`);
     return arr((d.query || {}).pages).map(p => {
       const i = arr(p.videoinfo)[0]; if (!i) return null;
       const f = arr(i.derivatives).filter(x => /webm|mp4/.test(x.type) && x.height <= 720).sort((a, b) => b.height - a.height)[0];
       const src = https(f ? f.src : /\.(webm|mp4)$/i.test(i.url) ? i.url : ''); if (!src) return null;
-      return { key: 'wm:' + p.pageid, kind: 'direct', src, title: p.title.replace(/^File:|\.\w+$/g, ''), by: 'Wikimedia Commons', dur: +i.duration || 0, tags: [], page: https(i.descriptionurl), poster: https(i.thumburl), channel: null };
+      return { key: 'wm:' + p.pageid, kind: 'direct', src, title: p.title.replace(/^File:|\.\w+$/g, ''), by: credit(i.extmetadata || {}), high: +i.height || 0, year: yearOf(((i.extmetadata || {}).DateTimeOriginal || {}).value), dur: +i.duration || 0, tags: [], page: https(i.descriptionurl), poster: https(i.thumburl), channel: null };
     });
   }
 
@@ -280,7 +291,7 @@ const PROV = {
     return ytItems(d, s.name);
   },
   land: async (s, c) => { // vier Quellen des Landes auf einmal, von jeder höchstens drei Videos, damit es bunt bleibt
-    const r = await Promise.allSettled(shuffle(landOf(s.ref)).slice(0, 4).map(x => x.kind === 'youtube' ? tubeItems(x) : PROV[x.kind](x, c[sid(x)] ??= {}).then(l => shuffle(l.filter(v => v && !poor(v, { ...x, found: true }))).slice(0, 3)))), ok = r.filter(x => x.status === 'fulfilled');
+    const r = await Promise.allSettled(shuffle(landOf(s.ref)).slice(0, 4).map(x => x.kind === 'youtube' ? tubeItems(x) : (x.kind === 'commons' ? landCommons(x.ref, c[sid(x)] ??= {}) : PROV[x.kind](x, c[sid(x)] ??= {})).then(l => shuffle(l.filter(v => v && !poor(v, { ...x, found: true }))).slice(0, 3)))), ok = r.filter(x => x.status === 'fulfilled');
     if (!ok.length) throw new Error('nicht erreichbar'); return shuffle(ok.flatMap(x => mixed(x.value)));
   },
   feed: async s => { const d = xml(await get(s.ref, 'text')); if (!d) throw new Error('Feed unlesbar'); return feedItems(d, s); }
@@ -408,7 +419,7 @@ async function searchAll(q) {
     ptinst: s => get(`https://${s.ref}/api/v1/search/videos?search=${enc(words)}&count=30&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`).then(d => arr(d.data).map(v => ptItem(v, s.ref))),
     archive: s => iaQ(`(${s.ref})${iaQ2(s)} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => iaItems(d.docs, s)),
     nasa: () => get(`https://images-api.nasa.gov/search?q=${enc(words)}&media_type=video&page_size=30`).then(nasaItems),
-    land: async s => (await Promise.allSettled(landOf(s.ref).map(x => x.kind === 'youtube' ? tubeItems(x).then(l => l.filter(v => low.every(y => v.title.toLowerCase().includes(y)))) : run[x.kind] ? run[x.kind](x) : []))).flatMap(r => r.status === 'fulfilled' ? r.value : []),
+    land: async s => (await Promise.allSettled(landOf(s.ref).map(x => x.kind === 'youtube' ? tubeItems(x).then(l => l.filter(v => low.every(y => v.title.toLowerCase().includes(y)))) : x.kind === 'commons' ? landCommons(x.ref, {}, 'relevance', ' ' + words) : run[x.kind] ? run[x.kind](x) : []))).flatMap(r => r.status === 'fulfilled' ? r.value : []),
     ccc: s => get('https://api.media.ccc.de/public/events/search?q=' + enc(words)).then(d => arr(d.events).filter(e => !s.ref || String(e.conference_url).endsWith('/' + s.ref)).map(e => cccItem(e))),
     loc: () => locList(words, 1).then(locItems),
     commons: s => commonsList((s.ref ? `incategory:"${s.ref}" ` : '') + words, 'relevance')
