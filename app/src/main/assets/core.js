@@ -47,22 +47,23 @@ function topicWords(t) { // Suchwörter eines Themas in den gewählten Sprachen
   const l = spoken() || (SPEECH[LANG][2] ? [LANG, 'en'] : ['de', 'en']); // ohne Auswahl: Sprache der App plus Englisch
   return l.map(x => x === 'de' ? t[0] : x === 'en' ? t[1] : SPEECH[x][2].split('|')[TOPICS.indexOf(t)]);
 }
+// Historische Filme haben kleine Anteile, sonst wäre mehr als jedes zweite Video ein alter Film.
 // min: so oft muss ein Video mindestens angesehen worden sein. q: Zusatzfilter für archive.org. w: Anteil beim Ziehen. speech: Sprachen der Quelle.
 const PRESETS = [
   { kind: 'commons', ref: 'Videos by Terra X|Videos by Terra X with German subtitle file unchecked', name: 'Terra X', note: {"de": "Kurze Erklärfilme vom ZDF", "en": "Short explainers from German TV (ZDF)", "es": "Vídeos explicativos de la TV alemana (ZDF)", "fr": "Courtes explications de la télé allemande (ZDF)", "it": "Brevi video della TV tedesca (ZDF)", "pt": "Vídeos explicativos da TV alemã (ZDF)", "pl": "Krótkie filmy niemieckiej telewizji ZDF", "tr": "Alman televizyonu ZDF’den kısa anlatımlar", "ru": "Короткие ролики немецкого ТВ (ZDF)", "ar": "شروحات قصيرة من التلفزيون الألماني ZDF", "id": "Video penjelasan singkat dari TV Jerman (ZDF)", "hi": "जर्मन टीवी ZDF के छोटे व्याख्या वीडियो", "zh": "德国电视二台的科普短片", "ko": "독일 ZDF 방송의 짧은 해설 영상", "ja": "ドイツZDFの短い解説動画"}, url: 'https://commons.wikimedia.org/wiki/Category:Videos_by_Terra_X', speech: ['de'], on: true },
   { kind: 'commons', ref: 'Featured media', name: 'Wikimedia Featured', note: {"de": "Von der Wikipedia-Gemeinschaft ausgezeichnet", "en": "Awarded by the Wikipedia community", "es": "Premiados por la comunidad de Wikipedia", "fr": "Distinguées par la communauté Wikipédia", "it": "Premiati dalla comunità di Wikipedia", "pt": "Premiados pela comunidade da Wikipédia", "pl": "Wyróżnione przez społeczność Wikipedii", "tr": "Vikipedi topluluğunca ödüllendirildi", "ru": "Отмечены сообществом Википедии", "ar": "مميزة باختيار مجتمع ويكيبيديا", "id": "Pilihan komunitas Wikipedia", "hi": "विकिपीडिया समुदाय द्वारा चुने गए", "zh": "维基百科社区评选的优秀视频", "ko": "위키백과 공동체가 뽑은 영상", "ja": "ウィキペディアのコミュニティが選出"}, url: 'https://commons.wikimedia.org/wiki/Category:Featured_media', on: true },
-  { kind: 'ptinst', ref: 'tilvids.com', name: 'TILvids', note: {"de": "Wissen und Technik, von Hand ausgewählt", "en": "Hand-picked science and tech", "es": "Ciencia y tecnología, seleccionadas a mano", "fr": "Sciences et technique, choisies à la main", "it": "Scienza e tecnologia, scelte a mano", "pt": "Ciência e tecnologia, escolhidas a dedo", "pl": "Nauka i technika, wybrane ręcznie", "tr": "Elle seçilmiş bilim ve teknoloji", "ru": "Наука и техника, отобрано вручную", "ar": "علوم وتقنية مختارة يدويًا", "id": "Sains dan teknologi pilihan", "hi": "चुने हुए विज्ञान और तकनीक वीडियो", "zh": "人工精选的科学与科技", "ko": "엄선한 과학과 기술", "ja": "厳選された科学と技術"}, url: 'https://tilvids.com', min: 50, on: true },
+  { kind: 'ptinst', ref: 'tilvids.com', name: 'TILvids', note: {"de": "Wissen und Technik, von Hand ausgewählt", "en": "Hand-picked science and tech", "es": "Ciencia y tecnología, seleccionadas a mano", "fr": "Sciences et technique, choisies à la main", "it": "Scienza e tecnologia, scelte a mano", "pt": "Ciência e tecnologia, escolhidas a dedo", "pl": "Nauka i technika, wybrane ręcznie", "tr": "Elle seçilmiş bilim ve teknoloji", "ru": "Наука и техника, отобрано вручную", "ar": "علوم وتقنية مختارة يدويًا", "id": "Sains dan teknologi pilihan", "hi": "चुने हुए विज्ञान और तकनीक वीडियो", "zh": "人工精选的科学与科技", "ko": "엄선한 과학과 기술", "ja": "厳選された科学と技術"}, url: 'https://tilvids.com', min: 50, speech: ['fr'], on: true },
   { kind: 'ptchan', ref: 'peertube.beeldengeluid.nl/themindoftheuniverse', name: 'The Mind of the Universe', note: {"de": "Große Forscher im Gespräch", "en": "Leading scientists in conversation", "es": "Conversaciones con grandes científicos", "fr": "Entretiens avec de grands scientifiques", "it": "Conversazioni con grandi scienziati", "pt": "Conversas com grandes cientistas", "pl": "Rozmowy z wybitnymi naukowcami", "tr": "Önde gelen bilim insanlarıyla söyleşiler", "ru": "Беседы с выдающимися учёными", "ar": "حوارات مع كبار العلماء", "id": "Percakapan dengan ilmuwan terkemuka", "hi": "प्रमुख वैज्ञानिकों से बातचीत", "zh": "对话顶尖科学家", "ko": "저명한 과학자들과의 대화", "ja": "一流の科学者との対話"}, url: 'https://peertube.beeldengeluid.nl/c/themindoftheuniverse', speech: ['en'], w: .5, on: true },
-  { kind: 'archive', ref: 'collection:silent_films', q: 'year:[1895 TO 1930] AND downloads:[5000 TO 99999999] AND avg_rating:[3.5 TO 5]', name: 'Stummfilme', note: {"de": "Chaplin, Keaton und andere Klassiker", "en": "Chaplin, Keaton and other classics", "es": "Chaplin, Keaton y otros clásicos", "fr": "Chaplin, Keaton et autres classiques", "it": "Chaplin, Keaton e altri classici", "pt": "Chaplin, Keaton e outros clássicos", "pl": "Chaplin, Keaton i inne klasyki", "tr": "Chaplin, Keaton ve diğer klasikler", "ru": "Чаплин, Китон и другая классика", "ar": "تشابلن وكيتون وكلاسيكيات أخرى", "id": "Chaplin, Keaton, dan film klasik lain", "hi": "चैपलिन, कीटन और अन्य क्लासिक", "zh": "卓别林、基顿等经典默片", "ko": "채플린, 키턴 등 고전 영화", "ja": "チャップリン、キートンなどの名作"}, url: 'https://archive.org/details/silent_films', on: true },
+  { kind: 'archive', ref: 'collection:silent_films', q: 'year:[1895 TO 1930] AND downloads:[5000 TO 99999999] AND avg_rating:[3.5 TO 5]', name: 'Stummfilme', note: {"de": "Chaplin, Keaton und andere Klassiker", "en": "Chaplin, Keaton and other classics", "es": "Chaplin, Keaton y otros clásicos", "fr": "Chaplin, Keaton et autres classiques", "it": "Chaplin, Keaton e altri classici", "pt": "Chaplin, Keaton e outros clássicos", "pl": "Chaplin, Keaton i inne klasyki", "tr": "Chaplin, Keaton ve diğer klasikler", "ru": "Чаплин, Китон и другая классика", "ar": "تشابلن وكيتون وكلاسيكيات أخرى", "id": "Chaplin, Keaton, dan film klasik lain", "hi": "चैपलिन, कीटन और अन्य क्लासिक", "zh": "卓别林、基顿等经典默片", "ko": "채플린, 키턴 등 고전 영화", "ja": "チャップリン、キートンなどの名作"}, url: 'https://archive.org/details/silent_films', w: 0.35, on: true },
   // Nur bis 1930: in den großen Spielfilm-Sammlungen liegen auch Raubkopien neuerer Filme, ältere sind in den USA gemeinfrei
-  { kind: 'archive', ref: 'collection:feature_films', q: 'year:[1895 TO 1930] AND downloads:[10000 TO 99999999]', name: 'Kinoklassiker', note: {"de": "Große Spielfilme bis 1930", "en": "Great feature films up to 1930", "es": "Grandes películas hasta 1930", "fr": "Grands films jusqu’en 1930", "it": "Grandi film fino al 1930", "pt": "Grandes filmes até 1930", "pl": "Wielkie filmy do 1930 roku", "tr": "1930’a kadar büyük filmler", "ru": "Великие фильмы до 1930 года", "ar": "أفلام كبرى حتى عام 1930", "id": "Film besar hingga 1930", "hi": "1930 तक की महान फ़िल्में", "zh": "1930年以前的经典长片", "ko": "1930년까지의 명작 영화", "ja": "1930年までの名作長編"}, url: 'https://archive.org/details/feature_films', w: .7, on: true },
-  { kind: 'archive', ref: 'collection:(georgesmelies OR segundodechomon)', name: 'Méliès & Chomón', note: {"de": "Zaubertricks aus den Anfängen des Kinos", "en": "Magic tricks from the dawn of cinema", "es": "Trucos de magia de los inicios del cine", "fr": "Tours de magie des débuts du cinéma", "it": "Trucchi magici dagli albori del cinema", "pt": "Truques de magia dos primórdios do cinema", "pl": "Magiczne sztuczki z początków kina", "tr": "Sinemanın ilk yıllarından sihir oyunları", "ru": "Волшебные трюки из ранних лет кино", "ar": "خدع سحرية من بدايات السينما", "id": "Trik sulap dari awal mula sinema", "hi": "सिनेमा के शुरुआती दौर के जादुई करतब", "zh": "电影诞生之初的魔术奇观", "ko": "영화 초창기의 마술 트릭", "ja": "映画草創期のトリック映像"}, url: 'https://archive.org/details/georgesmelies', w: .7, on: true },
-  { kind: 'archive', ref: 'collection:prelinger', q: 'downloads:[5000 TO 99999999] AND avg_rating:[3.5 TO 5]', name: 'Prelinger-Archiv', note: 'Alte Lehr- und Werbefilme', url: 'https://archive.org/details/prelinger', on: true },
-  { kind: 'archive', ref: 'collection:classic_cartoons', q: 'downloads:[5000 TO 99999999]', name: 'Klassische Cartoons', note: 'archive.org', url: 'https://archive.org/details/classic_cartoons', on: true },
-  { kind: 'archive', ref: 'collection:computerchronicles', q: 'downloads:[3000 TO 99999999]', name: 'Computer Chronicles', note: 'Computer-Fernsehen der 80er und 90er', url: 'https://archive.org/details/computerchronicles', w: .5, on: true },
+  { kind: 'archive', ref: 'collection:feature_films', q: 'year:[1895 TO 1930] AND downloads:[10000 TO 99999999]', name: 'Kinoklassiker', note: {"de": "Große Spielfilme bis 1930", "en": "Great feature films up to 1930", "es": "Grandes películas hasta 1930", "fr": "Grands films jusqu’en 1930", "it": "Grandi film fino al 1930", "pt": "Grandes filmes até 1930", "pl": "Wielkie filmy do 1930 roku", "tr": "1930’a kadar büyük filmler", "ru": "Великие фильмы до 1930 года", "ar": "أفلام كبرى حتى عام 1930", "id": "Film besar hingga 1930", "hi": "1930 तक की महान फ़िल्में", "zh": "1930年以前的经典长片", "ko": "1930년까지의 명작 영화", "ja": "1930年までの名作長編"}, url: 'https://archive.org/details/feature_films', w: .3, on: true },
+  { kind: 'archive', ref: 'collection:(georgesmelies OR segundodechomon)', name: 'Méliès & Chomón', note: {"de": "Zaubertricks aus den Anfängen des Kinos", "en": "Magic tricks from the dawn of cinema", "es": "Trucos de magia de los inicios del cine", "fr": "Tours de magie des débuts du cinéma", "it": "Trucchi magici dagli albori del cinema", "pt": "Truques de magia dos primórdios do cinema", "pl": "Magiczne sztuczki z początków kina", "tr": "Sinemanın ilk yıllarından sihir oyunları", "ru": "Волшебные трюки из ранних лет кино", "ar": "خدع سحرية من بدايات السينما", "id": "Trik sulap dari awal mula sinema", "hi": "सिनेमा के शुरुआती दौर के जादुई करतब", "zh": "电影诞生之初的魔术奇观", "ko": "영화 초창기의 마술 트릭", "ja": "映画草創期のトリック映像"}, url: 'https://archive.org/details/georgesmelies', w: .2, on: true },
+  { kind: 'archive', ref: 'collection:prelinger', q: 'downloads:[5000 TO 99999999] AND avg_rating:[3.5 TO 5]', name: 'Prelinger-Archiv', note: 'Alte Lehr- und Werbefilme', url: 'https://archive.org/details/prelinger', w: 0.4, on: true },
+  { kind: 'archive', ref: 'collection:classic_cartoons', q: 'downloads:[5000 TO 99999999]', name: 'Klassische Cartoons', note: 'archive.org', url: 'https://archive.org/details/classic_cartoons', w: 0.5, on: true },
+  { kind: 'archive', ref: 'collection:computerchronicles', q: 'downloads:[3000 TO 99999999]', name: 'Computer Chronicles', note: 'Computer-Fernsehen der 80er und 90er', url: 'https://archive.org/details/computerchronicles', w: .3, on: true },
   { kind: 'ptinst', ref: 'video.blender.org', name: 'Blender Video', note: 'Animationsfilme und Making-ofs', url: 'https://video.blender.org', min: 100, w: .5, on: true },
   { kind: 'nasa', ref: '', name: 'NASA', note: 'Raumfahrt', url: 'https://images.nasa.gov', on: true },
-  { kind: 'loc', ref: '', name: 'Library of Congress', note: {"de": "Historische Filme und Vorträge", "en": "Historic films and talks", "es": "Películas históricas y charlas", "fr": "Films historiques et conférences", "it": "Film storici e conferenze", "pt": "Filmes históricos e palestras", "pl": "Filmy historyczne i wykłady", "tr": "Tarihî filmler ve konuşmalar", "ru": "Исторические фильмы и лекции", "ar": "أفلام تاريخية ومحاضرات", "id": "Film sejarah dan ceramah", "hi": "ऐतिहासिक फ़िल्में और व्याख्यान", "zh": "历史影片与讲座", "ko": "역사 영상과 강연", "ja": "歴史的な映画と講演"}, url: 'https://www.loc.gov/film-and-videos/', speech: ['en'], on: true },
+  { kind: 'loc', ref: '', name: 'Library of Congress', note: {"de": "Historische Filme und Vorträge", "en": "Historic films and talks", "es": "Películas históricas y charlas", "fr": "Films historiques et conférences", "it": "Film storici e conferenze", "pt": "Filmes históricos e palestras", "pl": "Filmy historyczne i wykłady", "tr": "Tarihî filmler ve konuşmalar", "ru": "Исторические фильмы и лекции", "ar": "أفلام تاريخية ومحاضرات", "id": "Film sejarah dan ceramah", "hi": "ऐतिहासिक फ़िल्में और व्याख्यान", "zh": "历史影片与讲座", "ko": "역사 영상과 강연", "ja": "歴史的な映画と講演"}, url: 'https://www.loc.gov/film-and-videos/', speech: ['en'], w: .4, on: true },
   { kind: 'sepia', ref: '', name: 'PeerTube-Netz', note: 'Unabhängige Videoseiten weltweit', min: 100, w: .35, on: false }, // auch raubkopierte Filme dabei, deshalb nicht von allein an und nur mit freier Lizenz
   { kind: 'ccc', ref: '', name: 'Chaos Computer Club', note: 'Vorträge, media.ccc.de', url: 'https://media.ccc.de', on: false },
   { kind: 'commons', ref: '', name: 'Wikimedia Commons', note: 'Bunt gemischt', url: 'https://commons.wikimedia.org', on: false },
@@ -75,6 +76,7 @@ const LIST = 'https://raw.githubusercontent.com/QuoterBackflip/Bin-bble-breacker
 function readList(d) { // nur, was die App kennt und was sauber aussieht
   const word = x => typeof x === 'string' || !!x && typeof x === 'object' && typeof (x.en || x.de) === 'string';
   return { offer: arr(d.vorschlaege).filter(s => s && /^(archive|ptinst|ptchan|ptacc|youtube|feed|ccc|commons)$/.test(s.kind) && typeof s.ref === 'string' && s.ref && word(s.name) && word(s.note || '') && https(s.url)), ban: new Set(arr(d.gesperrt).filter(x => typeof x === 'string')),
+    lands: arr(d.laender || BUILTIN.laender).filter(x => x && /^(ptinst|ptchan|ptacc|youtube|feed|ccc|commons|archive)$/.test(x.kind) && typeof x.ref === 'string' && x.ref && typeof x.name === 'string' && https(x.url) && arr(x.land).some(l => /^[A-Z]{2}$/.test(l))), // Quellen je Land
     allow: new Map(arr(d.freigegeben || BUILTIN.freigegeben).filter(x => x && typeof x.host === 'string').map(x => [x.host.toLowerCase(), String(x.name || x.host)])) }; // PeerTube nur von diesen Seiten: von Hand geprüft, keine offene Anmeldung
 }
 let LISTED = readList(DB.get('list', null) || BUILTIN);
@@ -85,7 +87,7 @@ async function refreshList() {
 }
 const said = x => typeof x === 'string' ? tr(x) : x ? x[LANG] || x.en || x.de : '';
 const inGroup = s => !S.set.group || arr(s.groups).includes(S.set.group);
-const offers = () => LISTED.offer.filter(s => (!s.lang || arr(s.lang).some(x => x === LANG || x === S.set.lang)) && !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s)).sort((a, b) => !!b.lang - !!a.lang).map(({ lang, ...s }) => ({ ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }));
+const offers = () => LISTED.offer.filter(s => !LISTED.lands.some(x => sid(x) === sid(s)) && (!s.lang || arr(s.lang).some(x => x === LANG || x === S.set.lang)) && !S.sources.some(x => sid(x) === sid(s)) && !bannedSrc(s)).sort((a, b) => !!b.lang - !!a.lang).map(({ lang, ...s }) => ({ ...s, name: typeof s.name === 'string' ? s.name : said(s.name), note: said(s.note) }));
 // Gesperrt wird ein Video („ia:kennung“), eine ganze Seite („host:beispiel.org“) oder eine Quelle bzw. ein Kanal („ptchan|seite/kanal“).
 // Offene Sammlungen bei archive.org prüft niemand, die bleiben draußen.
 const OPENIA = /opensource_movies|collection:\(?community/;
@@ -144,7 +146,24 @@ const durQ = () => ({ all: '', mini: '&durationMax=179', short: '&durationMax=59
 const langQ = () => (spoken() || []).flatMap(x => x === 'zh' ? ['zh', 'zh-Hans', 'zh-Hant'] : [x]).map(x => '&languageOneOf[]=' + x).join('');
 const iaLang = () => spoken() ? ` AND language:(${spoken().map(x => SPEECH[x][1]).join(' OR ')})` : '';
 // Welche Quellen können zur gewählten Sprache etwas sagen? Eigene Kanäle und Feeds sind bewusst gewählt und bleiben.
-const inLang = s => { const l = spoken(); return !l || !s.preset || arr(s.speech).some(x => l.includes(x)) || /^(sepia|archive|ptinst)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
+const inLang = s => { const l = spoken(); return !l ? true : s.kind === 'land' ? landOf(s.ref).length > 0 : !s.preset || arr(s.speech).some(x => l.includes(x)) || /^(sepia|archive|ptinst)$/.test(s.kind) || s.kind === 'nasa' && l.includes('en') || s.kind === 'ccc' && l.some(x => x === 'de' || x === 'en'); };
+// Spricht eine mitgelieferte Quelle weder die Sprache der App noch Englisch, kommt sie ohne Sprachauswahl nur selten.
+const near = s => spoken() || !s.preset || !s.speech || s.speech.some(x => x === LANG || x === 'en') ? 1 : .2;
+/* Länder: jedes Land ist eine Quelle (kind „land“), die aus allen Quellen dieses Landes in quellen.json zieht. */
+const landOf = (ref, l = spoken()) => LISTED.lands.filter(x => arr(x.land).includes(ref) && (!l || !arr(x.lang).length || arr(x.lang).some(y => l.includes(y))) && !bannedSrc(x) && (NATIVE || x.kind !== 'youtube'));
+const landNames = (() => { try { return new Intl.DisplayNames([LANG], { type: 'region' }); } catch { return null; } })();
+const landName = c => landNames && landNames.of(c) || c;
+for (const s of S.sources) if (s.kind === 'land') s.name = landName(s.ref); // Ländernamen in der Sprache der App
+const flag = c => String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt()));
+const lands = () => [...new Set(LISTED.lands.flatMap(x => arr(x.land)))].filter(c => /^[A-Z]{2}$/.test(c) && landOf(c, null).length).sort((a, b) => landName(a).localeCompare(landName(b), LANG));
+function homeLand() { // Land aus der Handysprache („de-AT“), sonst das naheliegende zur Sprache der App
+  const all = lands(), r = (navigator.languages || []).map(x => (/^[a-z]{2,3}(?:-[A-Z][a-z]{3})?-([A-Z]{2})$/.exec(x) || [])[1]).find(Boolean);
+  if (r) return all.includes(r) ? r : ''; const c = { de: 'DE', en: 'US', es: 'ES', fr: 'FR', it: 'IT', pt: 'BR', pl: 'PL', tr: 'TR', ru: 'RU', ar: 'EG', id: 'ID', hi: 'IN', zh: 'TW', ko: 'KR', ja: 'JP' }[LANG]; return all.includes(c) ? c : '';
+}
+const landSrc = ref => ({ kind: 'land', ref, name: landName(ref), note: '', url: 'https://github.com/QuoterBackflip/Bin-bble-breacker-2', found: true, on: true });
+const setLand = (ref, on) => { const s = S.sources.find(x => x.kind === 'land' && x.ref === ref); if (s) { s.on = on; if (on) delete S.junk[sid(s)]; } else if (on) S.sources.push(landSrc(ref)); save(); };
+// Alle eingeschalteten Länder teilen sich einen festen Anteil, damit fünf Länder nicht alles andere verdrängen.
+const share = s => s.kind === 'land' ? 6 / Math.max(1, S.sources.filter(x => x.on && x.kind === 'land').length) : s.w || 1;
 const eraQ = () => { const e = era(); return e ? `&startDate=${e.from}-01-01T00:00:00.000Z&endDate=${e.to}-12-31T23:59:59.000Z` : ''; };
 const sepia = (q, start, count, sort = '') => get(`https://sepiasearch.org/api/v1/search/videos?search=${enc(q)}&start=${start}&count=${count}&nsfw=false${durQ()}${langQ()}${eraQ()}${sort && '&sort=' + sort}`);
 // Müllfilter für mitgelieferte, vorgeschlagene und automatisch gefundene Quellen. Was jemand selbst hinzufügt, bleibt ungefiltert.
@@ -195,6 +214,13 @@ function feedItems(d, s) {
 }
 const ytFeed = ref => `https://www.youtube.com/feeds/videos.xml?${ref.startsWith('UC') ? 'channel_id' : 'playlist_id'}=${ref}`;
 
+const ytItems = (d, name, channel = null) => [...d.getElementsByTagNameNS('*', 'entry')].map(e => { const id = txt(e, 'videoId'); return /^[\w-]{11}$/.test(id) ? { key: 'yt:' + id, kind: 'yt', id, title: txt(e, 'title'), by: name, year: yearOf(txt(e, 'published')), dur: 0, tags: [], page: 'https://www.youtube.com/watch?v=' + id, poster: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, channel } : null; }).filter(Boolean);
+// Ein YouTube-Kanal aus einem Land: mal die beliebtesten, mal die neuesten langen Videos. Diese beiden Listen sind bei YouTube nicht zugesichert, dann gilt der normale Feed.
+async function tubeItems(x) {
+  const c = { kind: 'youtube', ref: x.ref, name: x.name, note: 'YouTube', url: 'https://www.youtube.com/channel/' + x.ref };
+  for (const ref of [...shuffle(['UULP', 'UULF']).map(p => p + x.ref.slice(2)), x.ref]) try { const d = xml(await get(ytFeed(ref), 'text')), l = d ? ytItems(d, x.name, c).filter(v => !/#shorts?\b/i.test(v.title)) : []; if (l.length) return l; } catch {}
+  return [];
+}
 const nasaItems = r => arr(r.collection.items).map(i => { const x = i.data[0]; return { key: 'nasa:' + x.nasa_id, kind: 'nasa', id: x.nasa_id, title: plain(x.title), by: 'NASA', year: yearOf(x.date_created), dur: 0, tags: arr(x.keywords), page: 'https://images.nasa.gov/details/' + enc(x.nasa_id), poster: https((arr(i.links).find(l => l.render === 'image') || {}).href), channel: null }; });
 const cccItem = (e, a = String(e.conference_url || '').split('/').pop(), name = plain(e.conference_title) || a) => ({ key: 'ccc:' + e.guid, kind: 'ccc', id: e.guid, title: plain(e.title), by: arr(e.persons).join(', ') || name, year: yearOf(e.date || e.release_date), dur: +e.length || 0, tags: arr(e.tags).filter(t => !/\d/.test(t)), page: https(e.frontend_link), poster: https(e.thumb_url), channel: a ? { kind: 'ccc', ref: a, name, note: 'media.ccc.de', url: 'https://media.ccc.de/c/' + a } : null });
 async function commonsList(q, sort) {
@@ -251,7 +277,11 @@ const PROV = {
   youtube: async s => {
     needApp();
     const d = xml(await get(ytFeed(s.ref), 'text')); if (!d) throw new Error('Feed unlesbar');
-    return [...d.getElementsByTagNameNS('*', 'entry')].map(e => { const id = txt(e, 'videoId'); return /^[\w-]{11}$/.test(id) ? { key: 'yt:' + id, kind: 'yt', id, title: txt(e, 'title'), by: s.name, year: yearOf(txt(e, 'published')), dur: 0, tags: [], page: 'https://www.youtube.com/watch?v=' + id, poster: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, channel: null } : null; });
+    return ytItems(d, s.name);
+  },
+  land: async (s, c) => { // vier Quellen des Landes auf einmal, von jeder höchstens drei Videos, damit es bunt bleibt
+    const r = await Promise.allSettled(shuffle(landOf(s.ref)).slice(0, 4).map(x => x.kind === 'youtube' ? tubeItems(x) : PROV[x.kind](x, c[sid(x)] ??= {}).then(l => shuffle(l.filter(v => v && !poor(v, { ...x, found: true }))).slice(0, 3)))), ok = r.filter(x => x.status === 'fulfilled');
+    if (!ok.length) throw new Error('nicht erreichbar'); return shuffle(ok.flatMap(x => mixed(x.value)));
   },
   feed: async s => { const d = xml(await get(s.ref, 'text')); if (!d) throw new Error('Feed unlesbar'); return feedItems(d, s); }
 };
@@ -264,6 +294,7 @@ const bestSub = l => [LANG, 'en'].map(k => l.find(x => x.lang === k && x.url)).f
 async function resolve(v) {
   if (banned(v)) throw new Error('gesperrt');
   if (v.kind === 'direct') return { src: v.src };
+  if (v.kind === 'yt') await get('https://www.youtube.com/oembed?format=json&url=' + enc(v.page)).catch(e => { if (/^40[0134]$/.test(e.status)) throw e; }); // nicht zum Einbetten freigegeben: Fehler, das nächste ist dran
   if (v.kind === 'yt') return { embed: `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${enc(location.origin)}${S.set.subs === 'yes' ? '&cc_load_policy=1&cc_lang_pref=' + LANG : ''}` };
   if (v.kind === 'pt') {
     const d = await get(`https://${v.host}/api/v1/videos/${v.id}`);
@@ -348,7 +379,7 @@ async function draw(skip) {
   if (any.length && !on.length) throw new Hint(tx`Keine deiner eingeschalteten Quellen kennt Videos aus dieser Zeit. Schalte eine von archive.org an.`);
   if (!on.length) throw new Hint(tx`Alle Quellen sind aus. Schalte unter „Quellen“ mindestens eine an.`);
   const ready = on.filter(s => (cool.get(sid(s)) || 0) < Date.now());
-  const order = (ready.length ? ready : on).map(s => [Math.random() ** (1 / (luck(s) * (s.w || 1))), s]).sort((a, b) => b[0] - a[0]).map(x => x[1]); // eine Quelle nie zweimal hintereinander, wenn es andere gibt
+  const order = (ready.length ? ready : on).map(s => [Math.random() ** (1 / (luck(s) * share(s) * near(s))), s]).sort((a, b) => b[0] - a[0]).map(x => x[1]); // eine Quelle nie zweimal hintereinander, wenn es andere gibt
   if (order.length > 1 && sid(order[0]) === lastSrc) order.push(order.shift());
   let hint;
   for (const s of order.slice(0, 12)) {
@@ -377,6 +408,7 @@ async function searchAll(q) {
     ptinst: s => get(`https://${s.ref}/api/v1/search/videos?search=${enc(words)}&count=30&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`).then(d => arr(d.data).map(v => ptItem(v, s.ref))),
     archive: s => iaQ(`(${s.ref})${iaQ2(s)} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => iaItems(d.docs, s)),
     nasa: () => get(`https://images-api.nasa.gov/search?q=${enc(words)}&media_type=video&page_size=30`).then(nasaItems),
+    land: async s => (await Promise.allSettled(landOf(s.ref).map(x => x.kind === 'youtube' ? tubeItems(x).then(l => l.filter(v => low.every(y => v.title.toLowerCase().includes(y)))) : run[x.kind] ? run[x.kind](x) : []))).flatMap(r => r.status === 'fulfilled' ? r.value : []),
     ccc: s => get('https://api.media.ccc.de/public/events/search?q=' + enc(words)).then(d => arr(d.events).filter(e => !s.ref || String(e.conference_url).endsWith('/' + s.ref)).map(e => cccItem(e))),
     loc: () => locList(words, 1).then(locItems),
     commons: s => commonsList((s.ref ? `incategory:"${s.ref}" ` : '') + words, 'relevance')

@@ -112,6 +112,7 @@ video::cue{font-size:150%}
 @keyframes swipe{0%{transform:translateY(0);opacity:0}15%{transform:translateY(0);opacity:1}65%{transform:translateY(-90px);opacity:1}85%,100%{transform:translateY(-90px);opacity:0}}
 @keyframes trail{0%,15%{transform:scaleY(0);opacity:1}65%{transform:scaleY(1);opacity:1}85%,100%{transform:scaleY(1);opacity:0}}
 #hint.edge{background:none;padding:0;place-content:center end;justify-items:end}#hint.edge .way{width:64px;margin-inline-end:0}#hint.edge p{position:absolute;bottom:18px;inset-inline:80px;margin:auto;width:fit-content;max-width:70%;background:#1b1030e6;border-radius:12px;padding:10px 16px;font-size:16px}
+#lands .chips{margin:10px 0 4px}#plusbox input,#plusbox select{background:var(--bg)}#tube{width:100%;max-width:360px;background:var(--card);border-radius:16px;padding:14px 16px;text-align:start}#tube p{color:var(--mute);font-size:14px;margin:4px 0 0}#tube .sub2{border:0;padding:10px 0 0}#tube .btn:not(.main){background:var(--line)}.tv #tube{grid-column:1/-1;max-width:640px}
 </style>
 </head>
 <body>
@@ -120,6 +121,7 @@ video::cue{font-size:150%}
     <form id="find" role="search"><input type="text" id="q" enterkeyhint="search" autocomplete="off" placeholder="Stichwort oder Satz" aria-label="Nach Videos suchen"><button class="btn">Suchen</button></form>
     <div id="start">
       <button id="go">Überrasch mich</button><p class="sub" id="gosub"></p>
+      <div id="tube" hidden></div>
       <div id="time" data-info><div class="line"><label for="era">Aus welcher Zeit?</label><output id="eraout" for="era"></output><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><input type="range" id="era" min="0" step="1"><div id="scale" aria-hidden="true"></div><p class="info" hidden>Sobald du eine Zeit wählst, kommen nur Videos, bei denen ein Jahr angegeben ist. Alte Filme kommen fast alle von archive.org. Bei YouTube und PeerTube zählt das Jahr, in dem das Video hochgeladen wurde.</p></div>
       <div id="themes"><p class="sub">Thema antippen und Playlist starten</p><div class="cloud" id="cloud"></div></div></div>
     <div id="watch" hidden>
@@ -151,6 +153,7 @@ video::cue{font-size:150%}
       <ol><li>Öffne in der YouTube-App ein Video oder einen Kanal, den du magst.</li><li>Tippe auf „Teilen“ und dann auf „Mehr“.</li><li>Wähle „Bubble-Breaker“. Der Kanal ist jetzt eine Quelle.</li></ol>
       <p>So bekommst du die 15 neuesten Videos eines Kanals.</p><p>YouTube verrät nicht, wie lang sie sind. Bei Playlists nach Zeit oder mit gewählter Videolänge fehlen sie deshalb.</p><p><a class="link" target="_blank" rel="noopener" href="https://www.youtube.com/t/terms">YouTube-Nutzungsbedingungen</a></p></div></div>
     <div class="chips" id="groups" hidden></div>
+    <div id="lands" hidden></div>
     <div id="mine"></div>
   </section>
   <section id="v-entdecken" hidden>

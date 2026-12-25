@@ -16,4 +16,5 @@ Signiert wird mit dem geheimen Schlüssel aus dem GitHub-Geheimnis `SIGNIERUNG`.
 `quellen.json` wird von den Apps etwa einmal am Tag geholt, ohne neue App-Version:
 
 - `freigegeben`: Nur von diesen PeerTube-Seiten spielt die App Videos. Vor dem Eintragen prüfen: keine offene Anmeldung, erkennbarer Betreiber, saubere Inhalte.
+- `laender`: Quellen je Land. `land` nennt die Länderkürzel (zwei Großbuchstaben), `lang` die Sprache. Ein neues Land erscheint in der App von selbst, sobald eine Quelle es nennt. Vorschläge kommen per Mail mit fertigem Eintrag. Vor dem Eintragen ansehen; PeerTube-Seiten müssen auch in `freigegeben` stehen.
 - `gesperrt`: einzelnes Video (`pt:…`, `ia:…`), Kanal (`ptchan|seite/kanal`) oder ganze Seite (`host:beispiel.org`). Die Kennungen stehen in jeder Melde-Mail.

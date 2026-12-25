@@ -2,7 +2,7 @@
 
 [English version below](#privacy-policy-for-bubble-breaker)
 
-Stand: 23. Dezember 2026
+Stand: 25. Dezember 2026
 
 **Verantwortlich:**
 Waldemar Scheiermann (QuoterBackflip)  
@@ -33,7 +33,7 @@ Beim Suchen, Vorschlagen und Abspielen fragt die App die Quellen an, die du eing
 - **NASA:** images.nasa.gov und zugehörige Adressen
 - **Chaos Computer Club:** media.ccc.de
 - **Wikimedia Commons:** wikimedia.org
-- **YouTube (Google):** nur wenn du einen YouTube-Kanal oder eine YouTube-Playlist hinzufügst
+- **YouTube (Google):** nur wenn du unter „Länder“ ein Land mit YouTube-Quellen einschaltest oder einen YouTube-Kanal oder eine YouTube-Playlist hinzufügst. Länder sind anfangs aus und lassen sich unter „Quellen“ jederzeit wieder abschalten
 - **Eigene Links und Feeds:** die Seite, die du selbst hinzufügst
 - **GitHub:** die App holt etwa einmal am Tag eine Liste mit Vorschlägen und gesperrten Quellen von raw.githubusercontent.com
 - **Google Play:** die App fragt, ob es eine neuere Version gibt, was Plus und die Beträge zum Unterstützen kosten, ob du Plus gekauft hast und ob noch ein Kauf offen ist
@@ -68,7 +68,7 @@ Die App richtet sich nicht an Kinder. Ändert sich etwas an dieser Erklärung, s
 
 # Privacy policy for Bubble-Breaker
 
-Last updated: December 23, 2026
+Last updated: December 25, 2026
 
 **Controller:**
 Waldemar Scheiermann (QuoterBackflip)  
@@ -99,7 +99,7 @@ When searching, suggesting and playing, the app contacts the sources you have sw
 - **NASA:** images.nasa.gov and related addresses
 - **Chaos Computer Club:** media.ccc.de
 - **Wikimedia Commons:** wikimedia.org
-- **YouTube (Google):** only if you add a YouTube channel or playlist
+- **YouTube (Google):** only if you turn on a country with YouTube sources under “Countries” or add a YouTube channel or playlist. Countries are off at first and can be turned off again at any time under “Sources”
 - **Your own links and feeds:** the site you add yourself
 - **GitHub:** about once a day the app fetches a list of suggestions and blocked sources from raw.githubusercontent.com
 - **Google Play:** the app asks whether a newer version exists, what Plus and the support amounts cost, whether you bought Plus and whether a purchase is still open

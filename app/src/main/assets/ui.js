@@ -37,8 +37,35 @@ function drawBox() { // Startseite: sechs gleich große Themenblasen, bei jedem 
   $('cloud').replaceChildren(...l);
   l.forEach((b, i) => move(b.firstChild, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 520, delay: i * 45, easing: 'cubic-bezier(.3,1.5,.5,1)' }));
 }
+/* Länder: laufen erst, wenn man hier oder unter „Quellen“ zustimmt, weil dabei meist Daten an YouTube gehen */
+const LT = {"de": ["Videos aus deinem Land?", "Schalte geprüfte Quellen aus einem oder mehreren Ländern zu. Viele laufen über YouTube. YouTube (Google) bekommt dabei Daten wie deine IP-Adresse und zeigt manchmal Werbung.", "Einschalten", "Länder", "Tippe auf ein Land, dann kommen auch Videos von dort.", "Andere Länder", "Quelle für ein Land vorschlagen", "Für welches Land?"], "en": ["Videos from your country?", "Add reviewed sources from one or more countries. Many of them run on YouTube. YouTube (Google) then receives data such as your IP address and sometimes shows ads.", "Turn on", "Countries", "Tap a country to get videos from there too.", "Other countries", "Suggest a source for a country", "Which country?"], "es": ["¿Vídeos de tu país?", "Añade fuentes revisadas de uno o varios países. Muchas funcionan con YouTube. YouTube (Google) recibirá datos como tu dirección IP y a veces muestra anuncios.", "Activar", "Países", "Toca un país para recibir también vídeos de allí.", "Otros países", "Sugerir una fuente para un país", "¿Para qué país?"], "fr": ["Des vidéos de ton pays ?", "Ajoute des sources vérifiées d’un ou plusieurs pays. Beaucoup passent par YouTube. YouTube (Google) reçoit alors des données comme ton adresse IP et affiche parfois de la publicité.", "Activer", "Pays", "Touche un pays pour recevoir aussi des vidéos de là-bas.", "Autres pays", "Proposer une source pour un pays", "Pour quel pays ?"], "it": ["Video dal tuo paese?", "Aggiungi fonti verificate da uno o più paesi. Molte passano da YouTube. YouTube (Google) riceve dati come il tuo indirizzo IP e a volte mostra pubblicità.", "Attiva", "Paesi", "Tocca un paese per ricevere anche video da lì.", "Altri paesi", "Suggerisci una fonte per un paese", "Per quale paese?"], "pt": ["Vídeos do seu país?", "Adicione fontes verificadas de um ou mais países. Muitas usam o YouTube. O YouTube (Google) recebe dados como o seu endereço IP e às vezes mostra anúncios.", "Ativar", "Países", "Toque em um país para receber vídeos de lá também.", "Outros países", "Sugerir uma fonte para um país", "Para qual país?"], "pl": ["Filmy z twojego kraju?", "Dodaj sprawdzone źródła z jednego lub kilku krajów. Wiele działa przez YouTube. YouTube (Google) otrzyma wtedy dane, np. twój adres IP, i czasem pokazuje reklamy.", "Włącz", "Kraje", "Dotknij kraju, aby dostawać też filmy stamtąd.", "Inne kraje", "Zaproponuj źródło dla kraju", "Dla jakiego kraju?"], "tr": ["Ülkenden videolar?", "Bir veya daha fazla ülkeden kontrol edilmiş kaynaklar ekle. Çoğu YouTube üzerinden çalışır. YouTube (Google) IP adresin gibi verileri alır ve bazen reklam gösterir.", "Aç", "Ülkeler", "Oradan da video almak için bir ülkeye dokun.", "Diğer ülkeler", "Bir ülke için kaynak öner", "Hangi ülke için?"], "ru": ["Видео из твоей страны?", "Добавь проверенные источники из одной или нескольких стран. Многие работают через YouTube. YouTube (Google) получит данные, например твой IP-адрес, и иногда показывает рекламу.", "Включить", "Страны", "Нажми на страну, чтобы получать видео и оттуда.", "Другие страны", "Предложить источник для страны", "Для какой страны?"], "ar": ["فيديوهات من بلدك؟", "أضف مصادر مُراجعة من بلد واحد أو أكثر. كثير منها يعمل عبر يوتيوب. سيتلقى يوتيوب (Google) بيانات مثل عنوان IP الخاص بك ويعرض إعلانات أحيانًا.", "تشغيل", "البلدان", "اضغط على بلد لتصلك فيديوهات منه أيضًا.", "بلدان أخرى", "اقتراح مصدر لبلد", "لأي بلد؟"], "id": ["Video dari negaramu?", "Tambahkan sumber yang sudah diperiksa dari satu atau beberapa negara. Banyak yang lewat YouTube. YouTube (Google) akan menerima data seperti alamat IP-mu dan kadang menampilkan iklan.", "Aktifkan", "Negara", "Ketuk sebuah negara untuk mendapat video dari sana juga.", "Negara lain", "Sarankan sumber untuk suatu negara", "Untuk negara mana?"], "hi": ["आपके देश के वीडियो?", "एक या अधिक देशों के जाँचे हुए स्रोत जोड़ें। इनमें से कई YouTube पर चलते हैं। तब YouTube (Google) को आपका IP पता जैसा डेटा मिलता है और वह कभी-कभी विज्ञापन दिखाता है।", "चालू करें", "देश", "किसी देश पर टैप करें, फिर वहाँ के वीडियो भी आएँगे।", "दूसरे देश", "किसी देश के लिए स्रोत सुझाएँ", "किस देश के लिए?"], "zh": ["想看你所在地区的视频？", "添加来自一个或多个国家和地区的审核来源。其中很多通过 YouTube 播放。YouTube（Google）会收到你的 IP 地址等数据，有时会显示广告。", "开启", "国家和地区", "点一个国家或地区，就会出现那里的视频。", "其他国家和地区", "为某个国家或地区推荐来源", "哪个国家或地区？"], "ko": ["내 나라의 영상을 볼까요?", "하나 이상의 나라에서 검토된 출처를 추가하세요. 많은 출처가 YouTube를 이용합니다. 이때 YouTube(Google)는 IP 주소 같은 데이터를 받고 가끔 광고를 표시합니다.", "켜기", "국가", "나라를 누르면 그곳의 영상도 나옵니다.", "다른 나라", "나라별 출처 추천하기", "어느 나라인가요?"], "ja": ["あなたの国の動画も見ますか？", "確認済みのソースを国ごとに追加できます。多くはYouTubeを利用します。YouTube（Google）にはIPアドレスなどのデータが送られ、広告が表示されることがあります。", "オンにする", "国と地域", "国をタップすると、そこの動画も出てきます。", "ほかの国", "国のソースを提案する", "どの国ですか？"]}[LANG];
+const landOn = c => S.sources.some(s => s.kind === 'land' && s.ref === c && s.on);
+function drawAsk() {
+  const box = $('tube'); box.hidden = !NATIVE || DB.get('landAsked', false) || !lands().length || S.sources.some(s => s.kind === 'land'); if (box.hidden) return;
+  const c = homeLand(), close = () => { DB.set('landAsked', true); box.hidden = true; }, go = cls => h('button', { className: cls, onclick: () => { DB.set('landOk', true); close(); show('quellen'); $('lands').scrollIntoView(); } }, LT[5]);
+  box.replaceChildren(h('b', {}, LT[0]), h('p', {}, LT[1]), h('div', { className: 'sub2' }, ...(c ? [h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); close(); setLand(c, true); retune(); toast(tx`${landName(c)} ist jetzt eine Quelle.`); $('go').focus(); } }, flag(c) + ' ' + landName(c)), go('btn')] : [go('btn main')]), h('button', { className: 'btn', onclick: () => { close(); $('go').focus(); } }, tx`Nicht jetzt`)));
+}
+function drawLands() { // unter „Quellen“: ein Tipp schaltet ein Land an oder aus
+  const all = lands(); $('lands').hidden = !all.length; if (!all.length) return;
+  const flip = (c, b) => { const on = !landOn(c), go = () => { setLand(c, on); DB.set('landAsked', true); retune(); drawLands(); [...$('lands').querySelectorAll('[data-c]')].find(x => x.dataset.c === c).focus(); };
+    if (!on || DB.get('landOk', false) || !landOf(c, null).some(x => x.kind === 'youtube')) return go();
+    sheet(flag(c) + ' ' + landName(c), LT[1], h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); closePlus(); go(); } }, LT[2]), h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)); $('plusbox').back = b; };
+  const home = homeLand(), order = [...all].sort((a, b) => landOn(b) - landOn(a) || (b === home) - (a === home));
+  $('lands').replaceChildren(h('h2', {}, LT[3]), h('p', { className: 'sub' }, LT[4]), h('div', { className: 'chips' }, ...order.map(c => { const b = h('button', { 'data-c': c, title: landOf(c, null).map(x => x.name).join(', '), 'aria-pressed': String(landOn(c)), onclick: () => flip(c, b) }, flag(c) + ' ' + landName(c)); return b; })),
+    ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'quiet', onclick: () => suggest(null) }, LT[6])]));
+}
+const ISO = 'AE AF AL AM AO AR AT AU AZ BA BD BE BF BG BH BI BJ BO BR BT BW BY CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DO DZ EC EE EG ER ES ET FI FJ FR GA GB GE GH GM GN GR GT GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KR KW KZ LA LB LK LR LS LT LU LV LY MA MD ME MG MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PG PH PK PL PS PT PY QA RO RS RU RW SA SD SE SG SI SK SL SN SO SR SS SV SY SZ TD TG TH TJ TM TN TR TT TW TZ UA UG US UY UZ VE VN YE ZA ZM ZW'.split(' ');
+function suggest(s) { // Vorschlag kommt per Mail mit fertigem Eintrag für quellen.json, freigegeben wird von Hand
+  const pick = h('select', { 'aria-label': LT[7] }, ...ISO.map(c => [landName(c), c]).sort((a, b) => a[0].localeCompare(b[0], LANG)).map(([n, c]) => h('option', { value: c }, n))), url = s ? null : h('input', { type: 'text', dir: 'ltr', inputMode: 'url', autocapitalize: 'off', placeholder: tx`Link einfügen`, 'aria-label': tx`Link zu einem Kanal oder Video` });
+  pick.value = (/-([A-Z]{2})$/.exec(navigator.language) || [])[1] || homeLand() || 'US'; if (!pick.value) pick.value = 'US';
+  const send = h('button', { className: 'btn main', onclick: async () => {
+    let x = s; if (!x) { if (!url.value.trim()) return url.focus(); send.disabled = true; try { x = await fromLink(url.value); } catch (e) { send.disabled = false; return toast(why(e)); } }
+    closePlus(); writeMail(`Quelle für / Source for ${pick.value}`, `${tr(x.name)}\n${x.url}\n\n${JSON.stringify({ kind: x.kind, ref: x.ref, name: x.name, url: x.url, lang: [LANG], land: [pick.value] })}`);
+  } }, tx`Für alle vorschlagen`);
+  sheet(LT[7], s ? tr(s.name) : LT[6], ...(url ? [url] : []), pick, send, h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)); $('plusbox').back = document.activeElement;
+}
 const watching = () => { $('start').hidden = true; $('find').hidden = true; $('watch').hidden = false; };
-function goBox() { $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); rise($('start')); $('main').scrollTop = 0; }
+function goBox() { $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); drawAsk(); rise($('start')); $('main').scrollTop = 0; }
 
 let tab = 'zufall';
 function show(v) {
@@ -56,11 +83,11 @@ $('nav').onclick = e => { const b = e.target.closest('button'); if (b) show(b.da
 function ytCmd(f) { const i = $('screen').querySelector('iframe'); if (i && cur && cur.kind === 'yt') i.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: [] }), 'https://www.youtube.com'); }
 addEventListener('message', e => {
   if (e.origin !== 'https://www.youtube.com' || !cur || cur.kind !== 'yt') return;
-  try { const d = JSON.parse(e.data); if (d.info && d.info.playerState === 0 && !cur.ended) { cur.ended = true; ended(); } } catch {}
+  try { const d = JSON.parse(e.data); if (d.event === 'onError' && !cur.ended) { cur.ended = true; toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); return void next(); } if (d.info && d.info.playerState === 0 && !cur.ended) { cur.ended = true; ended(); } } catch {}
 });
 const busy = m => $('screen').replaceChildren(h('div', { className: 'msg' }, h('div', { className: 'bubs3' }, h('i'), h('i'), h('i')), m));
 function frame(u) {
-  return h('iframe', { src: u, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowfullscreen: '', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => e.target.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*') });
+  return h('iframe', { src: u, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowfullscreen: '', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => { const w = e.target.contentWindow; if (!w) return; w.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); if (cur && cur.kind === 'yt') w.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onError'], id: 1 }), 'https://www.youtube.com'); } });
 }
 let subUrl = '', stuck = 0;
 const WAIT = 15000;
@@ -246,7 +273,7 @@ $('never').onclick = () => { const s = cur && S.sources.find(x => cur.from && si
 const HELP = LANG === 'de' ? 'https://www.internet-beschwerdestelle.de/beschwerde-einreichen/' : 'https://www.inhope.org/EN';
 function sheet(title, text, ...btns) { // kleines Fenster, gleiche Bauart wie das Plus-Fenster
   closePlus(); const b = h('div', { id: 'plusbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onclick: e => { if (e.target === b) closePlus(); } }, h('div', {}, h('h1', {}, title), h('p', {}, text), ...btns));
-  b.back = $('report'); document.body.append(b); b.querySelector('button').focus();
+  b.back = $('report'); document.body.append(b); (b.querySelector('input') || b.querySelector('button')).focus();
 }
 function blockVideo(v, all) {
   S.block = [...new Set([...S.block, v.key, ...(v.channel ? [sid(v.channel)] : [])])];
@@ -427,7 +454,7 @@ function more(b, s) { // eigene Quelle: teilen, vorschlagen, entfernen
   b.setAttribute('aria-expanded', 'true');
   if (s.preset) return void item.after(groupBox(s));
   item.after(groupBox(s)); item.after(h('div', { className: 'sub2' },
-    ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'btn', onclick: () => shareSource(s) }, tx`Teilen`), h('button', { className: 'btn', onclick: () => writeMail('Quelle vorschlagen / Suggest a source', `${tr(s.name)}\n${s.url}`) }, tx`Für alle vorschlagen`)]),
+    ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'btn', onclick: () => shareSource(s) }, tx`Teilen`), h('button', { className: 'btn', onclick: () => suggest(s) }, tx`Für alle vorschlagen`)]),
     h('button', { className: 'btn', onclick: () => { S.sources = S.sources.filter(x => x !== s); pickGroup(S.set.group); drawSources(); } }, tx`Entfernen`)));
 }
 const shareSource = s => sendText(`${tr(s.name)}\n${s.url}\n\n${tx`Kopiere diese Nachricht und füge sie in Bubble-Breaker unter „Quellen“ ein, dann hast du die Quelle auch.`}`);
@@ -450,13 +477,13 @@ function drawGroups() {
 }
 function pickGroup(g) { S.set.group = groups().includes(g) ? g : ''; save(); resetPools(); retune(); goText(); drawGroups(); }
 function drawSources() {
-  drawGroups();
+  drawGroups(); drawLands();
   const row = s => h('div', { className: 'item' },
     h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, bannedSrc(s) ? tx`Nicht freigegeben, wird nicht gespielt` : luck(s) < 1 ? tx`Oft Müll, kommt seltener` : luck(s) >= 1.3 ? tx`Schaust du gern, kommt öfter` : said(s.note))),
     h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${tr(s.name)}`, 'aria-expanded': 'false', onclick: e => more(e.currentTarget, s) }, icon('dots')),
     h('button', { className: 'sw', role: 'switch', 'aria-checked': String(s.on), 'aria-label': tr(s.name), onclick: e => { s.on = !s.on; if (s.on) delete S.junk[sid(s)]; e.currentTarget.setAttribute('aria-checked', String(s.on)); save(); retune(); } }));
   // Hinzugefügte Vorschläge gehören in die normale Liste; „Von dir“ ist nur, was per Link oder über „Entdecken“ dazukam. Eingeschaltete zuerst.
-  const known = s => s.preset || s.found || LISTED.offer.some(o => sid(o) === sid(s)), own = S.sources.filter(s => !known(s)), pre = S.sources.filter(known).sort((a, b) => !!b.on - !!a.on || !!b.preset - !!a.preset);
+  const known = s => s.preset || s.found || LISTED.offer.some(o => sid(o) === sid(s)), own = S.sources.filter(s => !known(s)), pre = S.sources.filter(s => known(s) && s.kind !== 'land').sort((a, b) => !!b.on - !!a.on || !!b.preset - !!a.preset);
   const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, said(s.note))), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers(), found = finds();
   $('mine').replaceChildren(...(found.length ? [h('h2', {}, tx`Automatisch gefunden`), ...found.map(idea)] : []), ...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
 }
@@ -535,6 +562,6 @@ window.BB = {
   pause() { const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
 };
 drawPlus();
-drawBox();
+drawBox(); drawAsk();
 setTimeout(() => refreshList().then(() => { if (tab === 'quellen') drawSources(); }).catch(() => {}), 2500);
 setTimeout(() => scout().then(neu => { if (neu && neu.length && tab === 'quellen') drawSources(); }).catch(() => {}), 15000); // erst, wenn das erste Video läuft

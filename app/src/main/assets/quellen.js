@@ -1,16 +1,14 @@
 'use strict';
 /* Mitgelieferter Stand von quellen.json, falls die Liste im Internet nicht erreichbar ist. */
 const BUILTIN = {
- "stand": "2026-12-23",
+ "stand": "2026-12-25",
  "vorschlaege": [
   {
    "kind": "youtube",
    "ref": "UCHpFyLQgg4h9VZuFyby7RbQ",
    "name": "サイエンスチャンネル（JST）",
    "url": "https://www.youtube.com/channel/UCHpFyLQgg4h9VZuFyby7RbQ",
-   "lang": [
-    "ja"
-   ],
+   "lang": ["ja"],
    "note": {
     "ja": "科学と技術、YouTube",
     "en": "科学と技術、YouTube"
@@ -21,9 +19,7 @@ const BUILTIN = {
    "ref": "UCFCtZJTuJhE18k8IXwmXTYQ",
    "name": "EBS 다큐",
    "url": "https://www.youtube.com/channel/UCFCtZJTuJhE18k8IXwmXTYQ",
-   "lang": [
-    "ko"
-   ],
+   "lang": ["ko"],
    "note": {
     "ko": "다큐멘터리, YouTube",
     "en": "다큐멘터리, YouTube"
@@ -34,9 +30,7 @@ const BUILTIN = {
    "ref": "UCiNrmbGfxRnzVVqg4a9banQ",
    "name": "公共電視-我們的島",
    "url": "https://www.youtube.com/channel/UCiNrmbGfxRnzVVqg4a9banQ",
-   "lang": [
-    "zh"
-   ],
+   "lang": ["zh"],
    "note": {
     "zh": "環境紀錄報導，YouTube",
     "en": "環境紀錄報導，YouTube"
@@ -47,9 +41,7 @@ const BUILTIN = {
    "ref": "UCc7pPNFBvIhI4iV7m8plJuA",
    "name": "DW हिन्दी",
    "url": "https://www.youtube.com/channel/UCc7pPNFBvIhI4iV7m8plJuA",
-   "lang": [
-    "hi"
-   ],
+   "lang": ["hi"],
    "note": {
     "hi": "विज्ञान और तकनीक, YouTube",
     "en": "विज्ञान और तकनीक, YouTube"
@@ -60,9 +52,7 @@ const BUILTIN = {
    "ref": "UCjr8T3-OrM9-DF_sCTuk0iA",
    "name": "DW Indonesia",
    "url": "https://www.youtube.com/channel/UCjr8T3-OrM9-DF_sCTuk0iA",
-   "lang": [
-    "id"
-   ],
+   "lang": ["id"],
    "note": {
     "id": "Sains, teknologi, dan lingkungan, YouTube",
     "en": "Sains, teknologi, dan lingkungan, YouTube"
@@ -73,9 +63,7 @@ const BUILTIN = {
    "ref": "UC0LSnqrwqtMwl2YwfUpO66g",
    "name": "الجزيرة الوثائقية",
    "url": "https://www.youtube.com/channel/UC0LSnqrwqtMwl2YwfUpO66g",
-   "lang": [
-    "ar"
-   ],
+   "lang": ["ar"],
    "note": {
     "ar": "أفلام وثائقية، YouTube",
     "en": "أفلام وثائقية، YouTube"
@@ -86,9 +74,7 @@ const BUILTIN = {
    "ref": "UCVgvnGSFU41kIhEc09aztEg",
    "name": "Arzamas",
    "url": "https://www.youtube.com/channel/UCVgvnGSFU41kIhEc09aztEg",
-   "lang": [
-    "ru"
-   ],
+   "lang": ["ru"],
    "note": {
     "ru": "История и культура, YouTube",
     "en": "История и культура, YouTube"
@@ -99,9 +85,7 @@ const BUILTIN = {
    "ref": "UCdVBWUBCuREx1Q2Ikw9R8Mw",
    "name": "TRT Belgesel",
    "url": "https://www.youtube.com/channel/UCdVBWUBCuREx1Q2Ikw9R8Mw",
-   "lang": [
-    "tr"
-   ],
+   "lang": ["tr"],
    "note": {
     "tr": "Belgeseller, YouTube",
     "en": "Belgeseller, YouTube"
@@ -112,9 +96,7 @@ const BUILTIN = {
    "ref": "UCuaSMQWO4ZG4EMSXRL0fldA",
    "name": "Centrum Nauki Kopernik",
    "url": "https://www.youtube.com/channel/UCuaSMQWO4ZG4EMSXRL0fldA",
-   "lang": [
-    "pl"
-   ],
+   "lang": ["pl"],
    "note": {
     "pl": "Nauka, YouTube",
     "en": "Nauka, YouTube"
@@ -125,9 +107,7 @@ const BUILTIN = {
    "ref": "UCx7EWheHmjCW3vX8K2d09vg",
    "name": "Geopop",
    "url": "https://www.youtube.com/channel/UCx7EWheHmjCW3vX8K2d09vg",
-   "lang": [
-    "it"
-   ],
+   "lang": ["it"],
    "note": {
     "it": "Scienza e società, YouTube",
     "en": "Scienza e società, YouTube"
@@ -138,9 +118,7 @@ const BUILTIN = {
    "ref": "UCkJ8uPxz6UvoI6ihgQJZnww",
    "name": "DW Brasil",
    "url": "https://www.youtube.com/channel/UCkJ8uPxz6UvoI6ihgQJZnww",
-   "lang": [
-    "pt"
-   ],
+   "lang": ["pt"],
    "note": {
     "pt": "Jornalismo e reportagens, YouTube",
     "en": "Jornalismo e reportagens, YouTube"
@@ -151,9 +129,7 @@ const BUILTIN = {
    "ref": "UCQ1GpKa15ulyoQuxz7H4rng",
    "name": "DW Documental",
    "url": "https://www.youtube.com/channel/UCQ1GpKa15ulyoQuxz7H4rng",
-   "lang": [
-    "es"
-   ],
+   "lang": ["es"],
    "note": {
     "es": "Documentales, YouTube",
     "en": "Documentales, YouTube"
@@ -164,9 +140,7 @@ const BUILTIN = {
    "ref": "UCwI-JbGNsojunnHbFAc0M4Q",
    "name": "ARTE",
    "url": "https://www.youtube.com/channel/UCwI-JbGNsojunnHbFAc0M4Q",
-   "lang": [
-    "fr"
-   ],
+   "lang": ["fr"],
    "note": {
     "fr": "Documentaires et culture, YouTube",
     "en": "Documentaires et culture, YouTube"
@@ -177,9 +151,7 @@ const BUILTIN = {
    "ref": "UCLLibJTCy3sXjHLVaDimnpQ",
    "name": "ARTE",
    "url": "https://www.youtube.com/channel/UCLLibJTCy3sXjHLVaDimnpQ",
-   "lang": [
-    "de"
-   ],
+   "lang": ["de"],
    "note": {
     "de": "Dokus und Wissen, YouTube",
     "en": "Dokus und Wissen, YouTube"
@@ -282,9 +254,7 @@ const BUILTIN = {
    "ref": "framatube.org",
    "name": "Framatube",
    "url": "https://framatube.org",
-   "lang": [
-    "fr"
-   ],
+   "lang": ["fr"],
    "note": {
     "fr": "Logiciels libres et numérique"
    }
@@ -294,9 +264,7 @@ const BUILTIN = {
    "ref": "peertube.heise.de",
    "name": "heise online",
    "url": "https://peertube.heise.de",
-   "lang": [
-    "de"
-   ],
+   "lang": ["de"],
    "note": {
     "de": "Computer und Technik"
    }
@@ -306,9 +274,7 @@ const BUILTIN = {
    "ref": "mediathek.fs1.tv",
    "name": "FS1 Salzburg",
    "url": "https://mediathek.fs1.tv",
-   "lang": [
-    "de"
-   ],
+   "lang": ["de"],
    "note": {
     "de": "Bürgerfernsehen mit Kultur und Musik"
    }
@@ -369,6 +335,249 @@ const BUILTIN = {
   {
    "host": "tube.rsi.cnr.it",
    "name": "Tube@CNR"
+  }
+ ],
+ "laender": [
+  {
+   "kind": "youtube",
+   "ref": "UCHpFyLQgg4h9VZuFyby7RbQ",
+   "name": "サイエンスチャンネル（JST）",
+   "url": "https://www.youtube.com/channel/UCHpFyLQgg4h9VZuFyby7RbQ",
+   "lang": ["ja"],
+   "land": ["JP"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCFCtZJTuJhE18k8IXwmXTYQ",
+   "name": "EBS 다큐",
+   "url": "https://www.youtube.com/channel/UCFCtZJTuJhE18k8IXwmXTYQ",
+   "lang": ["ko"],
+   "land": ["KR"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCiNrmbGfxRnzVVqg4a9banQ",
+   "name": "公共電視-我們的島",
+   "url": "https://www.youtube.com/channel/UCiNrmbGfxRnzVVqg4a9banQ",
+   "lang": ["zh"],
+   "land": ["TW"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCc7pPNFBvIhI4iV7m8plJuA",
+   "name": "DW हिन्दी",
+   "url": "https://www.youtube.com/channel/UCc7pPNFBvIhI4iV7m8plJuA",
+   "lang": ["hi"],
+   "land": ["IN"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCjr8T3-OrM9-DF_sCTuk0iA",
+   "name": "DW Indonesia",
+   "url": "https://www.youtube.com/channel/UCjr8T3-OrM9-DF_sCTuk0iA",
+   "lang": ["id"],
+   "land": ["ID"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UC0LSnqrwqtMwl2YwfUpO66g",
+   "name": "الجزيرة الوثائقية",
+   "url": "https://www.youtube.com/channel/UC0LSnqrwqtMwl2YwfUpO66g",
+   "lang": ["ar"],
+   "land": ["QA", "EG", "SA", "MA", "AE"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCVgvnGSFU41kIhEc09aztEg",
+   "name": "Arzamas",
+   "url": "https://www.youtube.com/channel/UCVgvnGSFU41kIhEc09aztEg",
+   "lang": ["ru"],
+   "land": ["RU"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCdVBWUBCuREx1Q2Ikw9R8Mw",
+   "name": "TRT Belgesel",
+   "url": "https://www.youtube.com/channel/UCdVBWUBCuREx1Q2Ikw9R8Mw",
+   "lang": ["tr"],
+   "land": ["TR"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCuaSMQWO4ZG4EMSXRL0fldA",
+   "name": "Centrum Nauki Kopernik",
+   "url": "https://www.youtube.com/channel/UCuaSMQWO4ZG4EMSXRL0fldA",
+   "lang": ["pl"],
+   "land": ["PL"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCx7EWheHmjCW3vX8K2d09vg",
+   "name": "Geopop",
+   "url": "https://www.youtube.com/channel/UCx7EWheHmjCW3vX8K2d09vg",
+   "lang": ["it"],
+   "land": ["IT"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCkJ8uPxz6UvoI6ihgQJZnww",
+   "name": "DW Brasil",
+   "url": "https://www.youtube.com/channel/UCkJ8uPxz6UvoI6ihgQJZnww",
+   "lang": ["pt"],
+   "land": ["BR"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCQ1GpKa15ulyoQuxz7H4rng",
+   "name": "DW Documental",
+   "url": "https://www.youtube.com/channel/UCQ1GpKa15ulyoQuxz7H4rng",
+   "lang": ["es"],
+   "land": ["ES", "MX", "AR", "CO"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCwI-JbGNsojunnHbFAc0M4Q",
+   "name": "ARTE",
+   "url": "https://www.youtube.com/channel/UCwI-JbGNsojunnHbFAc0M4Q",
+   "lang": ["fr"],
+   "land": ["FR", "BE", "CH"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCLLibJTCy3sXjHLVaDimnpQ",
+   "name": "ARTE",
+   "url": "https://www.youtube.com/channel/UCLLibJTCy3sXjHLVaDimnpQ",
+   "lang": ["de"],
+   "land": ["DE", "AT", "CH"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCwRH985XgMYXQ6NxXDo8npw",
+   "name": "Dinge erklärt – Kurzgesagt",
+   "url": "https://www.youtube.com/channel/UCwRH985XgMYXQ6NxXDo8npw",
+   "lang": ["de"],
+   "land": ["DE", "AT", "CH"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UC5E9-r42JlymhLPnDv2wHuA",
+   "name": "Terra X Lesch & Co",
+   "url": "https://www.youtube.com/channel/UC5E9-r42JlymhLPnDv2wHuA",
+   "lang": ["de"],
+   "land": ["DE", "AT", "CH"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCW39zufHfsuGgpLviKh297Q",
+   "name": "DW Documentary",
+   "url": "https://www.youtube.com/channel/UCW39zufHfsuGgpLviKh297Q",
+   "lang": ["en"],
+   "land": ["US", "GB", "CA", "AU", "IN"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCsXVk37bltHxD1rDPwtNM8Q",
+   "name": "Kurzgesagt",
+   "url": "https://www.youtube.com/channel/UCsXVk37bltHxD1rDPwtNM8Q",
+   "lang": ["en"],
+   "land": ["US", "GB", "CA", "AU"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCsooa4yRKGN_zEE8iknghZA",
+   "name": "TED-Ed",
+   "url": "https://www.youtube.com/channel/UCsooa4yRKGN_zEE8iknghZA",
+   "lang": ["en"],
+   "land": ["US"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCHnyfMqiRRG1u-2MsSQLbXA",
+   "name": "Veritasium",
+   "url": "https://www.youtube.com/channel/UCHnyfMqiRRG1u-2MsSQLbXA",
+   "lang": ["en"],
+   "land": ["US", "AU"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCwmZiChSryoWQCZMIQezgTg",
+   "name": "BBC Earth",
+   "url": "https://www.youtube.com/channel/UCwmZiChSryoWQCZMIQezgTg",
+   "lang": ["en"],
+   "land": ["GB"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCpVm7bg6pXKo1Pr6k5kxG9A",
+   "name": "National Geographic",
+   "url": "https://www.youtube.com/channel/UCpVm7bg6pXKo1Pr6k5kxG9A",
+   "lang": ["en"],
+   "land": ["US"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCAuUUnT6oDeKwE6v1NGQxug",
+   "name": "TED",
+   "url": "https://www.youtube.com/channel/UCAuUUnT6oDeKwE6v1NGQxug",
+   "lang": ["en"],
+   "land": ["US"]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCLA_DiR1FfKNvjuUpBHmylQ",
+   "name": "NASA",
+   "url": "https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ",
+   "lang": ["en"],
+   "land": ["US"]
+  },
+  {
+   "kind": "ptinst",
+   "ref": "tilvids.com",
+   "name": "TILvids",
+   "url": "https://tilvids.com",
+   "lang": ["fr"],
+   "land": ["FR", "BE"],
+   "min": 50
+  },
+  {
+   "kind": "ptinst",
+   "ref": "framatube.org",
+   "name": "Framatube",
+   "url": "https://framatube.org",
+   "lang": ["fr"],
+   "land": ["FR"]
+  },
+  {
+   "kind": "ptinst",
+   "ref": "peertube.heise.de",
+   "name": "heise online",
+   "url": "https://peertube.heise.de",
+   "lang": ["de"],
+   "land": ["DE"]
+  },
+  {
+   "kind": "ptinst",
+   "ref": "mediathek.fs1.tv",
+   "name": "FS1 Salzburg",
+   "url": "https://mediathek.fs1.tv",
+   "lang": ["de"],
+   "land": ["AT"]
+  },
+  {
+   "kind": "ptchan",
+   "ref": "peertube.beeldengeluid.nl/openbeelden",
+   "name": "Open Beelden",
+   "url": "https://peertube.beeldengeluid.nl/c/openbeelden",
+   "lang": ["nl"],
+   "land": ["NL"]
+  },
+  {
+   "kind": "ptinst",
+   "ref": "tube.rsi.cnr.it",
+   "name": "Tube@CNR",
+   "url": "https://tube.rsi.cnr.it",
+   "lang": ["it"],
+   "land": ["IT"]
   }
  ],
  "gesperrt": [
