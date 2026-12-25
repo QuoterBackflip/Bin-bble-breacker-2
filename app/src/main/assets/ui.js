@@ -42,19 +42,24 @@ const LT = {"de": ["Videos aus deinem Land?", "Schalte geprüfte Quellen aus ein
 const landOn = c => S.sources.some(s => s.kind === 'land' && s.ref === c && s.on);
 function drawAsk() {
   const box = $('tube'); box.hidden = !NATIVE || DB.get('landAsked', false) || !lands().length || S.sources.some(s => s.kind === 'land'); if (box.hidden) return;
-  const c = homeLand(), close = () => { DB.set('landAsked', true); box.hidden = true; }, go = cls => h('button', { className: cls, onclick: () => { DB.set('landOk', true); close(); show('quellen'); $('lands').scrollIntoView(); } }, LT[5]);
-  box.replaceChildren(h('b', {}, LT[0]), h('p', {}, LT[1]), h('div', { className: 'sub2' }, ...(c ? [h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); close(); setLand(c, true); retune(); toast(tx`${landName(c)} ist jetzt eine Quelle.`); $('go').focus(); } }, flag(c) + ' ' + landName(c)), go('btn')] : [go('btn main')]), h('button', { className: 'btn', onclick: () => { close(); $('go').focus(); } }, tx`Nicht jetzt`)));
+  const c = homeLand(), close = () => { DB.set('landAsked', true); box.hidden = true; }, go = cls => h('button', { className: cls, onclick: () => { DB.set('landOk', true); close(); openLands(); } }, LT[5]);
+  box.replaceChildren(h('b', {}, LT[0]), h('p', {}, LT[1]), h('div', { className: 'sub2' }, ...(c ? [h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); close(); setLand(c, true); retune(); drawLands(); pop($('landnow')); toast(tx`${landName(c)} ist jetzt eine Quelle.`); $('go').focus(); } }, flag(c) + ' ' + landName(c)), go('btn')] : [go('btn main')]), h('button', { className: 'btn', onclick: () => { close(); $('go').focus(); } }, tx`Nicht jetzt`)));
 }
-let allLands = false;
-function drawLands() { // unter „Quellen“: ein Tipp schaltet ein Land an oder aus
-  const all = lands(); $('lands').hidden = !all.length; if (!all.length) return;
-  const flip = (c, b) => { const on = !landOn(c), go = () => { setLand(c, on); DB.set('landAsked', true); retune(); drawLands(); [...$('lands').querySelectorAll('[data-c]')].find(x => x.dataset.c === c)?.focus(); };
-    if (!on || DB.get('landOk', false) || !landOf(c, null).some(x => x.kind === 'youtube')) return go();
-    sheet(flag(c) + ' ' + landName(c), LT[1], h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); closePlus(); go(); } }, LT[2]), h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)); $('plusbox').back = b; };
-  const home = homeLand(), order = [...all].sort((a, b) => landOn(b) - landOn(a) || (b === home) - (a === home));
-  const few = allLands || order.length < 16 ? order : order.slice(0, Math.max(12, order.filter(landOn).length + 6));
-  $('lands').replaceChildren(h('h2', {}, LT[3]), h('p', { className: 'sub' }, LT[4]), h('div', { className: 'chips' }, ...few.map(c => { const b = h('button', { 'data-c': c, title: landOf(c, null).map(x => x.name).join(', '), 'aria-pressed': String(landOn(c)), onclick: () => flip(c, b) }, flag(c) + ' ' + landName(c)); return b; }), few === order ? null : h('button', { onclick: () => { allLands = true; drawLands(); $('lands').querySelectorAll('[data-c]')[few.length].focus(); } }, `${tx`Alle`} (${order.length})`)),
-    ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'quiet', onclick: () => suggest(null) }, LT[6])]));
+const landsOn = () => lands().filter(landOn), landTag = c => flag(c) + ' ' + landName(c);
+function drawLands() { // eine Zeile unter „Quellen“, eine kleine Anzeige auf der Startseite; beide öffnen die Auswahl
+  const on = landsOn(), text = on.length > 2 ? on.map(flag).slice(0, 6).join(' ') + (on.length > 6 ? ' +' + (on.length - 6) : '') : on.map(landTag).join(', ');
+  $('lands').hidden = !lands().length; $('lands').replaceChildren(h('button', { className: 'landrow', onclick: openLands }, h('span', {}, LT[3]), h('b', {}, text || tx`Aus`), icon('down')));
+  $('landnow').hidden = !on.length; $('landnow').replaceChildren(h('button', { 'aria-label': LT[3] + ': ' + on.map(landName).join(', '), onclick: openLands }, icon('check'), h('span', {}, text), icon('down')));
+}
+function openLands() {
+  const from = document.activeElement, home = homeLand(), order = lands().sort((a, b) => landOn(b) - landOn(a) || (b === home) - (a === home)), box = h('div', { className: 'chips', id: 'landpick' });
+  const mark = () => { for (const b of box.children) b.setAttribute('aria-pressed', String(landOn(b.dataset.c))); drawLands(); };
+  const flip = c => { const on = !landOn(c), go = () => { setLand(c, on); DB.set('landAsked', true); $('tube').hidden = true; retune(); };
+    if (!on || DB.get('landOk', false) || !landOf(c, null).some(x => x.kind === 'youtube')) { go(); return mark(); }
+    sheet(landTag(c), LT[1], h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); go(); drawLands(); openLands(); } }, LT[2]), h('button', { className: 'btn', onclick: openLands }, tx`Nicht jetzt`)); };
+  box.append(...order.map(c => h('button', { 'data-c': c, 'aria-pressed': String(landOn(c)), onclick: () => flip(c) }, landTag(c))));
+  sheet(LT[3], LT[4], box, h('button', { className: 'btn main', onclick: closePlus }, tx`Fertig`), ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'btn', onclick: () => suggest(null) }, LT[6])]));
+  $('plusbox').back = from && from.isConnected && from !== document.body ? from : $('go');
 }
 const ISO = 'AE AF AL AM AO AR AT AU AZ BA BD BE BF BG BH BI BJ BO BR BT BW BY CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DO DZ EC EE EG ER ES ET FI FJ FR GA GB GE GH GM GN GR GT GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KR KW KZ LA LB LK LR LS LT LU LV LY MA MD ME MG MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PG PH PK PL PS PT PY QA RO RS RU RW SA SD SE SG SI SK SL SN SO SR SS SV SY SZ TD TG TH TJ TM TN TR TT TW TZ UA UG US UY UZ VE VN YE ZA ZM ZW'.split(' ');
 function suggest(s) { // Vorschlag kommt per Mail mit fertigem Eintrag für quellen.json, freigegeben wird von Hand
@@ -67,7 +72,7 @@ function suggest(s) { // Vorschlag kommt per Mail mit fertigem Eintrag für quel
   sheet(LT[7], s ? tr(s.name) : LT[6], ...(url ? [url] : []), pick, send, h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)); $('plusbox').back = document.activeElement;
 }
 const watching = () => { $('start').hidden = true; $('find').hidden = true; $('watch').hidden = false; };
-function goBox() { cool0(); holding = false; $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); drawAsk(); rise($('start')); $('main').scrollTop = 0; }
+function goBox() { cool0(); holding = false; $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); drawAsk(); drawLands(); rise($('start')); $('main').scrollTop = 0; }
 
 let tab = 'zufall';
 function show(v) {
@@ -592,6 +597,6 @@ window.BB = {
   pause() { holding = false; const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
 };
 drawPlus();
-drawBox(); drawAsk();
+drawBox(); drawAsk(); drawLands();
 setTimeout(() => refreshList().then(() => { if (tab === 'quellen') drawSources(); }).catch(() => {}), 2500);
 setTimeout(() => scout().then(neu => { if (neu && neu.length && tab === 'quellen') drawSources(); }).catch(() => {}), 15000); // erst, wenn das erste Video läuft
