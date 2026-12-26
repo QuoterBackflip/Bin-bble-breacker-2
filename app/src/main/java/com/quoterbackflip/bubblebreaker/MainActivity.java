@@ -171,8 +171,7 @@ public class MainActivity extends Activity {
     /** Neuere Version im Play Store? Dann zeigt die Oberfläche einen Hinweis. Außerhalb des Play Stores passiert nichts. */
     private void checkUpdate() {
         updates.getAppUpdateInfo().addOnSuccessListener(info -> {
-            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE))
-                web.evaluateJavascript("BB.update()", null);
+            if (ready) web.evaluateJavascript("BB.update(" + (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) + ")", null);
         });
     }
 
@@ -180,15 +179,22 @@ public class MainActivity extends Activity {
         updates.getAppUpdateInfo().addOnSuccessListener(info -> {
             int state = info.updateAvailability();
             if (state == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS || !onlyResume && state == UpdateAvailability.UPDATE_AVAILABLE)
-                updates.startUpdateFlow(info, this, AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE));
-        });
+                if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) updates.startUpdateFlow(info, this, AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE));
+                else if (!onlyResume) openStore();
+        }).addOnFailureListener(e -> { if (!onlyResume) openStore(); });
+    }
+
+    /** Geht das Aktualisieren in der App nicht, dann eben auf der Seite im Play Store. */
+    private void openStore() {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())).setPackage("com.android.vending")); } catch (ActivityNotFoundException ignored) { }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         startUpdate(true);
-        if (ready) support.refresh();
+        // „Zurück“ legt die App nur in den Hintergrund, deshalb bei jeder Rückkehr nachsehen und nicht nur beim Start
+        if (ready) { support.refresh(); checkUpdate(); }
     }
 
     private void share(String json) {

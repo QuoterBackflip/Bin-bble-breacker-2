@@ -589,7 +589,13 @@ $('privacy').onclick = () => window.open('https://github.com/QuoterBackflip/Bin-
 /* von der Android-Hülle aufgerufen */
 window.BB = {
   version(v) { version = v; $('ver').textContent = v; },
-  update() { toast(tx`Eine neue Version ist da.`, tx`Aktualisieren`, () => port && port.postMessage('{"update":true}'), 20000); },
+  /* Der Balken auf der Startseite bleibt stehen, bis aktualisiert ist; die kurze Meldung kommt einmal je Start, wenn man gerade woanders ist */
+  update(on) {
+    const go = () => port && port.postMessage('{"update":true}'), first = on && !$('news').firstChild;
+    $('news').hidden = !on; if (!first) return;
+    $('news').replaceChildren(h('span', {}, tx`Eine neue Version ist da.`), h('b', {}, tx`Aktualisieren`)); $('news').onclick = go;
+    if (!$('news').getClientRects().length) toast(tx`Eine neue Version ist da.`, tx`Aktualisieren`, go, 20000);
+  },
   share(t) { show('quellen'); if (!importList(t)) addLink(t); },
   tips(l) { $('tip').hidden = !l.length; $('tips').replaceChildren(...l.map(x => h('button', { 'aria-label': tx`Mit ${x.price} unterstützen`, onclick: () => port && port.postMessage(JSON.stringify({ tip: x.id })) }, x.price))); },
   plusOffer(p) { plus.price = p; DB.set('plusPrice', p); drawPlus(); },
