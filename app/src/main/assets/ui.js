@@ -51,15 +51,17 @@ function drawLands() { // eine Zeile unter „Quellen“, eine kleine Anzeige au
   $('lands').hidden = !lands().length; $('lands').replaceChildren(h('button', { className: 'landrow', onclick: openLands }, h('span', {}, LT[3]), h('b', {}, text || tx`Aus`), icon('down')));
   $('landnow').hidden = !on.length; $('landnow').replaceChildren(h('button', { 'aria-label': LT[3] + ': ' + on.map(landName).join(', '), onclick: openLands }, icon('check'), h('span', {}, text), icon('down')));
 }
+// Ziel für die Markierung nach dem Schließen: Die Zeile wird beim Umschalten neu gebaut, deshalb erst dann suchen
+const LANDROW = { isConnected: true, focus: () => (tab === 'quellen' ? $('lands').firstChild : !$('landnow').hidden ? $('landnow').firstChild : $('go')).focus() };
 function openLands() {
-  const from = document.activeElement, home = homeLand(), order = lands().sort((a, b) => landOn(b) - landOn(a) || (b === home) - (a === home)), box = h('div', { className: 'chips', id: 'landpick' });
+  const home = homeLand(), order = lands().sort((a, b) => landOn(b) - landOn(a) || (b === home) - (a === home)), box = h('div', { className: 'chips', id: 'landpick' });
   const mark = () => { for (const b of box.children) b.setAttribute('aria-pressed', String(landOn(b.dataset.c))); drawLands(); };
   const flip = c => { const on = !landOn(c), go = () => { setLand(c, on); DB.set('landAsked', true); $('tube').hidden = true; retune(); };
     if (!on || DB.get('landOk', false) || !landOf(c, null).some(x => x.kind === 'youtube')) { go(); return mark(); }
-    sheet(landTag(c), LT[1], h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); go(); drawLands(); openLands(); } }, LT[2]), h('button', { className: 'btn', onclick: openLands }, tx`Nicht jetzt`)); };
+    sheet(landTag(c), LT[1], h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); go(); drawLands(); openLands(); } }, LT[2]), h('button', { className: 'btn', onclick: openLands }, tx`Nicht jetzt`)); $('plusbox').back = LANDROW; };
   box.append(...order.map(c => h('button', { 'data-c': c, 'aria-pressed': String(landOn(c)), onclick: () => flip(c) }, landTag(c))));
   sheet(LT[3], LT[4], box, h('button', { className: 'btn main', onclick: closePlus }, tx`Fertig`), ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'btn', onclick: () => suggest(null) }, LT[6])]));
-  $('plusbox').back = from && from.isConnected && from !== document.body ? from : $('go');
+  $('plusbox').back = LANDROW;
 }
 const ISO = 'AE AF AL AM AO AR AT AU AZ BA BD BE BF BG BH BI BJ BO BR BT BW BY CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DO DZ EC EE EG ER ES ET FI FJ FR GA GB GE GH GM GN GR GT GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KR KW KZ LA LB LK LR LS LT LU LV LY MA MD ME MG MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PG PH PK PL PS PT PY QA RO RS RU RW SA SD SE SG SI SK SL SN SO SR SS SV SY SZ TD TG TH TJ TM TN TR TT TW TZ UA UG US UY UZ VE VN YE ZA ZM ZW'.split(' ');
 function suggest(s) { // Vorschlag kommt per Mail mit fertigem Eintrag für quellen.json, freigegeben wird von Hand
