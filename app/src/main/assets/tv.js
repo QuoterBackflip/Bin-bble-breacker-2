@@ -12,6 +12,7 @@ if (TV) {
 .tv nav button[aria-current=page] svg{color:var(--pop)}
 .tv :focus{outline:4px solid var(--ink);outline-offset:3px}.tv nav button:focus{background:var(--pop);color:var(--popink);outline:0}.tv nav button:focus svg{color:inherit!important}
 .tv .btn:focus,.tv .chips button:focus,.tv .tools button:focus{background:var(--pop);color:var(--popink)}.tv .tools button{border-radius:14px}
+.tv #bubs button:focus,.tv #topics button:focus{background:var(--pop);color:var(--popink)}.tv .chips [aria-pressed=true]:not(:focus),.tv #topics [aria-pressed=true]:not(:focus),.tv #bubs .full:not(:focus){background:var(--card);box-shadow:inset 0 0 0 2px var(--pop);color:var(--pop)}
 .tv .item .t:focus{border-radius:8px}
 .tv #v-zufall{min-height:0;height:100%}.tv #start{grid-template-columns:1fr 1fr;align-items:center;align-content:center;gap:14px 24px}
 .tv #go{grid-column:1;grid-row:1}.tv #themes{grid-column:2;grid-row:1}.tv #gosub{grid-column:1;grid-row:2}.tv #time{grid-column:2;grid-row:2}

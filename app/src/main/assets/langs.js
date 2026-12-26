@@ -136,7 +136,7 @@ const MORE_KEYS = [
 "Aus allem, was an ist, wird gezogen. Tippe auf einen Namen, um hineinzuschauen.",
 "YouTube geht am schnellsten so",
 "So bekommst du die 15 neuesten Videos eines Kanals.",
-"Bunt ist, was du schon geschaut hast. Tippe auf ein Thema, dann startet eine Playlist dazu.",
+"Gelb ist, was du diese Woche geschaut hast. Die Zahl zeigt, wie viele Videos es waren.",
 "Kanäle von unabhängigen Videoseiten, die du wahrscheinlich nicht kennst. Name antippen: reinschauen. Plus: als Quelle merken.",
 "Playlist",
 "Umfang",
@@ -266,7 +266,9 @@ const MORE_KEYS = [
 "Nur Quellen aus der Gruppe „{}“.",
 "Gleiche Lautstärke",
 "Leise Videos werden lauter, laute leiser. Bei YouTube geht das nicht. Auch manche anderen Seiten lassen es nicht zu, dann bleibt der Ton, wie er ist.",
-"Thema antippen und Playlist starten"
+"Thema antippen und Playlist starten",
+"Thema antippen und neue Kanäle finden",
+"Zufällig gezogen: {}"
 ];
 const MORE = {
 ar: [
@@ -405,7 +407,7 @@ ar: [
 "نختار من كل ما هو مفعّل. اضغط على اسم لإلقاء نظرة.",
 "أسرع طريقة لإضافة YouTube",
 "هكذا تحصل على أحدث 15 فيديو من القناة.",
-"الملوّن هو ما شاهدته. اضغط على موضوع لتبدأ قائمة عنه.",
+"الأصفر هو ما شاهدته هذا الأسبوع. ويبيّن الرقم عدد الفيديوهات.",
 "قنوات من مواقع مستقلة لا تعرفها غالبًا. اضغط على الاسم لإلقاء نظرة، أو على علامة الزائد لإضافتها كمصدر.",
 "القائمة",
 "الحجم",
@@ -535,7 +537,9 @@ ar: [
 "مصادر مجموعة «{}» فقط.",
 "مستوى صوت موحّد",
 "ترتفع أصوات الفيديوهات المنخفضة وتنخفض المرتفعة. لا يعمل ذلك مع YouTube. بعض المواقع الأخرى لا تسمح به أيضًا، فيبقى الصوت كما هو.",
-"اضغط على موضوع لتبدأ قائمة عنه."
+"اضغط على موضوع لتبدأ قائمة عنه.",
+"اضغط على موضوع للعثور على قنوات جديدة",
+"اختيار عشوائي: {}"
 ],
 es: [
 "Buscar",
@@ -673,7 +677,7 @@ es: [
 "Se elige entre todo lo que está activado. Toca un nombre para echar un vistazo.",
 "La forma más rápida de añadir YouTube",
 "Así obtienes los 15 vídeos más recientes de un canal.",
-"En color, lo que ya has visto. Toca un tema para iniciar una lista.",
+"En amarillo, lo que has visto esta semana. El número indica cuántos vídeos.",
 "Canales de webs independientes que seguramente no conoces. Toca un nombre para echar un vistazo o el signo más para añadirlo como fuente.",
 "Lista",
 "Tamaño",
@@ -803,7 +807,9 @@ es: [
 "Solo fuentes del grupo «{}».",
 "Volumen uniforme",
 "Los vídeos bajos suenan más alto y los altos más bajo. Con YouTube no funciona. Algunos otros sitios tampoco lo permiten; entonces el sonido queda como está.",
-"Toca un tema para iniciar una lista."
+"Toca un tema para iniciar una lista.",
+"Toca un tema para encontrar canales nuevos",
+"Elegido al azar: {}"
 ],
 fr: [
 "Chercher",
@@ -941,7 +947,7 @@ fr: [
 "On pioche dans tout ce qui est activé. Touche un nom pour jeter un œil.",
 "Le plus rapide pour ajouter YouTube",
 "Tu obtiens ainsi les 15 dernières vidéos d’une chaîne.",
-"En couleur, ce que tu as déjà regardé. Touche un thème pour lancer une playlist.",
+"En jaune, ce que tu as regardé cette semaine. Le chiffre indique le nombre de vidéos.",
 "Des chaînes de sites indépendants que tu ne connais sans doute pas. Touche un nom pour jeter un œil, ou le plus pour l’ajouter comme source.",
 "Playlist",
 "Taille",
@@ -1071,7 +1077,9 @@ fr: [
 "Seulement les sources du groupe « {} ».",
 "Volume égal",
 "Les vidéos faibles sont plus fortes, les fortes plus douces. Cela ne marche pas avec YouTube. D’autres sites ne le permettent pas non plus : le son reste alors tel quel.",
-"Touche un thème pour lancer une playlist."
+"Touche un thème pour lancer une playlist.",
+"Touche un thème pour trouver de nouvelles chaînes",
+"Tiré au hasard : {}"
 ],
 hi: [
 "खोजें",
@@ -1209,7 +1217,7 @@ hi: [
 "जो कुछ चालू है, उसी में से चुना जाता है। झाँकने के लिए नाम पर टैप करो।",
 "YouTube जोड़ने का सबसे तेज़ तरीक़ा",
 "इससे चैनल के 15 सबसे नए वीडियो मिलते हैं।",
-"रंगीन विषय तुम देख चुके हो। किसी विषय पर टैप करो, प्लेलिस्ट शुरू होगी।",
+"पीले विषय तुमने इस हफ़्ते देखे हैं। संख्या बताती है कि कितने वीडियो देखे।",
 "स्वतंत्र साइटों के चैनल जिन्हें तुम शायद नहीं जानते। झाँकने के लिए नाम पर, स्रोत बनाने के लिए प्लस पर टैप करो।",
 "प्लेलिस्ट",
 "आकार",
@@ -1339,7 +1347,9 @@ hi: [
 "सिर्फ़ “{}” समूह के स्रोत।",
 "एक जैसी आवाज़",
 "धीमे वीडियो तेज़ और तेज़ वीडियो धीमे हो जाते हैं। YouTube पर यह काम नहीं करता। कुछ दूसरी साइटें भी इसकी अनुमति नहीं देतीं, तब आवाज़ वैसी ही रहती है।",
-"किसी विषय पर टैप करो, प्लेलिस्ट शुरू होगी।"
+"किसी विषय पर टैप करो, प्लेलिस्ट शुरू होगी।",
+"नए चैनल खोजने के लिए किसी विषय पर टैप करो",
+"अपने आप चुना गया: {}"
 ],
 id: [
 "Cari",
@@ -1477,7 +1487,7 @@ id: [
 "Video diambil dari semua yang menyala. Ketuk nama untuk mengintip.",
 "Cara tercepat menambah YouTube",
 "Dengan begini kamu dapat 15 video terbaru dari kanal.",
-"Yang berwarna sudah kamu tonton. Ketuk tema untuk memulai playlist.",
+"Yang kuning sudah kamu tonton minggu ini. Angkanya menunjukkan jumlah video.",
 "Kanal dari situs independen yang mungkin belum kamu kenal. Ketuk nama untuk mengintip, atau tanda plus untuk menjadikannya sumber.",
 "Playlist",
 "Ukuran",
@@ -1607,7 +1617,9 @@ id: [
 "Hanya sumber dari grup “{}”.",
 "Volume merata",
 "Video yang pelan jadi lebih keras, yang keras jadi lebih pelan. Tidak berfungsi di YouTube. Beberapa situs lain juga tidak mengizinkannya, maka suaranya tetap seperti semula.",
-"Ketuk tema untuk memulai playlist."
+"Ketuk tema untuk memulai playlist.",
+"Ketuk tema untuk menemukan kanal baru",
+"Dipilih acak: {}"
 ],
 it: [
 "Cerca",
@@ -1745,7 +1757,7 @@ it: [
 "Si pesca da tutto ciò che è attivo. Tocca un nome per dare un’occhiata.",
 "Il modo più veloce per aggiungere YouTube",
 "Così ottieni i 15 video più recenti di un canale.",
-"A colori ciò che hai già guardato. Tocca un tema per avviare una playlist.",
+"In giallo ciò che hai guardato questa settimana. Il numero indica quanti video.",
 "Canali di siti indipendenti che probabilmente non conosci. Tocca un nome per dare un’occhiata o il più per aggiungerlo come fonte.",
 "Playlist",
 "Dimensione",
@@ -1875,7 +1887,9 @@ it: [
 "Solo fonti del gruppo «{}».",
 "Volume uniforme",
 "I video bassi diventano più forti, quelli forti più bassi. Con YouTube non funziona. Anche alcuni altri siti non lo permettono, allora l’audio resta com’è.",
-"Tocca un tema per avviare una playlist."
+"Tocca un tema per avviare una playlist.",
+"Tocca un tema per trovare nuovi canali",
+"Scelto a caso: {}"
 ],
 ja: [
 "検索",
@@ -2013,7 +2027,7 @@ ja: [
 "オンになっているものすべてから選ばれます。名前をタップするとのぞけます。",
 "YouTube を追加する一番早い方法",
 "チャンネルの最新 15 本が使えます。",
-"色つきは見たことのあるテーマです。テーマをタップするとプレイリストが始まります。",
+"黄色は今週見たテーマです。数字は見た動画の本数です。",
 "たぶん知らない独立系サイトのチャンネルです。名前をタップするとのぞけ、プラスでソースに追加できます。",
 "プレイリスト",
 "サイズ",
@@ -2143,7 +2157,9 @@ ja: [
 "グループ「{}」のソースのみ。",
 "音量をそろえる",
 "音の小さい動画は大きく、大きい動画は小さくします。YouTube では使えません。ほかにも対応しないサイトがあり、その場合は元の音のままです。",
-"テーマをタップするとプレイリストが始まります。"
+"テーマをタップするとプレイリストが始まります。",
+"テーマをタップして新しいチャンネルを探す",
+"ランダムに選ばれたテーマ：{}"
 ],
 ko: [
 "검색",
@@ -2281,7 +2297,7 @@ ko: [
 "켜져 있는 모든 소스에서 골라요. 이름을 누르면 살짝 볼 수 있어요.",
 "YouTube를 가장 빨리 추가하는 방법",
 "이렇게 하면 채널의 최신 동영상 15개를 받아요.",
-"색깔이 있는 주제는 이미 본 것이에요. 주제를 누르면 재생목록이 시작돼요.",
+"노란색은 이번 주에 본 주제예요. 숫자는 본 동영상 수예요.",
 "아마 모를 독립 사이트의 채널이에요. 이름을 누르면 살짝 보고, 더하기를 누르면 소스로 추가돼요.",
 "재생목록",
 "크기",
@@ -2411,7 +2427,9 @@ ko: [
 "“{}” 그룹의 소스만.",
 "일정한 음량",
 "소리가 작은 동영상은 키우고 큰 동영상은 줄여요. YouTube에서는 작동하지 않아요. 다른 일부 사이트도 허용하지 않으며, 그때는 소리가 그대로예요.",
-"주제를 누르면 재생목록이 시작돼요."
+"주제를 누르면 재생목록이 시작돼요.",
+"주제를 눌러 새 채널 찾기",
+"랜덤으로 뽑힌 주제: {}"
 ],
 pl: [
 "Szukaj",
@@ -2549,7 +2567,7 @@ pl: [
 "Losujemy ze wszystkiego, co jest włączone. Dotknij nazwy, aby zajrzeć.",
 "Najszybszy sposób na dodanie YouTube",
 "Tak dostajesz 15 najnowszych filmów z kanału.",
-"Kolorowe są tematy, które już oglądałeś. Dotknij tematu, aby uruchomić playlistę.",
+"Żółte są tematy oglądane w tym tygodniu. Liczba pokazuje, ile było filmów.",
 "Kanały z niezależnych stron, których pewnie nie znasz. Dotknij nazwy, aby zajrzeć, albo plusa, aby dodać jako źródło.",
 "Playlista",
 "Wielkość",
@@ -2679,7 +2697,9 @@ pl: [
 "Tylko źródła z grupy „{}”.",
 "Równa głośność",
 "Ciche filmy stają się głośniejsze, a głośne cichsze. Na YouTube to nie działa. Niektóre inne strony też na to nie pozwalają, wtedy dźwięk się nie zmienia.",
-"Dotknij tematu, aby uruchomić playlistę."
+"Dotknij tematu, aby uruchomić playlistę.",
+"Dotknij tematu, aby znaleźć nowe kanały",
+"Wylosowano: {}"
 ],
 pt: [
 "Buscar",
@@ -2817,7 +2837,7 @@ pt: [
 "O sorteio usa tudo o que está ativado. Toque em um nome para dar uma olhada.",
 "O jeito mais rápido de adicionar o YouTube",
 "Assim você recebe os 15 vídeos mais recentes de um canal.",
-"Colorido é o que você já assistiu. Toque em um tema para iniciar uma playlist.",
+"Em amarelo, o que você assistiu nesta semana. O número mostra quantos vídeos.",
 "Canais de sites independentes que você provavelmente não conhece. Toque em um nome para dar uma olhada ou no mais para adicioná-lo como fonte.",
 "Playlist",
 "Tamanho",
@@ -2947,7 +2967,9 @@ pt: [
 "Só fontes do grupo «{}».",
 "Volume uniforme",
 "Os vídeos baixos ficam mais altos e os altos mais baixos. Com o YouTube não funciona. Alguns outros sites também não o permitem; nesse caso, o som fica como está.",
-"Toque em um tema para iniciar uma playlist."
+"Toque em um tema para iniciar uma playlist.",
+"Toque em um tema para encontrar novos canais",
+"Sorteado: {}"
 ],
 ru: [
 "Найти",
@@ -3085,7 +3107,7 @@ ru: [
 "Выбор идёт из всего, что включено. Нажми на название, чтобы заглянуть.",
 "Как быстрее всего добавить YouTube",
 "Так ты получишь 15 самых новых видео канала.",
-"Цветные темы ты уже смотришь. Нажми на тему, и начнётся плейлист.",
+"Жёлтым отмечены темы, которые ты смотрел на этой неделе. Число показывает, сколько было видео.",
 "Каналы независимых сайтов, которые ты, скорее всего, не знаешь. Нажми на название, чтобы заглянуть, или на плюс, чтобы добавить.",
 "Плейлист",
 "Размер",
@@ -3215,7 +3237,9 @@ ru: [
 "Только источники из группы «{}».",
 "Ровная громкость",
 "Тихие видео становятся громче, громкие — тише. С YouTube это не работает. Некоторые другие сайты тоже этого не позволяют, тогда звук остаётся как есть.",
-"Нажми на тему, и начнётся плейлист."
+"Нажми на тему, и начнётся плейлист.",
+"Нажми на тему, чтобы найти новые каналы",
+"Случайный выбор: {}"
 ],
 tr: [
 "Ara",
@@ -3353,7 +3377,7 @@ tr: [
 "Açık olan her şeyden seçilir. Göz atmak için bir ada dokun.",
 "YouTube eklemenin en hızlı yolu",
 "Böylece bir kanalın en yeni 15 videosunu alırsın.",
-"Renkli olanları zaten izledin. Bir konuya dokun, listesi başlasın.",
+"Sarı olanları bu hafta izledin. Sayı, kaç video olduğunu gösterir.",
 "Muhtemelen bilmediğin bağımsız sitelerden kanallar. Göz atmak için ada, kaynak olarak eklemek için artıya dokun.",
 "Liste",
 "Boyut",
@@ -3483,7 +3507,9 @@ tr: [
 "Yalnızca “{}” grubundaki kaynaklar.",
 "Eşit ses düzeyi",
 "Kısık videolar yükselir, yüksek sesli olanlar kısılır. YouTube’da çalışmaz. Bazı diğer siteler de izin vermez, o zaman ses olduğu gibi kalır.",
-"Bir konuya dokun, listesi başlasın."
+"Bir konuya dokun, listesi başlasın.",
+"Yeni kanallar bulmak için bir konuya dokun",
+"Rastgele seçilen: {}"
 ],
 zh: [
 "搜索",
@@ -3621,7 +3647,7 @@ zh: [
 "从所有打开的来源中抽取。点名称可以先看一眼。",
 "添加 YouTube 最快的方法",
 "这样可以得到频道最新的 15 个视频。",
-"彩色的是你看过的主题。点一个主题就会开始播放列表。",
+"黄色的是你本周看过的主题。数字表示看了多少个视频。",
 "来自你可能不知道的独立网站的频道。点名称先看一眼，点加号添加为来源。",
 "播放列表",
 "数量",
@@ -3751,6 +3777,8 @@ zh: [
 "仅播放分组“{}”中的来源。",
 "统一音量",
 "声音小的视频会变大，声音大的会变小。对 YouTube 无效。有些其他网站也不允许，这时声音保持不变。",
-"点一个主题就会开始播放列表。"
+"点一个主题就会开始播放列表。",
+"点一个主题，寻找新频道",
+"随机选中：{}"
 ],
 };

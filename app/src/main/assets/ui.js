@@ -559,22 +559,26 @@ function drawBubble() {
   const w = week(), n = [...w.values()].reduce((a, b) => a + b, 0), hit = TOPICS.filter(t => w.get(t[0])).length;
   const top = [...w].filter(x => x[0] !== 'Sonstiges').sort((a, b) => b[1] - a[1])[0];
   $('bubsum').textContent = !n ? tx`Noch leer. Schau ein paar Videos, dann füllt sich das hier.` : (n === 1 ? tx`Ein Video, ${hit} von ${TOPICS.length} Themen.` : tx`${n} Videos, ${hit} von ${TOPICS.length} Themen.`) + (n >= 6 && top && top[1] / n >= .4 ? ' ' + tx`Ziemlich viel ${tr(top[0])}.` + (S.set.steer === 'yes' ? ' ' + tx`„Überrasch mich“ steuert jetzt gegen.` : '') : '');
-  $('bubs').replaceChildren(...[...TOPICS].sort((a, b) => (w.get(b[0]) || 0) - (w.get(a[0]) || 0)).map(t => { const c = w.get(t[0]) || 0; return h('button', { className: c ? 'full' : '', style: `--c:${tone(t[0])};` + (c ? `font-size:${Math.min(24, 14 + c * 2)}px` : ''), 'aria-label': tx`${tr(t[0])}, ${c} gesehen, Playlist starten`, onclick: e => { burst(e.currentTarget, tone(t[0])); show('zufall'); topicList(t); } }, tr(t[0])); }));
+  $('bubs').replaceChildren(...TOPICS.map(t => { const c = w.get(t[0]) || 0; return h('button', { className: c ? 'full' : '', style: fit(tr(t[0])), 'aria-label': tx`${tr(t[0])}, ${c} gesehen, Playlist starten`, onclick: e => { burst(e.currentTarget, tone(t[0])); show('zufall'); topicList(t); } }, h('span', {}, tr(t[0])), ...(c ? [h('small', {}, String(c))] : [])); }));
   cascade($('bubs'));
 }
 let topicT = 0;
+const fit = name => { const n = Math.max(...name.split(/[\s-]/).map(x => x.length)); return n > 14 ? 'font-size:9.5px;letter-spacing:-.02em' : n > 13 ? 'font-size:10.5px' : n > 10 ? 'font-size:12.5px' : ''; }; // lange Wörter kleiner statt mitten im Wort umbrechen
 function drawTopics() {
   if ($('topics').childElementCount) return;
-  const run = async (b, words) => {
-    const t = ++topicT; for (const x of $('topics').children) x.setAttribute('aria-pressed', x === b);
+  // Gleiche Themen in gleicher Reihenfolge wie oben. Der Zufallsknopf markiert das gezogene Thema, damit man sieht, was passiert ist.
+  const run = async (topic, drawn) => {
+    const t = ++topicT; for (const x of $('topics').children) if (x.dataset.k) x.setAttribute('aria-pressed', String(x.dataset.k === topic[0]));
+    $('picked').textContent = drawn ? tx`Zufällig gezogen: ${tr(topic[0])}` : tr(topic[0]);
     $('found').replaceChildren(h('p', { className: 'note' }, tx`Suche Kanäle …`));
-    try { const l = await discover(words); if (t === topicT) $('found').replaceChildren(...(l.length ? l.map(card) : [h('p', { className: 'note' }, tx`Hier ist gerade nichts dabei. Probier ein anderes Thema.`)])); if (t === topicT) cascade($('found')); }
+    try { const l = await discover(topicWords(topic)); if (t === topicT) $('found').replaceChildren(...(l.length ? l.map(card) : [h('p', { className: 'note' }, tx`Hier ist gerade nichts dabei. Probier ein anderes Thema.`)])); if (t === topicT) cascade($('found')); }
     catch (e) { if (t === topicT) $('found').replaceChildren(h('p', { className: 'note' }, why(e))); }
   };
-  const words = topicWords;
-  const r = h('button', { 'aria-pressed': 'false', onclick: () => run(r, words(pickOne(TOPICS))) }, tx`Zufälliges Thema`);
-  $('topics').append(r, ...shuffle(TOPICS).slice(0, 11).map(t => { const b = h('button', { 'aria-pressed': 'false', onclick: () => run(b, words(t)) }, tr(t[0])); return b; }));
-  r.click();
+  const pick = (topic, drawn) => { run(topic, drawn); if (!TV) $('picked').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }; // Ergebnis steht unter den Themen
+  const r = h('button', { id: 'dice', onclick: () => pick(pickOne(TOPICS), true) }, tx`Zufälliges Thema`);
+  r.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>');
+  $('topics').append(r, ...TOPICS.map(t => h('button', { 'data-k': t[0], style: fit(tr(t[0])), 'aria-pressed': 'false', onclick: () => pick(t) }, tr(t[0]))));
+  run(pickOne(TOPICS), true);
 }
 function drawSaved() {
   const part = (k, name, empty) => [h('h2', {}, name), ...(S[k].length ? [h('button', { className: 'btn main', onclick: () => playList(S[k]) }, tx`Alle abspielen`),
