@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -65,6 +67,8 @@ public class MainActivity extends Activity {
     private AppUpdateManager updates;
     private Support support;
     private boolean tv;
+    private ConnectivityManager net;
+    private ConnectivityManager.NetworkCallback netWatch;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -97,9 +101,22 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new Chrome());
         // Ab Android 16 ruft das System onBackPressed() nicht mehr auf.
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        watchNet();
         takeShare(getIntent());
         web.loadUrl("https://" + HOST + "/index.html" + (tv ? "?tv" : ""));
         web.requestFocus();
+    }
+
+    /** Meldet der Oberfläche, ob es eine Verbindung gibt; von allein weiß die Web-Ansicht das nicht zuverlässig. */
+    private void watchNet() {
+        net = getSystemService(ConnectivityManager.class);
+        web.setNetworkAvailable(net.getActiveNetwork() != null);
+        netWatch = new ConnectivityManager.NetworkCallback() {
+            @Override public void onAvailable(Network n) { tell(true); }
+            @Override public void onLost(Network n) { tell(false); }
+            private void tell(boolean on) { runOnUiThread(() -> { if (netWatch != null) web.setNetworkAvailable(on); }); }
+        };
+        net.registerDefaultNetworkCallback(netWatch);
     }
 
     private void takeShare(Intent i) {
@@ -370,6 +387,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         ready = false;
+        net.unregisterNetworkCallback(netWatch);
+        netWatch = null;
         support.close();
         root.removeView(web);
         web.destroy();

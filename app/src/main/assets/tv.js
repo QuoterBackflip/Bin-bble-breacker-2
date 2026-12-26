@@ -21,6 +21,7 @@ if (TV) {
 #hud{transition:opacity .3s}#hud.off{opacity:0}#hud b{display:block;font-size:22px;line-height:1.25;overflow-wrap:anywhere;unicode-bidi:plaintext}#hud small{color:var(--mute);font-size:15px;display:block}#hud .bar{height:5px;border-radius:3px;background:var(--line);margin:10px 0 8px;direction:ltr}#hud .bar i{display:block;height:100%;border-radius:3px;background:var(--pop);width:0}
 #hud .row{display:flex;justify-content:space-between;gap:20px}#hud .row small:last-child{white-space:nowrap}
 #pick{position:fixed;inset:0;z-index:30;background:#0009;display:grid;place-items:center}#pick div{width:420px;max-height:480px;overflow-y:auto;scrollbar-width:none;background:var(--card);border-radius:18px;padding:18px}#pick button{display:block;width:100%;text-align:start;padding:0 14px;min-height:46px;border-radius:12px}#pick button[aria-pressed=true]{color:var(--pop);font-weight:700}.tv #pick button:focus{background:var(--pop);color:var(--popink);outline:0}
+.tv #offline{position:fixed;inset:0 0 auto;z-index:9}
 .tv #toast{left:auto;right:auto;inset-inline:236px 48px;bottom:auto;top:27px}.tv video::cue{font-size:100%}`));
   // Was es am Fernseher nicht gibt: Browser, Teilen, Vollbild-Schalter
   $('mode').closest('.opt').hidden = true; document.querySelectorAll('a.link').forEach(a => a.closest('p').remove());

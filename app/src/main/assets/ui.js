@@ -94,7 +94,7 @@ addEventListener('message', e => {
 });
 const busy = m => $('screen').replaceChildren(h('div', { className: 'msg' }, h('div', { className: 'bubs3' }, h('i'), h('i'), h('i')), m));
 function frame(u) {
-  return h('iframe', { src: u, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowfullscreen: '', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => { const w = e.target.contentWindow; if (!w) return; w.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); if (cur && cur.kind === 'yt') w.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onError'], id: 1 }), 'https://www.youtube.com'); } });
+  return h('iframe', { src: u, allow: 'autoplay; encrypted-media; picture-in-picture', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => { const w = e.target.contentWindow; if (!w) return; w.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); if (cur && cur.kind === 'yt') w.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onError'], id: 1 }), 'https://www.youtube.com'); } });
 }
 let subUrl = '', stuck = 0;
 const WAIT = 15000;
@@ -596,6 +596,9 @@ window.BB = {
   back() { if (closePlus()) return true; if (document.fullscreenElement) { document.exitFullscreen(); return true; } if ($('v-zufall').hidden) { show('zufall'); return true; } if (!$('watch').hidden) { goBox(); return true; } return false; },
   pause() { holding = false; const m = $('screen').querySelector('video'); if (m) m.pause(); else ytCmd('pauseVideo'); }
 };
+/* Kein Netz: Streifen am oberen Rand, solange die Verbindung fehlt */
+const netBar = () => { $('offline').hidden = navigator.onLine; };
+addEventListener('online', netBar); addEventListener('offline', netBar); netBar();
 drawPlus();
 drawBox(); drawAsk(); drawLands();
 setTimeout(() => refreshList().then(() => { if (tab === 'quellen') drawSources(); }).catch(() => {}), 2500);

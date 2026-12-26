@@ -307,7 +307,7 @@ async function resolve(v) {
   if (banned(v)) throw new Error('gesperrt');
   if (v.kind === 'direct') return { src: v.src };
   if (v.kind === 'yt') await get('https://www.youtube.com/oembed?format=json&url=' + enc(v.page)).catch(e => { if (/^40[0134]$/.test(e.status)) throw e; }); // nicht zum Einbetten freigegeben: Fehler, das nächste ist dran
-  if (v.kind === 'yt') return { embed: `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${enc(location.origin)}${S.set.subs === 'yes' ? '&cc_load_policy=1&cc_lang_pref=' + LANG : ''}` };
+  if (v.kind === 'yt') return { embed: `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1&origin=${enc(location.origin)}${S.set.subs === 'yes' ? '&cc_load_policy=1&cc_lang_pref=' + LANG : ''}` };
   if (v.kind === 'pt') {
     const d = await get(`https://${v.host}/api/v1/videos/${v.id}`);
     if (d.nsfw) throw new Error('gefiltert');
