@@ -88,8 +88,8 @@ const MORE_KEYS = [
 "Zufälliges Thema",
 "Alle abspielen",
 "Später ansehen",
-"Noch nichts gespeichert.",
-"Noch nichts dabei.",
+"Noch leer. Tippe beim Schauen auf „{}“, dann landet das Video hier.",
+"Noch keine Playlist. Lege eine an und füll sie beim Schauen unter „{}“ mit „{}“.",
 "YouTube läuft nur in der installierten App.",
 "Keine deiner eingeschalteten Quellen kennt Videos aus dieser Zeit. Schalte eine von archive.org an.",
 "Alle Quellen sind aus. Schalte unter „Quellen“ mindestens eine an.",
@@ -268,7 +268,13 @@ const MORE_KEYS = [
 "Leise Videos werden lauter, laute leiser. Bei YouTube geht das nicht. Auch manche anderen Seiten lassen es nicht zu, dann bleibt der Ton, wie er ist.",
 "Thema antippen und Playlist starten",
 "Thema antippen und neue Kanäle finden",
-"Zufällig gezogen: {}"
+"Zufällig gezogen: {}",
+"Abspielen",
+"Pause",
+"Ton aus",
+"Ton an",
+"Stelle im Video",
+"Lautstärke"
 ];
 const MORE = {
 ar: [
@@ -359,8 +365,8 @@ ar: [
 "موضوع عشوائي",
 "تشغيل الكل",
 "للمشاهدة لاحقًا",
-"لا شيء محفوظ بعد.",
-"لا شيء بعد.",
+"لا شيء هنا بعد. اضغط على “{}” أثناء المشاهدة ليظهر الفيديو هنا.",
+"لا توجد قوائم تشغيل بعد. أنشئ واحدة واملأها أثناء المشاهدة عبر “{}” ثم “{}”.",
 "يعمل YouTube في التطبيق المثبت فقط.",
 "لا توجد في مصادرك المفعّلة فيديوهات من هذا الزمن. شغّل مصدرًا من archive.org.",
 "كل المصادر متوقفة. شغّل واحدًا على الأقل من «المصادر».",
@@ -539,7 +545,13 @@ ar: [
 "ترتفع أصوات الفيديوهات المنخفضة وتنخفض المرتفعة. لا يعمل ذلك مع YouTube. بعض المواقع الأخرى لا تسمح به أيضًا، فيبقى الصوت كما هو.",
 "اضغط على موضوع لتبدأ قائمة عنه.",
 "اضغط على موضوع للعثور على قنوات جديدة",
-"اختيار عشوائي: {}"
+"اختيار عشوائي: {}",
+"تشغيل",
+"إيقاف مؤقت",
+"كتم الصوت",
+"تشغيل الصوت",
+"الموضع في الفيديو",
+"مستوى الصوت"
 ],
 es: [
 "Buscar",
@@ -629,8 +641,8 @@ es: [
 "Tema al azar",
 "Reproducir todo",
 "Ver más tarde",
-"Aún no hay nada guardado.",
-"Aún no hay nada.",
+"Aún está vacío. Mientras ves un vídeo, toca «{}» y aparecerá aquí.",
+"Aún no hay listas. Crea una y llénala mientras ves vídeos con «{}» y «{}».",
 "YouTube solo funciona en la app instalada.",
 "Ninguna de tus fuentes activas tiene vídeos de esta época. Activa una de archive.org.",
 "Todas las fuentes están desactivadas. Activa al menos una en «Fuentes».",
@@ -809,7 +821,13 @@ es: [
 "Los vídeos bajos suenan más alto y los altos más bajo. Con YouTube no funciona. Algunos otros sitios tampoco lo permiten; entonces el sonido queda como está.",
 "Toca un tema para iniciar una lista.",
 "Toca un tema para encontrar canales nuevos",
-"Elegido al azar: {}"
+"Elegido al azar: {}",
+"Reproducir",
+"Pausa",
+"Silenciar",
+"Activar sonido",
+"Posición en el vídeo",
+"Volumen"
 ],
 fr: [
 "Chercher",
@@ -899,8 +917,8 @@ fr: [
 "Thème au hasard",
 "Tout lire",
 "À regarder plus tard",
-"Rien de gardé pour l’instant.",
-"Rien pour l’instant.",
+"Encore vide. Pendant une vidéo, touche « {} » et elle apparaîtra ici.",
+"Pas encore de playlist. Crée-en une, puis remplis-la pendant une vidéo avec « {} » et « {} ».",
 "YouTube ne marche que dans l’appli installée.",
 "Aucune de tes sources actives n’a de vidéos de cette époque. Active-en une d’archive.org.",
 "Toutes les sources sont désactivées. Active-en au moins une dans « Sources ».",
@@ -1079,7 +1097,13 @@ fr: [
 "Les vidéos faibles sont plus fortes, les fortes plus douces. Cela ne marche pas avec YouTube. D’autres sites ne le permettent pas non plus : le son reste alors tel quel.",
 "Touche un thème pour lancer une playlist.",
 "Touche un thème pour trouver de nouvelles chaînes",
-"Tiré au hasard : {}"
+"Tiré au hasard : {}",
+"Lire",
+"Pause",
+"Couper le son",
+"Activer le son",
+"Position dans la vidéo",
+"Volume"
 ],
 hi: [
 "खोजें",
@@ -1169,8 +1193,8 @@ hi: [
 "कोई भी विषय",
 "सब चलाएँ",
 "बाद में देखें",
-"अभी कुछ सेव नहीं है।",
-"अभी कुछ नहीं है।",
+"अभी खाली है। देखते समय “{}” पर टैप करें, फिर वीडियो यहाँ दिखेगा।",
+"अभी कोई प्लेलिस्ट नहीं है। एक बनाएँ और देखते समय “{}” और फिर “{}” से उसे भरें।",
 "YouTube सिर्फ़ इंस्टॉल किए गए ऐप में चलता है।",
 "तुम्हारे चालू स्रोतों में इस दौर के वीडियो नहीं हैं। archive.org का कोई स्रोत चालू करो।",
 "सभी स्रोत बंद हैं। “स्रोत” में कम से कम एक चालू करो।",
@@ -1349,7 +1373,13 @@ hi: [
 "धीमे वीडियो तेज़ और तेज़ वीडियो धीमे हो जाते हैं। YouTube पर यह काम नहीं करता। कुछ दूसरी साइटें भी इसकी अनुमति नहीं देतीं, तब आवाज़ वैसी ही रहती है।",
 "किसी विषय पर टैप करो, प्लेलिस्ट शुरू होगी।",
 "नए चैनल खोजने के लिए किसी विषय पर टैप करो",
-"अपने आप चुना गया: {}"
+"अपने आप चुना गया: {}",
+"चलाएँ",
+"रोकें",
+"आवाज़ बंद करें",
+"आवाज़ चालू करें",
+"वीडियो में स्थान",
+"आवाज़ का स्तर"
 ],
 id: [
 "Cari",
@@ -1439,8 +1469,8 @@ id: [
 "Tema acak",
 "Putar semua",
 "Tonton nanti",
-"Belum ada yang disimpan.",
-"Belum ada apa-apa.",
+"Masih kosong. Saat menonton, ketuk “{}” dan videonya akan muncul di sini.",
+"Belum ada playlist. Buat satu, lalu isi saat menonton lewat “{}” dan “{}”.",
 "YouTube hanya berfungsi di aplikasi yang terpasang.",
 "Tidak ada sumber aktifmu yang punya video dari zaman ini. Nyalakan salah satu dari archive.org.",
 "Semua sumber mati. Nyalakan minimal satu di “Sumber”.",
@@ -1619,7 +1649,13 @@ id: [
 "Video yang pelan jadi lebih keras, yang keras jadi lebih pelan. Tidak berfungsi di YouTube. Beberapa situs lain juga tidak mengizinkannya, maka suaranya tetap seperti semula.",
 "Ketuk tema untuk memulai playlist.",
 "Ketuk tema untuk menemukan kanal baru",
-"Dipilih acak: {}"
+"Dipilih acak: {}",
+"Putar",
+"Jeda",
+"Matikan suara",
+"Nyalakan suara",
+"Posisi dalam video",
+"Volume"
 ],
 it: [
 "Cerca",
@@ -1709,8 +1745,8 @@ it: [
 "Tema a caso",
 "Riproduci tutto",
 "Guarda più tardi",
-"Ancora niente di salvato.",
-"Ancora niente.",
+"Ancora vuoto. Mentre guardi un video, tocca “{}” e lo troverai qui.",
+"Ancora nessuna playlist. Creane una e riempila mentre guardi con “{}” e “{}”.",
 "YouTube funziona solo nell’app installata.",
 "Nessuna delle tue fonti attive ha video di quest’epoca. Attivane una di archive.org.",
 "Tutte le fonti sono disattivate. Attivane almeno una in «Fonti».",
@@ -1889,7 +1925,13 @@ it: [
 "I video bassi diventano più forti, quelli forti più bassi. Con YouTube non funziona. Anche alcuni altri siti non lo permettono, allora l’audio resta com’è.",
 "Tocca un tema per avviare una playlist.",
 "Tocca un tema per trovare nuovi canali",
-"Scelto a caso: {}"
+"Scelto a caso: {}",
+"Riproduci",
+"Pausa",
+"Disattiva audio",
+"Attiva audio",
+"Posizione nel video",
+"Volume"
 ],
 ja: [
 "検索",
@@ -1979,8 +2021,8 @@ ja: [
 "ランダムなテーマ",
 "すべて再生",
 "あとで見る",
-"まだ何も保存されていません。",
-"まだ何もありません。",
+"まだ空です。視聴中に「{}」をタップすると、動画がここに表示されます。",
+"プレイリストはまだありません。作成して、視聴中に「{}」から「{}」で追加しましょう。",
 "YouTube はインストールしたアプリでのみ使えます。",
 "オンのソースにこの時代の動画がありません。archive.org のソースをオンにしてください。",
 "すべてのソースがオフです。「ソース」で一つ以上オンにしてください。",
@@ -2159,7 +2201,13 @@ ja: [
 "音の小さい動画は大きく、大きい動画は小さくします。YouTube では使えません。ほかにも対応しないサイトがあり、その場合は元の音のままです。",
 "テーマをタップするとプレイリストが始まります。",
 "テーマをタップして新しいチャンネルを探す",
-"ランダムに選ばれたテーマ：{}"
+"ランダムに選ばれたテーマ：{}",
+"再生",
+"一時停止",
+"ミュート",
+"ミュート解除",
+"動画の再生位置",
+"音量"
 ],
 ko: [
 "검색",
@@ -2249,8 +2297,8 @@ ko: [
 "랜덤 주제",
 "모두 재생",
 "나중에 볼 동영상",
-"아직 저장한 것이 없어요.",
-"아직 아무것도 없어요.",
+"아직 비어 있어요. 시청 중에 “{}”를 누르면 영상이 여기에 나타나요.",
+"아직 재생목록이 없어요. 하나 만들고 시청 중에 “{}”에서 “{}”를 눌러 채워 보세요.",
 "YouTube는 설치된 앱에서만 돼요.",
 "켜진 소스 중에 이 시대의 동영상이 없어요. archive.org 소스를 하나 켜세요.",
 "모든 소스가 꺼져 있어요. ‘소스’에서 하나 이상 켜세요.",
@@ -2429,7 +2477,13 @@ ko: [
 "소리가 작은 동영상은 키우고 큰 동영상은 줄여요. YouTube에서는 작동하지 않아요. 다른 일부 사이트도 허용하지 않으며, 그때는 소리가 그대로예요.",
 "주제를 누르면 재생목록이 시작돼요.",
 "주제를 눌러 새 채널 찾기",
-"랜덤으로 뽑힌 주제: {}"
+"랜덤으로 뽑힌 주제: {}",
+"재생",
+"일시정지",
+"음소거",
+"음소거 해제",
+"영상 재생 위치",
+"음량"
 ],
 pl: [
 "Szukaj",
@@ -2519,8 +2573,8 @@ pl: [
 "Losowy temat",
 "Odtwórz wszystko",
 "Do obejrzenia",
-"Nic jeszcze nie zapisano.",
-"Nic tu jeszcze nie ma.",
+"Jeszcze pusto. Podczas oglądania dotknij „{}”, a film pojawi się tutaj.",
+"Nie ma jeszcze playlist. Utwórz jedną i dodawaj do niej filmy podczas oglądania: „{}”, potem „{}”.",
 "YouTube działa tylko w zainstalowanej aplikacji.",
 "Żadne z włączonych źródeł nie ma filmów z tych czasów. Włącz któreś z archive.org.",
 "Wszystkie źródła są wyłączone. Włącz co najmniej jedno w „Źródłach”.",
@@ -2699,7 +2753,13 @@ pl: [
 "Ciche filmy stają się głośniejsze, a głośne cichsze. Na YouTube to nie działa. Niektóre inne strony też na to nie pozwalają, wtedy dźwięk się nie zmienia.",
 "Dotknij tematu, aby uruchomić playlistę.",
 "Dotknij tematu, aby znaleźć nowe kanały",
-"Wylosowano: {}"
+"Wylosowano: {}",
+"Odtwórz",
+"Pauza",
+"Wycisz",
+"Włącz dźwięk",
+"Pozycja w filmie",
+"Głośność"
 ],
 pt: [
 "Buscar",
@@ -2789,8 +2849,8 @@ pt: [
 "Tema aleatório",
 "Reproduzir tudo",
 "Assistir depois",
-"Nada salvo ainda.",
-"Nada por aqui ainda.",
+"Ainda vazio. Enquanto assiste, toque em “{}” e o vídeo aparecerá aqui.",
+"Ainda não há playlists. Crie uma e adicione vídeos enquanto assiste com “{}” e “{}”.",
 "O YouTube só funciona no app instalado.",
 "Nenhuma das suas fontes ativas tem vídeos desta época. Ative uma do archive.org.",
 "Todas as fontes estão desativadas. Ative pelo menos uma em “Fontes”.",
@@ -2969,7 +3029,13 @@ pt: [
 "Os vídeos baixos ficam mais altos e os altos mais baixos. Com o YouTube não funciona. Alguns outros sites também não o permitem; nesse caso, o som fica como está.",
 "Toque em um tema para iniciar uma playlist.",
 "Toque em um tema para encontrar novos canais",
-"Sorteado: {}"
+"Sorteado: {}",
+"Reproduzir",
+"Pausar",
+"Desativar som",
+"Ativar som",
+"Posição no vídeo",
+"Volume"
 ],
 ru: [
 "Найти",
@@ -3059,8 +3125,8 @@ ru: [
 "Случайная тема",
 "Включить всё",
 "Посмотреть позже",
-"Пока ничего не сохранено.",
-"Пока ничего нет.",
+"Пока пусто. Во время просмотра нажми «{}», и видео появится здесь.",
+"Плейлистов пока нет. Создай плейлист и добавляй в него видео во время просмотра: «{}», затем «{}».",
 "YouTube работает только в установленном приложении.",
 "Ни в одном из включённых источников нет видео этого времени. Включи какой-нибудь с archive.org.",
 "Все источники выключены. Включи хотя бы один в «Источниках».",
@@ -3239,7 +3305,13 @@ ru: [
 "Тихие видео становятся громче, громкие — тише. С YouTube это не работает. Некоторые другие сайты тоже этого не позволяют, тогда звук остаётся как есть.",
 "Нажми на тему, и начнётся плейлист.",
 "Нажми на тему, чтобы найти новые каналы",
-"Случайный выбор: {}"
+"Случайный выбор: {}",
+"Воспроизвести",
+"Пауза",
+"Выключить звук",
+"Включить звук",
+"Позиция в видео",
+"Громкость"
 ],
 tr: [
 "Ara",
@@ -3329,8 +3401,8 @@ tr: [
 "Rastgele konu",
 "Tümünü oynat",
 "Sonra izle",
-"Henüz kayıtlı bir şey yok.",
-"Henüz bir şey yok.",
+"Henüz boş. İzlerken “{}” düğmesine dokun, video burada görünür.",
+"Henüz oynatma listesi yok. Bir tane oluştur ve izlerken önce “{}”, sonra “{}” ile doldur.",
 "YouTube yalnızca yüklü uygulamada çalışır.",
 "Açık kaynaklarının hiçbirinde bu dönemden video yok. archive.org kaynaklarından birini aç.",
 "Tüm kaynaklar kapalı. “Kaynaklar”dan en az birini aç.",
@@ -3509,7 +3581,13 @@ tr: [
 "Kısık videolar yükselir, yüksek sesli olanlar kısılır. YouTube’da çalışmaz. Bazı diğer siteler de izin vermez, o zaman ses olduğu gibi kalır.",
 "Bir konuya dokun, listesi başlasın.",
 "Yeni kanallar bulmak için bir konuya dokun",
-"Rastgele seçilen: {}"
+"Rastgele seçilen: {}",
+"Oynat",
+"Duraklat",
+"Sesi kapat",
+"Sesi aç",
+"Videodaki konum",
+"Ses düzeyi"
 ],
 zh: [
 "搜索",
@@ -3599,8 +3677,8 @@ zh: [
 "随机主题",
 "全部播放",
 "稍后观看",
-"还没有保存任何内容。",
-"还没有内容。",
+"还是空的。观看时点按“{}”，视频就会出现在这里。",
+"还没有播放列表。新建一个，观看时通过“{}”和“{}”添加视频。",
 "YouTube 只能在已安装的应用中使用。",
 "你打开的来源都没有这个年代的视频。请打开一个 archive.org 的来源。",
 "所有来源都已关闭。请在“来源”里至少打开一个。",
@@ -3779,6 +3857,12 @@ zh: [
 "声音小的视频会变大，声音大的会变小。对 YouTube 无效。有些其他网站也不允许，这时声音保持不变。",
 "点一个主题就会开始播放列表。",
 "点一个主题，寻找新频道",
-"随机选中：{}"
+"随机选中：{}",
+"播放",
+"暂停",
+"静音",
+"取消静音",
+"视频播放位置",
+"音量"
 ],
 };

@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;min-height:44px}
 :focus-visible{outline:3px solid var(--pop);outline-offset:2px}
 main{flex:1;overflow-y:auto;overflow-x:hidden}
-section{padding:16px 16px 28px}#v-zufall{padding-bottom:16px}
+section{padding:16px 16px 52px}#v-zufall{padding-bottom:16px}
 h1{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
 h2{font-size:18px;margin:26px 0 8px}
 p.sub{color:var(--mute)}
@@ -119,6 +119,11 @@ video::-webkit-media-controls-panel{background-image:linear-gradient(to top,#1b1
 #hint.edge{background:none;padding:0;place-content:center end;justify-items:end}#hint.edge .way{width:64px;margin-inline-end:0}#hint.edge p{position:absolute;bottom:18px;inset-inline:80px;margin:auto;width:fit-content;max-width:70%;background:#1b1030e6;border-radius:12px;padding:10px 16px;font-size:16px}
 .landrow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:10px;padding:0 14px;background:var(--card);border-radius:14px;text-align:start}.landrow b{flex:1;min-width:0;text-align:end;color:var(--pop);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.landrow svg,#landnow svg{width:18px;height:18px}#landnow{max-width:100%}#landnow button{display:flex;align-items:center;gap:8px;max-width:100%;padding:0 14px;border-radius:22px;background:var(--card);font-weight:650;font-size:15px}#landnow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#landnow svg:first-child{color:var(--pop)}#landpick{margin:0;gap:6px;max-height:46vh;overflow-y:auto}#plusbox #landpick button{background:var(--line);font-size:14px;min-height:40px;padding:4px 11px}#plusbox #landpick [aria-pressed=true]{background:var(--pop);color:var(--popink)}#plusbox input,#plusbox select{background:var(--bg)}#stage .hold{position:absolute;inset:0;margin:auto;width:fit-content;pointer-events:none;z-index:2}#tube{width:100%;max-width:360px;background:var(--card);border-radius:16px;padding:14px 16px;text-align:start}#tube p{color:var(--mute);font-size:14px;margin:4px 0 0}#tube .sub2{border:0;padding:10px 0 0}#tube .btn:not(.main){background:var(--line)}.tv #tube{grid-column:1/-1;max-width:640px}
 #news:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:8px 16px;background:var(--pop);color:var(--popink);border-radius:14px;text-align:start}#news b{flex:none;text-decoration:underline;text-underline-offset:3px}
+#controls{display:grid;grid-template-columns:auto 1fr auto auto minmax(64px,100px);align-items:center;column-gap:4px;margin:4px 0 -6px;color:var(--ink)}#controls #pos{grid-column:1/-1}#controls .ib{color:var(--ink)}#controls .ib svg{width:24px;height:24px}#clock{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#controls input{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:36px;background:none;display:block;cursor:pointer;touch-action:pan-y}#controls #vol{grid-column:5}#controls #mute{grid-column:4}
+#controls input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pop) var(--p,0%),var(--line) var(--p,0%))}#controls input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--ink)}#controls input:disabled{opacity:.45}
+#wait{position:absolute;inset:0;margin:auto;width:fit-content;pointer-events:none;z-index:2}#stage:fullscreen #wait{display:none}
+nav::after{content:"";position:absolute;inset:auto 0 100%;height:32px;background:linear-gradient(#1b103000,var(--bg));pointer-events:none}
 </style>
 </head>
 <body>
@@ -134,7 +139,8 @@ video::-webkit-media-controls-panel{background-image:linear-gradient(to top,#1b1
       <div id="themes"><p class="sub">Thema antippen und Playlist starten</p><div class="cloud" id="cloud"></div></div></div>
     <div id="watch" hidden>
       <div class="line top"><button class="back" id="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg><span>Zur Box</span></button><button class="back" id="full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button></div>
-      <div id="stage"><div id="screen"></div><div id="dim"></div><button id="skip">Nächstes</button></div>
+      <div id="stage"><div id="screen"></div><div id="dim"></div><div id="wait" class="bubs3" hidden><i></i><i></i><i></i></div><button id="skip">Nächstes</button></div>
+      <div id="controls" dir="ltr" hidden><input type="range" id="pos" min="0" max="1000" step="1" value="0" aria-label="Stelle im Video"><button class="ib" id="pp" aria-label="Abspielen"></button><span id="clock"></span><button class="ib" id="mute" aria-label="Ton aus"></button><input type="range" id="vol" min="0" max="100" step="1" aria-label="Lautstärke"></div>
       <div id="about" hidden></div><div id="title"></div><div id="meta"></div>
       <button class="btn main big" id="next">Nächstes</button>
       <div class="tools">
