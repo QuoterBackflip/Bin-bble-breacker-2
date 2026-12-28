@@ -6,7 +6,7 @@ const why = e => e instanceof Hint ? e.message : tx`Das hat nicht geklappt. Die 
 const mins = d => !d ? '' : d < 60 ? tx`${d} Sek.` : tx`${Math.round(d / 60)} Min.`;
 let cur = null, ticket = 0;
 
-const PATH = { up: '<path d="M6 14.500l6-6 6 6"/>', down: '<path d="M6 9.500l6 6 6-6"/>', dots: '<circle cx="5" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="19" cy="12" r="1.300" fill="currentColor"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.500L19 7.500"/>', play: '<path d="M7 5l12 7-12 7z" fill="currentColor"/>', pause: '<path d="M8 5.500v13M16 5.500v13" stroke-width="4"/>', loud: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', still: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>' };
+const PATH = { up: '<path d="M6 14.500l6-6 6 6"/>', down: '<path d="M6 9.500l6 6 6-6"/>', dots: '<circle cx="5" cy="12" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="19" cy="12" r="1.300" fill="currentColor"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.500L19 7.500"/>', play: '<path d="M7 5l12 7-12 7z" fill="currentColor"/>', pause: '<path d="M8 5.500v13M16 5.500v13" stroke-width="4"/>', loud: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', heart: '<path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/>', mark: '<path d="M6.5 4h11v16L12 16l-5.5 4z"/>', list: '<path d="M4 7h16M4 12h10M4 17h10M17.500 12.500v6l4-3z"/>', still: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>' };
 const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${PATH[n]}</svg>`; return t.content.firstChild; };
 document.addEventListener('click', e => { // kleines i: Erklärung auf- und zuklappen
   const b = e.target.closest('.i'); if (!b) return; const p = b.closest('[data-info]').querySelector('.info'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) rise(p);
@@ -42,8 +42,10 @@ const LT = {"de": ["Videos aus deinem Land?", "Schalte geprüfte Quellen aus ein
 const landOn = c => S.sources.some(s => s.kind === 'land' && s.ref === c && s.on);
 function drawAsk() {
   const box = $('tube'); box.hidden = !NATIVE || DB.get('landAsked', false) || !lands().length || S.sources.some(s => s.kind === 'land'); if (box.hidden) return;
-  const c = homeLand(), close = () => { DB.set('landAsked', true); box.hidden = true; }, go = cls => h('button', { className: cls, onclick: () => { DB.set('landOk', true); close(); openLands(); } }, LT[5]);
-  box.replaceChildren(h('b', {}, LT[0]), h('p', {}, LT[1]), h('div', { className: 'sub2' }, ...(c ? [h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); close(); setLand(c, true); retune(); drawLands(); pop($('landnow')); toast(tx`${landName(c)} ist jetzt eine Quelle.`); $('go').focus(); } }, flag(c) + ' ' + landName(c)), go('btn')] : [go('btn main')]), h('button', { className: 'btn', onclick: () => { close(); $('go').focus(); } }, tx`Nicht jetzt`)));
+  const c = homeLand(), close = () => { DB.set('landAsked', true); box.hidden = true; }, go = cls => h('button', { className: cls, onclick: () => { close(); openLands(); } }, LT[c ? 5 : 3]);
+  // Kurz halten: Was YouTube dabei erfährt, steht im Fenster, das vor dem Einschalten kommt
+  const ask = e => { const from = e.currentTarget; sheet(landTag(c), LT[1], h('button', { className: 'btn main', onclick: () => { DB.set('landOk', true); closePlus(); close(); setLand(c, true); retune(); drawLands(); pop($('landnow')); toast(tx`${landName(c)} ist jetzt eine Quelle.`); $('go').focus(); } }, LT[2]), h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)); $('plusbox').back = from; };
+  box.replaceChildren(h('div', { className: 'line' }, h('b', {}, LT[0]), h('button', { className: 'ib', 'aria-label': tx`Nicht jetzt`, onclick: () => { close(); $('go').focus(); } }, icon('x'))), h('div', { className: 'sub2' }, ...(c ? [h('button', { className: 'btn main', onclick: ask }, landTag(c)), go('btn')] : [go('btn main')])));
 }
 const landsOn = () => lands().filter(landOn), landTag = c => flag(c) + ' ' + landName(c);
 function drawLands() { // eine Zeile unter „Quellen“, eine kleine Anzeige auf der Startseite; beide öffnen die Auswahl
@@ -451,9 +453,9 @@ function drawLists() { // unter „Gemerkt“
       h('button', { className: 'ib up', disabled: !i, 'aria-label': tx`${v.title} nach oben`, onclick: () => swap(i, i - 1) }, icon('up')), h('button', { className: 'ib down', disabled: i === l.items.length - 1, 'aria-label': tx`${v.title} nach unten`, onclick: () => swap(i, i + 1) }, icon('down')),
       h('button', { className: 'ib', 'aria-label': tx`${v.title} entfernen`, onclick: () => { l.items = l.items.filter(x => x !== v); redo(); } }, icon('x'))))) : h('p', { className: 'sub' }, tx`Noch leer. Öffne beim Schauen „Mehr“ und tippe auf „In Playlist legen“.`)];
   };
-  const make = h('button', { className: 'btn', onclick: () => { if (!mayList()) return; const f = nameForm('', n => { openList = newList(n).id; redo(); }); make.replaceWith(f); f.firstChild.focus(); } }, '+ ' + tx`Neue Playlist`);
-  return [h('h2', {}, tx`Playlists`), S.lists.length ? null : h('p', { className: 'sub', style: 'margin-bottom:10px' }, tx`Noch keine Playlist. Lege eine an und füll sie beim Schauen unter „${tr('Mehr')}“ mit „${tr('In Playlist legen')}“.`), ...S.lists.flatMap(l => [h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => { if (l.items.length) playList(l.items); else { openList = l.id; drawSaved(); } } }, h('b', {}, l.name), h('small', {}, tx`Videos: ${l.items.length}`)),
-    h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${l.name}`, 'aria-expanded': String(openList === l.id), onclick: () => { openList = openList === l.id ? '' : l.id; const i = S.lists.indexOf(l); drawSaved(); const b = $('saved').querySelectorAll('[aria-expanded]')[i]; if (b) b.focus(); } }, icon('dots'))), ...(openList === l.id ? edit(l).filter(Boolean) : [])]), make].filter(Boolean);
+  const make = h('button', { className: 'new', onclick: () => { if (!mayList()) return; const f = nameForm('', n => { openList = newList(n).id; redo(); }); make.parentNode.after(f); make.remove(); f.firstChild.focus(); } }, '+ ' + tx`Neue Playlist`);
+  return [h('div', { className: 'line lists' }, h('h2', {}, tx`Playlists`), make), S.lists.length ? null : blank('list', tx`Noch keine Playlist. Lege eine an und füll sie beim Schauen unter „${tr('Mehr')}“ mit „${tr('In Playlist legen')}“.`), ...S.lists.flatMap(l => [h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => { if (l.items.length) playList(l.items); else { openList = l.id; drawSaved(); } } }, h('b', {}, l.name), h('small', {}, tx`Videos: ${l.items.length}`)),
+    h('button', { className: 'ib', 'aria-label': tx`Mehr zu ${l.name}`, 'aria-expanded': String(openList === l.id), onclick: () => { openList = openList === l.id ? '' : l.id; const i = S.lists.indexOf(l); drawSaved(); const b = $('saved').querySelectorAll('[aria-expanded]')[i]; if (b) b.focus(); } }, icon('dots'))), ...(openList === l.id ? edit(l).filter(Boolean) : [])])].filter(Boolean);
 }
 /* Teilen als lesbare Nachricht: Titel und Link untereinander, hinter dem # steht, was die App zum Abspielen braucht */
 function listText(l) {
@@ -583,9 +585,10 @@ const goText = () => { if (S.set.group && !groups().includes(S.set.group)) S.set
 for (const [v, n] of [['all', tx`Alle`], ['deen', 'Deutsch + English'], ...Object.entries(SPEECH).map(([k, x]) => [k, x[0]])]) $('lang').append(h('option', { value: v }, n));
 for (const k of ['len', 'lang', 'count', 'mode', 'auto', 'steer', 'scout', 'subs', 'even']) { $(k).value = S.set[k]; $(k).onchange = e => { S.set[k] = e.target.value; save(); goText(); if (k === 'len' || k === 'lang') resetPools(); if (k === 'steer') resetPools(); if (k === 'subs') { const m = $('screen').querySelector('video'); if (m && cur) subtitles(cur, m); } else if (!/^(mode|auto|even|scout)$/.test(k)) retune(); }; }
 
-const eraText = () => { $('eraout').textContent = tr(ERAS[S.set.era][0]); $('era').setAttribute('aria-valuetext', tr(ERAS[S.set.era][0])); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); $('time').classList.toggle('set', S.set.era > 0); };
-$('era').max = ERAS.length - 1; $('era').value = S.set.era; eraText();
-ERAS.forEach((x, i) => { const at = `inset-inline-start:${i / (ERAS.length - 1) * 100}%`; $('scale').append(h('i', { style: at })); if (i % 2 === 0) $('scale').append(h('span', { style: at }, i ? String(x[1]) : tx`Alle`)); }); // Zeitskala: Alle, 1950, 1970, 1990, 2010
+const eraText = () => { const t = tr(ERAS[S.set.era][0]); $('eraout').textContent = t; $('era').setAttribute('aria-valuetext', t); $('scale').querySelectorAll('span').forEach((x, i) => x.classList.toggle('now', i === S.set.era)); $('era').style.setProperty('--p', S.set.era / (ERAS.length - 1) * 100 + '%'); $('time').classList.toggle('set', S.set.era > 0); };
+$('era').max = ERAS.length - 1; $('era').value = S.set.era;
+ERAS.forEach((x, i) => { const at = `inset-inline-start:${i / (ERAS.length - 1) * 100}%`; const low = i % 2 ? 'low' : ''; $('scale').append(h('i', { style: at, className: low }), h('span', { style: at, className: low }, !i ? tr(x[0]) : i === 1 ? '\u2066< 1950\u2069' : String(x[1]))); }); // Zeitskala: jede Stufe mit Jahr, abwechselnd in zwei Zeilen, damit alles lesbar bleibt
+eraText();
 $('era').oninput = e => { S.set.era = +e.target.value; eraText(); pop($('eraout')); };
 $('era').onchange = () => { save(); resetPools(); };
 goText();
@@ -602,25 +605,26 @@ let topicT = 0;
 const fit = name => { const n = Math.max(...name.split(/[\s-]/).map(x => x.length)); return n > 14 ? 'font-size:9.5px;letter-spacing:-.02em' : n > 13 ? 'font-size:10.5px' : n > 10 ? 'font-size:12.5px' : ''; }; // lange Wörter kleiner statt mitten im Wort umbrechen
 function drawTopics() {
   if ($('topics').childElementCount) return;
-  // Gleiche Themen in gleicher Reihenfolge wie oben. Der Zufallsknopf markiert das gezogene Thema, damit man sieht, was passiert ist.
+  // Die Themen stehen schon oben als Knöpfe, hier reicht eine Auswahlliste. Der Zufallsknopf stellt sie auf das gezogene Thema.
+  const sel = h('select', { 'aria-label': tx`Thema wählen und neue Kanäle finden`, onchange: () => run(TOPICS[sel.value]) }, ...TOPICS.map((t, i) => h('option', { value: i }, tr(t[0]))));
   const run = async (topic, drawn) => {
-    const t = ++topicT; for (const x of $('topics').children) if (x.dataset.k) x.setAttribute('aria-pressed', String(x.dataset.k === topic[0]));
-    $('picked').textContent = drawn ? tx`Zufällig gezogen: ${tr(topic[0])}` : tr(topic[0]);
+    const t = ++topicT; sel.value = TOPICS.indexOf(topic);
+    $('picked').textContent = drawn ? tx`Zufällig gezogen: ${tr(topic[0])}` : '';
     $('found').replaceChildren(h('p', { className: 'note' }, tx`Suche Kanäle …`));
     try { const l = await discover(topicWords(topic)); if (t === topicT) $('found').replaceChildren(...(l.length ? l.map(card) : [h('p', { className: 'note' }, tx`Hier ist gerade nichts dabei. Probier ein anderes Thema.`)])); if (t === topicT) cascade($('found')); }
     catch (e) { if (t === topicT) $('found').replaceChildren(h('p', { className: 'note' }, why(e))); }
   };
-  const pick = (topic, drawn) => { run(topic, drawn); if (!TV) $('picked').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }; // Ergebnis steht unter den Themen
-  const r = h('button', { id: 'dice', onclick: () => pick(pickOne(TOPICS), true) }, tx`Zufälliges Thema`);
+  const r = h('button', { id: 'dice', onclick: () => run(pickOne(TOPICS), true) }, tx`Zufälliges Thema`);
   r.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>');
-  $('topics').append(r, ...TOPICS.map(t => h('button', { 'data-k': t[0], style: fit(tr(t[0])), 'aria-pressed': 'false', onclick: () => pick(t) }, tr(t[0]))));
+  $('topics').append(sel, r);
   run(pickOne(TOPICS), true);
 }
+const blank = (i, text) => h('div', { className: 'empty' }, icon(i), h('p', {}, text)); // leere Liste: Symbol und ein Satz, wie sie sich füllt
 function drawSaved() {
-  const part = (k, name, empty) => [h('h2', {}, name), ...(S[k].length ? [h('button', { className: 'btn main', onclick: () => playList(S[k]) }, tx`Alle abspielen`),
+  const part = (k, sign, name, empty) => [h('h2', {}, name), ...(S[k].length ? [h('button', { className: 'btn main', onclick: () => playList(S[k]) }, tx`Alle abspielen`),
     ...S[k].map((v, i) => h('div', { className: 'item' }, thumb(v.poster), h('button', { className: 't tap', onclick: () => playList(S[k], i) }, h('b', {}, v.title), h('small', {}, v.by)),
-      h('button', { className: 'ib', 'aria-label': tx`${v.title} entfernen`, onclick: () => { S[k] = S[k].filter(x => x !== v); save(); drawSaved(); marks(); } }, icon('x'))))] : [h('p', { className: 'sub' }, empty)])];
-  $('saved').replaceChildren(...drawLists(), ...part('later', tx`Später ansehen`, tx`Noch leer. Tippe beim Schauen auf „${tr('Später')}“, dann landet das Video hier.`), ...part('likes', tx`Gefällt mir`, tx`Noch leer. Tippe beim Schauen auf „${tr('Mag ich')}“, dann landet das Video hier.`));
+      h('button', { className: 'ib', 'aria-label': tx`${v.title} entfernen`, onclick: () => { S[k] = S[k].filter(x => x !== v); save(); drawSaved(); marks(); } }, icon('x'))))] : [blank(sign, empty)])];
+  $('saved').replaceChildren(...drawLists(), ...part('later', 'mark', tx`Später ansehen`, tx`Noch leer. Tippe beim Schauen auf „${tr('Später')}“, dann landet das Video hier.`), ...part('likes', 'heart', tx`Gefällt mir`, tx`Noch leer. Tippe beim Schauen auf „${tr('Mag ich')}“, dann landet das Video hier.`), ...(S.later.length && S.likes.length ? [] : [h('button', { className: 'btn see', onclick: () => { show('entdecken'); $('bubs').firstChild.focus({ preventScroll: true }); } }, tx`Entdecken`)]));
 }
 const SUPPORT = 'tibetania5@gmail.com'; let version = '';
 function writeMail(what, text) { location.href = `mailto:${SUPPORT}?subject=${enc(`Bubble-Breaker ${version} ${what}`.replace(/ +/g, ' ').trim())}&body=${enc(text)}`; }

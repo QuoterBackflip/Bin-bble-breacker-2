@@ -126,7 +126,7 @@ function pickTopic() { // je öfter gesehen oder gemocht, desto seltener
 }
 
 /* ---------- Zeitregler: nimmt nur Videos, bei denen ein Jahr angegeben ist ---------- */
-const ERAS = [['Bunt durcheinander'], ['Vor 1950', 1880, 1949], ['50er', 1950, 1959], ['60er', 1960, 1969], ['70er', 1970, 1979], ['80er', 1980, 1989], ['90er', 1990, 1999], ['2000er', 2000, 2009], ['2010er', 2010, 2019], ['Ab 2020', 2020, 2099]];
+const ERAS = [['Alle'], ['Vor 1950', 1880, 1949], ['1950–1959', 1950, 1959], ['1960–1969', 1960, 1969], ['1970–1979', 1970, 1979], ['1980–1989', 1980, 1989], ['1990–1999', 1990, 1999], ['2000–2009', 2000, 2009], ['2010–2019', 2010, 2019], ['Ab 2020', 2020, 2099]];
 const era = () => ERAS[S.set.era] && S.set.era > 0 ? { from: ERAS[S.set.era][1], to: ERAS[S.set.era][2] } : null;
 const yearOf = x => +(String(x || '').match(/\b(1[89]\d\d|20\d\d)/) || [])[1] || 0;
 // Vor 2010 sagt das Hochladejahr nichts über das Alter, da zählt nur, was ein echtes Jahr kennt.
