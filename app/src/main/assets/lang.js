@@ -3,13 +3,13 @@
 const LANGS = ['de', 'en', ...Object.keys(MORE)];
 const LANG = (() => { let c = ''; try { c = JSON.parse(localStorage.getItem('bb.set') || '{}').ui; } catch {} if (LANGS.includes(c)) return c; for (const x of navigator.languages || [navigator.language || '']) { const k = x.slice(0, 2).toLowerCase(); if (LANGS.includes(k)) return k; } return 'en'; })();
 const EN = {// Oberfläche
-'Suchen':'Search','Stichwort oder Satz':'Keyword or phrase','Nach Videos suchen':'Search for videos','Überrasch mich':'Surprise me','Aus welcher Zeit?':'From which era?','Nächstes':'Next','Vollbild':'Full screen','Später':'Later','Gefällt mir':'Liked videos','Gemocht':'Liked','Gespeichert':'Saved','Zur Box':'Back to the box','Neue Überraschung':'New surprise','Original öffnen':'Open original','Quelle abschalten':'Turn off source','Zufall':'Shuffle','Quellen':'Sources','Entdecken':'Explore','Gemerkt':'Saved','Optionen':'Options',
+'Suchen':'Search','Stichwort oder Satz':'Keyword or phrase','Nach Videos suchen':'Search for videos','Überrasch mich':'Surprise me','Aus welcher Zeit?':'From which era?','Nächstes':'Next','Vollbild':'Full screen','Später':'Later','Gefällt mir':'Liked videos','Gemocht':'Liked','Gespeichert':'Saved','Zur Box':'Back to the box','Neue Überraschung':'New surprise','Original öffnen':'Open original','Quelle abschalten':'Turn off source','Zufall':'Shuffle','Quellen':'Sources','Entdecken':'Explore','Gemerkt':'Saved','Optionen':'Settings',
 'Deine Quellen':'Your sources','Link einfügen':'Paste a link','Link zu einem Kanal oder Video':'Link to a channel or video','Hinzufügen':'Add','Kanal oder Video von YouTube, PeerTube, archive.org, media.ccc.de, Wikimedia Commons oder ein Video-RSS-Feed.':'A channel or video from YouTube, PeerTube, archive.org, media.ccc.de, Wikimedia Commons, or a video RSS feed.',
 'Öffne in der YouTube-App ein Video oder einen Kanal, den du magst.':'In the YouTube app, open a video or channel you like.','Tippe auf „Teilen“ und dann auf „Mehr“.':'Tap “Share”, then “More”.','Wähle „Bubble-Breaker“. Der Kanal ist jetzt eine Quelle.':'Choose “Bubble-Breaker”. The channel is now a source.',
 
 
 'Deine Blase diese Woche':'Your bubble this week','Neue Quellen finden':'Find new sources',
-'Einstellungen':'Settings','5 Videos':'5 videos','10 Videos':'10 videos','20 Videos':'20 videos','Endlos':'Endless','Nach einem Video':'After a video','Anhalten':'Stop','Egal':'Any','Alle':'All','Wie das Handy':'Same as phone',
+'5 Videos':'5 videos','10 Videos':'10 videos','20 Videos':'20 videos','Endlos':'Endless','Egal':'Any','Alle':'All','Wie das Handy':'Same as phone',
 // Abspielen und Playlist
 '{} Sek.':'{} sec','{} Min.':'{} min','Das hat nicht geklappt. Die Seite antwortet gerade nicht.':'That didn’t work. The site isn’t responding right now.','Das Video lässt sich nicht abspielen, weiter geht’s.':'This video won’t play, moving on.','Zu „{}“ war nichts abspielbar.':'Nothing playable found for “{}”.','Suche „{}“ …':'Searching “{}” …','Suche etwas Neues …':'Looking for something new …','Nochmal versuchen':'Try again','„{}“ ist nicht mehr abrufbar.':'“{}” is no longer available.','Playlist zu Ende.':'End of playlist.','Nochmal suchen':'Search again','Als Nächstes':'Up next','Als Nächstes ({} von {})':'Up next ({} of {})','Als Nächstes ({} von {}, zusammen {})':'Up next ({} of {}, {} in total)','{} aus der Playlist nehmen':'Remove {} from playlist','Weitere Videos werden gesucht …':'Looking for more videos …','Noch ein Video wird gesucht …':'Looking for one more video …','Noch {} werden gesucht …':'Looking for {} more …','Schaue rein …':'Taking a look …','Hier kam kein passendes Video.':'No suitable video here.','{} ist aus. Unter „Quellen“ kannst du sie wieder anschalten.':'{} is off. You can turn it back on under “Sources”.','Playlist zu {}':'Playlist about {}',
 'Eine endlose Playlist aus deinen Quellen.':'An endless playlist from your sources.','Eine Playlist mit {} zufälligen Videos aus deinen Quellen.':'A playlist of {} random videos from your sources.',
@@ -44,11 +44,15 @@ const EN = {// Oberfläche
 '10 bis 30 Min.':'10 to 30 min',
 'Über 30 Min.':'Over 30 min',
 'Weiter':'Continue',
-'Start':'Start',
-'In der App':'In the app',
 'Auswahl':'Selection',
-'Gegensteuern':'Counter-steer',
-'An':'On',
+'Wiedergabe':'Playback',
+'Automatisch weiter':'Autoplay next video',
+'Ist es an, startet nach jedem Video gleich das nächste. Ist es aus, hält die App nach dem Video an.':'When on, the next video starts right after each one. When off, the app stops after the video.',
+'Im Vollbild starten':'Start in full screen',
+'Ist es an, startet deine Playlist gleich im Vollbild. Ist es aus, läuft sie in der App, und du siehst darunter Titel und Knöpfe.':'When on, your playlist opens in full screen right away. When off, it plays inside the app with the title and buttons below.',
+'Mehr Abwechslung':'More variety',
+'Es kommen dann nur Videos in dieser Länge. „Egal“ mischt kurze und lange.':'Only videos of this length will play. “Any” mixes short and long ones.',
+'Sprache der Knöpfe und Texte. In welcher Sprache die Videos sind, stellst du bei „Videosprache“ ein.':'The language of buttons and text. To choose the language of the videos, use “Video language”.',
 'Aus':'Off',
 'Ist es an, bringt „Überrasch mich“ öfter Themen, die du sonst selten schaust. Ist es aus, entscheidet reiner Zufall.':'When on, “Surprise me” brings up topics you rarely watch more often. When off, it’s pure chance.',
 'Videosprache':'Video language',
