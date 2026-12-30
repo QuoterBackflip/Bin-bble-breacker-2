@@ -303,6 +303,11 @@ const code2 = s => { s = String(arr(s)[0] || '').trim(); return Object.keys(SPEE
 const toVtt = s => { s = s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); return !s.includes('-->') ? '' : /^WEBVTT/.test(s) ? s : 'WEBVTT\n\n' + s.replace(/(\d+):(\d\d):(\d\d)[,.](\d{3})/g, (_, a, b, c, d) => `${a.padStart(2, '0')}:${b}:${c}.${d}`); };
 const bestSub = l => [LANG, 'en'].map(k => l.find(x => x.lang === k && x.url)).find(Boolean);
 const heavy = (bytes, sec, mbit) => bytes > 0 && sec > 0 && bytes * 8 / sec > mbit * 1e6; // so große Dateien stocken unterwegs, vor allem bei archive.org
+// PeerTube: die kleinste Datei ab 480p, damit es auch bei langsamem Netz läuft; gibt es nichts ab 480p, die schärfste. Große Videos bleiben drin.
+function ptFile(files) {
+  const l = files.filter(x => x.hasAudio !== false && x.hasVideo !== false && (x.resolution || {}).id > 0 && /\.(mp4|webm)$/i.test(x.fileUrl || '') && https(x.fileUrl)), r = x => x.resolution.id;
+  const ok = l.filter(x => r(x) >= 480); return ok.length ? ok.sort((a, b) => a.size > 0 && b.size > 0 ? a.size - b.size : r(a) - r(b))[0] : l.sort((a, b) => r(b) - r(a))[0];
+}
 async function resolve(v) {
   if (banned(v)) throw new Error('gesperrt');
   if (v.kind === 'direct') return { src: v.src };
@@ -313,10 +318,8 @@ async function resolve(v) {
     if (d.nsfw) throw new Error('gefiltert');
     v.tags = arr(d.tags).length ? d.tags : v.tags;
     const embed = `https://${v.host}/videos/embed/${v.id}?autoplay=1&peertubeLink=0`;
-    const f = [...arr(d.files), ...arr(d.streamingPlaylists).flatMap(p => arr(p.files))]
-      .filter(x => x.hasAudio !== false && x.hasVideo !== false && (x.resolution || {}).id > 0 && /\.(mp4|webm)$/i.test(x.fileUrl || ''))
-      .sort((a, b) => Math.abs(a.resolution.id - 720) - Math.abs(b.resolution.id - 720))[0];
-    return f && https(f.fileUrl) ? { src: https(f.fileUrl), embed, subs: async () => arr((await get(`https://${v.host}/api/v1/videos/${v.id}/captions`)).data).map(c => ({ lang: code2((c.language || {}).id), url: https(c.fileUrl || (c.captionPath ? `https://${v.host}${c.captionPath}` : '')) })) } : { embed };
+    const f = ptFile(arr(d.files)) || ptFile(arr(d.streamingPlaylists).flatMap(p => arr(p.files))); // die Stream-Dateien sind zerstückelt und starten als einzelne Datei langsamer
+    return f ? { src: https(f.fileUrl), embed, subs: async () => arr((await get(`https://${v.host}/api/v1/videos/${v.id}/captions`)).data).map(c => ({ lang: code2((c.language || {}).id), url: https(c.fileUrl || (c.captionPath ? `https://${v.host}${c.captionPath}` : '')) })) } : { embed };
   }
   if (v.kind === 'ia') {
     const d = await get('https://archive.org/metadata/' + v.id);
