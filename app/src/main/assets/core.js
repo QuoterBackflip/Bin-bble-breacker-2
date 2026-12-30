@@ -238,9 +238,9 @@ async function commonsList(q, sort, count = 20) {
     const d = await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=${count}&gsrsort=${sort}&gsrsearch=${enc('filetype:video ' + q)}&prop=videoinfo&viprop=url%7Csize%7Cderivatives%7Cextmetadata&viextmetadatafilter=Artist%7CLicenseShortName%7CDateTimeOriginal&viurlwidth=480&origin=*`);
     return arr((d.query || {}).pages).map(p => {
       const i = arr(p.videoinfo)[0]; if (!i) return null;
-      const f = arr(i.derivatives).filter(x => /webm|mp4/.test(x.type) && x.height <= 720).sort((a, b) => b.height - a.height)[0];
-      const src = https(f ? f.src : /\.(webm|mp4)$/i.test(i.url) && !heavy(i.size, i.duration, 6) ? i.url : ''); if (!src) return null;
-      return { key: 'wm:' + p.pageid, kind: 'direct', src, title: p.title.replace(/^File:|\.\w+$/g, ''), by: credit(i.extmetadata || {}), high: +i.height || 0, year: yearOf(((i.extmetadata || {}).DateTimeOriginal || {}).value), dur: +i.duration || 0, tags: [], page: https(i.descriptionurl), poster: https(i.thumburl), channel: null };
+      const set = versions(arr(i.derivatives).filter(x => /webm|mp4/.test(x.type) && x.height <= 720).map(x => ({ url: x.src, high: x.height })));
+      const src = set ? set.src : https(/\.(webm|mp4)$/i.test(i.url) && !heavy(i.size, i.duration, 6) ? i.url : ''); if (!src) return null;
+      return { key: 'wm:' + p.pageid, kind: 'direct', src, light: set ? set.light : [], title: p.title.replace(/^File:|\.\w+$/g, ''), by: credit(i.extmetadata || {}), high: +i.height || 0, year: yearOf(((i.extmetadata || {}).DateTimeOriginal || {}).value), dur: +i.duration || 0, tags: [], page: https(i.descriptionurl), poster: https(i.thumburl), channel: null };
     });
   }
 
@@ -303,14 +303,19 @@ const code2 = s => { s = String(arr(s)[0] || '').trim(); return Object.keys(SPEE
 const toVtt = s => { s = s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); return !s.includes('-->') ? '' : /^WEBVTT/.test(s) ? s : 'WEBVTT\n\n' + s.replace(/(\d+):(\d\d):(\d\d)[,.](\d{3})/g, (_, a, b, c, d) => `${a.padStart(2, '0')}:${b}:${c}.${d}`); };
 const bestSub = l => [LANG, 'en'].map(k => l.find(x => x.lang === k && x.url)).find(Boolean);
 const heavy = (bytes, sec, mbit) => bytes > 0 && sec > 0 && bytes * 8 / sec > mbit * 1e6; // so große Dateien stocken unterwegs, vor allem bei archive.org
-// PeerTube: die kleinste Datei ab 480p, damit es auch bei langsamem Netz läuft; gibt es nichts ab 480p, die schärfste. Große Videos bleiben drin.
-function ptFile(files) {
-  const l = files.filter(x => x.hasAudio !== false && x.hasVideo !== false && (x.resolution || {}).id > 0 && /\.(mp4|webm)$/i.test(x.fileUrl || '') && https(x.fileUrl)), r = x => x.resolution.id;
-  const ok = l.filter(x => r(x) >= 480); return ok.length ? ok.sort((a, b) => a.size > 0 && b.size > 0 ? a.size - b.size : r(a) - r(b))[0] : l.sort((a, b) => r(b) - r(a))[0];
+/* Mehrere Fassungen eines Videos: src = kleinste brauchbare ab 480p (gibt es die nicht, die schärfste), light = kleinere, falls es stockt,
+   more = der Rest, falls eine Datei nicht geht. Große Videos bleiben so drin. files: [{ url, high, size }] */
+function versions(files) {
+  const l = files.map(x => ({ ...x, url: https(x.url), high: +x.high || 0, size: +x.size || 0 })).filter(x => x.url); if (!l.length) return null;
+  const by = (a, b) => (a.size && b.size ? a.size - b.size : a.high - b.high), ok = l.filter(x => x.high >= 480).sort(by), f = ok[0] || [...l].sort((a, b) => b.high - a.high)[0];
+  const light = l.filter(x => x.high < f.high && x.high >= 200 && !(x.size && f.size && x.size >= f.size)).sort((a, b) => b.high - a.high);
+  return { src: f.url, light: light.map(x => x.url), more: l.filter(x => x !== f && !light.includes(x)).sort(by).map(x => x.url) };
 }
+const ptFiles = l => l.filter(x => x.hasAudio !== false && x.hasVideo !== false && (x.resolution || {}).id > 0 && /\.(mp4|webm)$/i.test(x.fileUrl || '')).map(x => ({ url: x.fileUrl, high: x.resolution.id, size: x.size }));
+const bareName = x => (x.original || x.name).replace(/\.[^./]*$/, ''); // andere Fassung derselben Datei, nicht der nächste Teil
 async function resolve(v) {
   if (banned(v)) throw new Error('gesperrt');
-  if (v.kind === 'direct') return { src: v.src };
+  if (v.kind === 'direct') return { src: v.src, light: arr(v.light).slice(), more: [] };
   if (v.kind === 'yt') await get('https://www.youtube.com/oembed?format=json&url=' + enc(v.page)).catch(e => { if (/^40[0134]$/.test(e.status)) throw e; }); // nicht zum Einbetten freigegeben: Fehler, das nächste ist dran
   if (v.kind === 'yt') return { embed: `https://www.youtube.com/embed/${v.id}?autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1&origin=${enc(location.origin)}${S.set.subs === 'yes' ? '&cc_load_policy=1&cc_lang_pref=' + LANG : ''}` };
   if (v.kind === 'pt') {
@@ -318,28 +323,30 @@ async function resolve(v) {
     if (d.nsfw) throw new Error('gefiltert');
     v.tags = arr(d.tags).length ? d.tags : v.tags;
     const embed = `https://${v.host}/videos/embed/${v.id}?autoplay=1&peertubeLink=0`;
-    const f = ptFile(arr(d.files)) || ptFile(arr(d.streamingPlaylists).flatMap(p => arr(p.files))); // die Stream-Dateien sind zerstückelt und starten als einzelne Datei langsamer
-    return f ? { src: https(f.fileUrl), embed, subs: async () => arr((await get(`https://${v.host}/api/v1/videos/${v.id}/captions`)).data).map(c => ({ lang: code2((c.language || {}).id), url: https(c.fileUrl || (c.captionPath ? `https://${v.host}${c.captionPath}` : '')) })) } : { embed };
+    // Die Stream-Dateien sind zerstückelt und starten als einzelne Datei langsamer, deshalb nur als Ersatz
+    const f = versions(ptFiles(arr(d.files))), st = versions(ptFiles(arr(d.streamingPlaylists).flatMap(p => arr(p.files))));
+    const set = f && st ? { ...f, light: f.light.length ? f.light : st.light, more: [...f.more, st.src] } : f || st;
+    return set ? { ...set, embed, subs: async () => arr((await get(`https://${v.host}/api/v1/videos/${v.id}/captions`)).data).map(c => ({ lang: code2((c.language || {}).id), url: https(c.fileUrl || (c.captionPath ? `https://${v.host}${c.captionPath}` : '')) })) } : { embed };
   }
   if (v.kind === 'ia') {
     const d = await get('https://archive.org/metadata/' + v.id);
-    const f = arr(d.files).filter(x => /\.(mp4|webm)$/i.test(x.name) && !x.private).sort((a, b) => (/h\.?264|512kb/i.test(b.format) - /h\.?264|512kb/i.test(a.format)) || a.size - b.size)[0];
+    const l = arr(d.files).filter(x => /\.(mp4|webm)$/i.test(x.name) && !x.private).sort((a, b) => (/h\.?264|512kb/i.test(b.format) - /h\.?264|512kb/i.test(a.format)) || a.size - b.size), f = l[0], others = l.filter(x => f && x !== f && bareName(x) === bareName(f)).slice(0, 2);
     if (!f || heavy(f.size, secs(f.length), 3)) throw new Error('kein Video');
     v.dur = Math.round(secs(f.length));
     const at = n => `https://archive.org/download/${v.id}/${n.split('/').map(enc).join('/')}`, bare = n => n.replace(/\.[^./]*$/, ''), own = [bare(f.name), bare(f.original || f.name)];
     // „Film.en.srt“ gehört zu „Film.mp4“; ohne Kürzel (oder „asr“, automatisch erkannt) gilt die Sprache des Films
     const subs = arr(d.files).filter(x => /\.(srt|vtt)$/i.test(x.name) && !x.private).flatMap(x => { const b = bare(x.name), o = own.find(o => b === o || b.startsWith(o) && /[._-]/.test(b[o.length])); if (!o) return []; const t = b.slice(o.length + 1); return { lang: !t || /^asr$/i.test(t) ? code2((d.metadata || {}).language) : code2(t), url: at(x.name) }; });
-    return { src: at(f.name), subs: async () => subs };
+    return { src: at(f.name), light: [], more: others.map(x => https(at(x.name))), subs: async () => subs };
   }
   if (v.kind === 'nasa') {
     const l = arr((await get('https://images-api.nasa.gov/asset/' + enc(v.id))).collection.items).map(i => https(i.href)).filter(u => /\.mp4$/i.test(u));
-    const u = ['~medium', '~mobile', '~large', '~small', '~orig'].map(k => l.find(x => x.includes(k))).find(Boolean) || l[0];
-    if (!u) throw new Error('kein Video'); return { src: u };
+    const u = ['~medium', '~mobile', '~large', '~small', '~orig'].map(k => l.find(x => x.includes(k))).filter(Boolean), all = u.length ? u : l;
+    if (!all[0]) throw new Error('kein Video'); return { src: all[0], light: all.slice(1).filter(x => /~(mobile|small)/.test(x)), more: all.slice(1).filter(x => !/~(mobile|small)/.test(x)) };
   }
   if (v.kind === 'ccc') {
     const all = arr((await get('https://api.media.ccc.de/public/events/' + enc(v.id))).recordings), r = all.filter(x => /^video\/(mp4|webm)/.test(x.mime_type) && https(x.recording_url));
-    r.sort((a, b) => (/mp4/.test(b.mime_type) - /mp4/.test(a.mime_type)) || Math.abs(a.height - 720) - Math.abs(b.height - 720));
-    if (!r[0]) throw new Error('kein Video'); return { src: https(r[0].recording_url), subs: async () => all.filter(x => x.mime_type === 'text/vtt' || x.mime_type === 'application/x-subrip').map(x => ({ lang: code2(x.language), url: https(x.recording_url) })) };
+    const mp4 = r.filter(x => /mp4/.test(x.mime_type)), set = versions((mp4.length ? mp4 : r).map(x => ({ url: x.recording_url, high: x.height, size: x.size })));
+    if (!set) throw new Error('kein Video'); return { ...set, subs: async () => all.filter(x => x.mime_type === 'text/vtt' || x.mime_type === 'application/x-subrip').map(x => ({ lang: code2(x.language), url: https(x.recording_url) })) };
   }
   throw new Error('unbekannt');
 }

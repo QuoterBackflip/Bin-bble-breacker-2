@@ -76,7 +76,7 @@ function suggest(s) { // Vorschlag kommt per Mail mit fertigem Eintrag für quel
   sheet(LT[7], s ? tr(s.name) : LT[6], ...(url ? [url] : []), pick, send, h('button', { className: 'btn', onclick: closePlus }, tx`Nicht jetzt`)); $('plusbox').back = document.activeElement;
 }
 const watching = () => { $('start').hidden = true; $('find').hidden = true; $('watch').hidden = false; };
-function goBox() { cool0(); holding = false; $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); drawAsk(); drawLands(); rise($('start')); $('main').scrollTop = 0; }
+function goBox() { cool0(); clearKept(); holding = false; $('find').hidden = false; ticket++; cur = null; list = null; $('screen').replaceChildren(); $('queue').replaceChildren(); $('chain').replaceChildren(); $('q').value = ''; $('watch').hidden = true; $('start').hidden = false; drawBox(); drawAsk(); drawLands(); rise($('start')); $('main').scrollTop = 0; }
 
 let tab = 'zufall';
 function show(v) {
@@ -101,7 +101,6 @@ function frame(u) {
   return h('iframe', { src: u, allow: 'autoplay; encrypted-media; picture-in-picture', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => { const w = e.target.contentWindow; if (!w) return; w.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); if (cur && cur.kind === 'yt') w.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onError'], id: 1 }), 'https://www.youtube.com'); } });
 }
 let subUrl = '', stuck = 0;
-const WAIT = 15000;
 async function subtitles(v, m) { // läuft nebenher, das Video wartet nicht darauf
   m.querySelectorAll('track').forEach(t => t.remove()); URL.revokeObjectURL(subUrl);
   if (S.set.subs !== 'yes' || !v.play.subs) return;
@@ -137,44 +136,94 @@ async function even(v, m) {
     }, 200);
   } catch {}
 }
-/* Langsame Seiten: lieber einmal kurz vorladen als ständig ruckeln, und das nächste Video schon bereitlegen */
+/* ---------- Schneller Start: vorher prüfen, bereitlegen, bei Ärger die Fassung wechseln ---------- */
 const ahead = m => { for (let i = 0; i < m.buffered.length; i++) if (m.buffered.start(i) <= m.currentTime + .3 && m.buffered.end(i) >= m.currentTime) return m.buffered.end(i) - m.currentTime; return 0; };
 const loaded = (m, s) => ahead(m) >= Math.min(s, Math.max(0, (m.duration || 1e9) - m.currentTime - .5));
+const comfy = m => loaded(m, 8) || m.networkState === 1 && loaded(m, 3); // genug Vorrat, oder der Browser lädt von sich aus nicht weiter vor
 let warm = null, holding = false;
-const cool0 = () => { if (warm) { warm.m.removeAttribute('src'); warm.m.load(); } warm = null; };
+const kept = new Map(), free = m => { m.onerror = m.onloadedmetadata = null; m.removeAttribute('src'); m.load(); };
+const cool0 = () => { if (warm) free(warm.m); warm = null; };
+const clearKept = () => { for (const m of kept.values()) free(m); kept.clear(); };
 function mkVideo(v) { const m = h('video', { controls: true, controlslist: 'nofullscreen', playsInline: true, preload: 'auto', poster: v.poster || '' }); if (canEven(v.play.src)) m.crossOrigin = 'anonymous'; return m; }
-function smooth(v, m, skip) {
-  let stalls = 0, t = 0; const here = () => cur === v && m.isConnected, off = () => { clearInterval(t); t = 0; holding = false; const e = $('stage').querySelector('.hold'); if (e) e.remove(); };
-  m.addEventListener('playing', off); m.addEventListener('emptied', off);
-  m.addEventListener('waiting', () => {
-    if (!here() || t || m.seeking || m.currentTime < .1 || loaded(m, 3)) return;
-    if (++stalls >= 4 && m.currentTime < 90) { if (v.from) cool.set(v.from.id, Date.now() + 180000); return skip(); } // gleich am Anfang viermal gestockt: Seite ist zu langsam
+/* Lädt nur den Kopf der Datei: Antwortet die Seite, und kann das Handy das Format? Geht eine Fassung nicht, ist die nächste dran.
+   Liefert 'ok', 'slow' (keine Antwort in der Zeit) oder 'bad'. */
+const TEST = 7000;
+let lean = 0; // bis dahin gleich mit der kleineren Fassung anfangen, weil die Leitung gerade zu langsam war
+const slim = p => { if (Date.now() < lean && arr(p.light).length) { p.more = [p.src, ...arr(p.more)]; p.src = p.light.shift(); } };
+async function test(v, now = false) { // now: jemand wartet davor, dann gleich richtig laden
+  const p = v.play; if (!p.src) return 'ok'; let slow = 0; slim(p);
+  const one = m => new Promise(r => { const done = x => { clearTimeout(t); m.onerror = m.onloadedmetadata = null; r(x); }, t = setTimeout(() => done('slow'), TEST); m.preload = now ? 'auto' : 'metadata'; m.onloadedmetadata = () => done('ok'); m.onerror = () => done('bad'); m.src = p.src; });
+  for (;;) {
+    let m = mkVideo(v), r = await one(m);
+    if (r === 'bad' && m.crossOrigin) { free(m); const host = new URL(p.src).host; noCors.add(host); m = mkVideo(v); r = await one(m); if (r !== 'ok') noCors.delete(host); } // vielleicht nur ohne Tonmessung erlaubt
+    if (r === 'ok') { if (kept.size < 3 && !(now && cur)) kept.set(v.key, m); else free(m); return 'ok'; }
+    free(m); if (r === 'slow' && ++slow > 1) return 'slow';
+    const s = arr(p.light).shift() || arr(p.more).shift(); if (s) { p.src = s; continue; }
+    if (slow) return 'slow'; if (p.embed) { v.play = { embed: p.embed }; return 'ok'; } return 'bad';
+  }
+}
+/* Ein Video im Bild. Startet es nicht oder stockt es, kommt zuerst die kleinere Fassung an derselben Stelle, dann eine andere Datei,
+   dann ein neuer Versuch, und erst danach das nächste Video. Solange Daten kommen, wird ein laufendes Video nicht abgebrochen. */
+const FIRST = 6000, LAST = 12000, MOST = 20000; // Start: nach 6 s die kleinere Fassung, nach 12 s das nächste Video; kommen noch Daten an, spätestens nach 20 s
+function mount(v, at = 0, ready = null) {
+  const m = ready || mkVideo(v), born = Date.now(); let bytes = born, t = 0, stalls = 0, ran = false; holding = false;
+  const here = () => cur === v && m.isConnected, off = () => { clearInterval(t); t = 0; holding = false; const e = $('stage').querySelector('.hold'); if (e) e.remove(); };
+  const idle = () => m.paused && !holding && ran; // selbst angehalten
+  const swap = slow => {
+    if (!here() || idle()) return true; const p = v.play, pos = m.currentTime || at; off();
+    const s = arr(p.light).shift() || !slow && arr(p.more).shift(); if (s) { if (slow) { lean = Date.now() + 300000; p.more = [...arr(p.more), p.src]; } p.src = s; mount(v, pos); return true; }
+    if (slow) return false; if (!v.again) { v.again = true; if (ran || ready) { mount(v, pos); return true; } }
+    if (p.embed && !pos) { v.play = { embed: p.embed }; $('screen').replaceChildren(frame(p.embed)); drawControls(); return true; } return false;
+  };
+  const skip = () => { if (!here()) return; off(); if (v.from) cool.set(v.from.id, Date.now() + 180000); toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); next(); };
+  const later = () => addEventListener('online', () => { if (here()) mount(v, m.currentTime || at); }, { once: true }); // Netz weg: stehen bleiben und danach weitermachen
+  m.controls = !!document.fullscreenElement; m.onclick = () => { if (!document.fullscreenElement && !TV) toggleClip(); }; m.onplay = m.onpause = drawControls;
+  m.onvolumechange = () => { const off = S.set.vol === 0 || quiet; if (m.muted !== off) { quiet = m.muted; if (!quiet && !S.set.vol) S.set.vol = 1; setSound(); } };
+  m.onended = () => here() && ended();
+  m.onprogress = () => { bytes = Date.now(); };
+  m.onplaying = () => { stuck = 0; ran = true; off(); }; m.onemptied = off;
+  m.onerror = () => {
+    if (!here()) return; if (!navigator.onLine) return later();
+    if (m.crossOrigin && !ran && !ready) { noCors.add(new URL(v.play.src).host); return mount(v, at); }
+    if (!swap(false)) skip();
+  };
+  if (m.crossOrigin) m.addEventListener('playing', () => { if (m.crossOrigin && !m.even) even(v, m); });
+  m.onwaiting = () => {
+    if (!here() || t || m.seeking || m.currentTime < .1 || loaded(m, 2)) return;
+    cool0(); if (++stalls >= 2 && swap(true)) return; // zweimal gestockt: lieber etwas unschärfer als ruckelnd
     holding = true; m.pause(); $('stage').append(h('div', { className: 'hold bubs3' }, h('i'), h('i'), h('i')));
-    let best = 0, since = Date.now(); clearInterval(t);
+    const from = ahead(m), since = Date.now(); bytes = since;
     t = setInterval(() => {
-      if (!here() || !holding) return off(); const a = ahead(m); if (a > best + .2 || document.hidden || !navigator.onLine) { best = Math.max(best, a); since = Date.now(); }
-      if (loaded(m, stalls > 1 ? 20 : 10)) { off(); return void m.play().catch(() => {}); }
-      if (Date.now() - since > 20000) { off(); a > 2 ? m.play().catch(() => {}) : skip(); }
+      if (!here() || !holding) return off(); if (document.hidden || !navigator.onLine) { bytes = Date.now(); return; }
+      const a = ahead(m), s = (Date.now() - since) / 1000, rate = (a - from) / s; // wie viele Sekunden Video kommen je Sekunde an?
+      if (s > 2 && rate < 1 && swap(true)) return; // kommt langsamer an, als es läuft
+      if (loaded(m, rate > 1.3 ? 2.5 : Math.min(4 + stalls * 3, 12)) || s > 1 && m.networkState === 1 && a > 2 || s > 12 && a > 2) { off(); return void m.play().catch(() => {}); }
+      if (Date.now() - bytes > 10000 && !swap(false)) skip();
     }, 250);
-  });
-  const w = setInterval(() => { // läuft dieses Video sicher, das nächste anladen
-    if (!here()) return clearInterval(w); const n = list && list.items[list.pos + 1]; if (holding || m.paused || !loaded(m, 25) || !n || !n.play || !n.play.src || warm && warm.key === n.key) return;
-    cool0(); warm = { key: n.key, m: mkVideo(n) }; warm.m.src = n.play.src;
-  }, 2000);
+  };
+  // Der Start hat eine feste Grenze. Nach drei Fehlstarts in Folge liegt es eher am eigenen Netz, dann bleibt das Video stehen.
+  let wait = 0; const w = setInterval(() => {
+    if (!here()) { clearInterval(w); return; }
+    if (!ran) {
+      if (document.hidden || m.paused && wait > 2000 || !navigator.onLine) return; wait += 500; v.wait = (v.wait || 0) + 500;
+      if (v.wait >= LAST && (Date.now() - bytes > 3000 || v.wait >= MOST)) { clearInterval(w); if (stuck++ < 3) skip(); }
+      else if (wait >= FIRST && arr(v.play.light).length) { clearInterval(w); swap(true); }
+      return;
+    }
+    // läuft dieses Video sicher, das nächste vorladen
+    const n = list && list.items[list.pos + 1]; if (holding || m.paused || !comfy(m) || !n || !n.play || !n.play.src || warm && warm.key === n.key) return;
+    cool0(); const k = kept.get(n.key), x = k || mkVideo(n); kept.delete(n.key); warm = { key: n.key, m: x }; x.preload = 'auto'; if (!k) x.src = n.play.src;
+  }, 500);
+  if (at) { if (m.readyState) m.currentTime = at; else m.addEventListener('loadedmetadata', () => { m.currentTime = at; }, { once: true }); }
+  if (!ready) m.src = v.play.src; else m.preload = 'auto';
+  $('screen').replaceChildren(m); setSound(); m.play().catch(() => {}); subtitles(v, m); drawControls();
 }
 function play(v) {
-  cur = v; Object.assign(tube, { at: 0, len: 0, state: -1, set: false }); began = Date.now(); S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); if (v.from) junkOf(v.from.id).n++; save();
+  cur = v; v.wait = 0; v.again = false; Object.assign(tube, { at: 0, len: 0, state: -1, set: false }); began = Date.now(); S.seen = S.seen.filter(k => k !== v.key); S.seen.push(v.key); if (v.from) junkOf(v.from.id).n++; save();
   watching();
   if (v.play.src) {
-    const ready = warm && warm.key === v.key && !warm.m.error ? warm.m : null; if (ready) warm = null; else cool0(); holding = false; const m = ready || mkVideo(v); m.controls = !!document.fullscreenElement; m.onclick = () => { if (!document.fullscreenElement && !TV) toggleClip(); }; m.onplay = m.onpause = drawControls; m.onvolumechange = () => { const off = S.set.vol === 0 || quiet; if (m.muted !== off) { quiet = m.muted; if (!quiet && !S.set.vol) S.set.vol = 1; setSound(); } };
-    m.onended = () => cur === v && ended();
-    const skip = () => { if (cur !== v || !m.isConnected) return; toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); next(); };
-    m.onerror = () => { if (cur !== v || !m.crossOrigin) return skip(); noCors.add(new URL(v.play.src).host); m.removeAttribute('crossorigin'); m.src = v.play.src; m.play().catch(() => {}); };
-    if (m.crossOrigin) { m.addEventListener('playing', () => { if (m.crossOrigin && !m.even) even(v, m); }); }
-    m.onplaying = () => { stuck = 0; };
-    // Hängt der Server, nicht ewig warten. Nach drei Hängern in Folge liegt es eher am eigenen Netz, dann bleibt das Video stehen.
-    const watch = () => setTimeout(() => { if (cur !== v || !m.isConnected || m.currentTime > 0 || m.readyState > 2) return; if (document.hidden || m.paused || !navigator.onLine) return watch(); if (stuck++ < 3) skip(); }, WAIT); watch();
-    if (!ready) m.src = v.play.src; $('screen').replaceChildren(m); setSound(); smooth(v, m, skip); m.play().catch(() => {}); subtitles(v, m);
+    let ready = null; if (warm && warm.key === v.key) { ready = warm.m; warm = null; } else { cool0(); ready = kept.get(v.key) || null; }
+    kept.delete(v.key); if (ready && ready.error) { free(ready); ready = null; } mount(v, 0, ready);
   } else cool0(), $('screen').replaceChildren(frame(v.play.embed));
   $('watch').style.setProperty('--tone', tone(topicOf(v))); move($('screen'), [{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 450 }); rise($('title'), 60); rise($('meta'), 110);
   $('title').textContent = v.title; drawControls();
@@ -227,23 +276,45 @@ let list = null;
 const AHEAD = 4;
 const total = l => l.items.reduce((a, v) => a + (v.dur || 0) - (v.lost || 0), 0); // lost: übersprungene Sekunden
 const skipped = (l, to = l.items.length) => l.items.slice(0, to).filter(v => v.passed).length;
-const fresh = () => ({ items: [], pos: -1, drop: [], max: timed() ? 0 : +S.set.count, mins: timed() ? +S.set.count.slice(1) : 0 });
+const fresh = () => ({ items: [], pos: -1, drop: [], jobs: new Set(), dry: false, max: timed() ? 0 : +S.set.count, mins: timed() ? +S.set.count.slice(1) : 0 });
 const busyVideo = () => { const m = $('screen').querySelector('video'); return !!m && !m.ended && !m.error && (holding || !m.paused && !loaded(m, 8)); };
 async function fill(l) {
   if (l.run || l.fixed) return; l.run = true;
   while (l === list && (l.mins ? !l.max && total(l) < l.mins * 54 :l.max ? l.items.length < l.max : l.items.length - l.pos < AHEAD + 1)) {
-    for (let i = 0; i < 40 && l.items.length && busyVideo(); i++) await new Promise(r => setTimeout(r, 500)); if (l !== list) break; // erst das laufende Video, dann weitersuchen
-    try { const v = l.q ? await fromSearch(l) : await draw(new Set([...l.items.map(x => x.key), ...l.drop])); if (l !== list) break; l.err = null; if (!v) { l.max = l.items.length; break; } if (l.mins && total(l) + v.dur > l.mins * 66) { l.drop.push(v.key); if (l.drop.length < 12) continue; if (l.items.length) break; } l.items.push(v); }
+    for (let i = 0; i < 20 && l.items.length > l.pos + 1 && busyVideo(); i++) await new Promise(r => setTimeout(r, 500)); if (l !== list) break; // erst das laufende Video, dann weitersuchen
+    try { const v = await take(l); if (l !== list) break; l.err = null; if (!v) { l.max = l.items.length; break; } if (l.mins && total(l) + v.dur > l.mins * 66) { l.drop.push(v.key); if (l.drop.length < 12) continue; if (l.items.length) break; } l.items.push(v); }
     catch (e) { l.err = e; break; }
     drawQueue(); if (l.wake) l.wake();
   }
   if (l.mins && !l.err) l.max = l.items.length;
   l.run = false; if (l === list) drawQueue(); if (l.wake) l.wake();
 }
-async function fromSearch(l) { // nächster abspielbarer Treffer, null = keine mehr
-  l.pool ||= await searchBoth(l.q, l.words);
-  while (l.pool.length && l === list) { const v = l.pool.shift(); try { const play = await resolve(v); if (await measured(v, play)) return { ...v, play }; } catch {} }
-  if (l.items.length) return null; throw new Hint(tx`Zu „${l.q}“ war nichts abspielbar.`);
+/* Holt das nächste geprüfte Video. Wartet gerade jemand davor und es dauert, suchen bis zu drei gleichzeitig: Das schnellste gewinnt, die anderen kommen danach dran. */
+const dead = new Set(); // in dieser Sitzung nicht abspielbar
+async function take(l) {
+  let err = null;
+  for (;;) {
+    const hurry = l.items.length <= l.pos, add = () => { const j = grab(l, hurry).then(v => ({ v }), e => ({ e })).then(r => ({ ...r, j })); l.jobs.add(j); };
+    if (!l.jobs.size) { if (l.dry || err) { if (err) throw err; return null; } add(); }
+    let t; const r = await Promise.race([...l.jobs, ...(hurry && !l.dry && !err && l.jobs.size < 3 ? [new Promise(r => { t = setTimeout(r, 1800, null); })] : [])]); clearTimeout(t);
+    if (!r) { add(); continue; } l.jobs.delete(r.j); // noch nichts da: einen weiteren dazunehmen
+    if (r.e) err = r.e; else if (!r.v) l.dry = true;
+    else if (l.items.some(x => x.key === r.v.key) || arr(l.drop).includes(r.v.key)) free2(r.v.key); else return r.v;
+  }
+}
+const free2 = k => { const m = kept.get(k); if (m && !(list && list.items.some(x => x.key === k))) { free(m); kept.delete(k); } };
+async function grab(l, now) {
+  if (l.q) return fromSearch(l, now); let last = null;
+  for (let i = 0; i < 4 && l === list; i++) {
+    const v = await draw(new Set([...l.items.map(x => x.key), ...l.drop, ...dead])), r = await test(v, now); if (r === 'ok') return v;
+    if (r === 'bad') dead.add(v.key); else last = v; if (!navigator.onLine) break;
+  }
+  if (last) return last; throw new Hint(navigator.onLine ? tx`Gerade antwortet keine deiner Quellen mit einem passenden Video.` : tx`Kein Internet.`); // lieber ein langsames als gar keins
+}
+async function fromSearch(l, now) { // nächster abspielbarer Treffer, null = keine mehr
+  l.pool ||= searchBoth(l.q, l.words); const pool = await l.pool.catch(e => { l.pool = null; throw e; });
+  while (pool.length && l === list) { const v = pool.shift(); try { const play = await resolve(v); if (await measured(v, play)) { const x = { ...v, play }, r = await test(x, now); if (r === 'ok') return x; if (r === 'slow') (l.slow ||= []).push(x); } } catch {} }
+  if (arr(l.slow).length) return l.slow.shift(); if (l.items.length || l.jobs.size > 1) return null; throw new Hint(tx`Zu „${l.q}“ war nichts abspielbar.`);
 }
 const topicList = t => { $('q').value = tr(t[0]); search(tr(t[0]), topicWords(t)); };
 function search(q, words) {
@@ -251,7 +322,7 @@ function search(q, words) {
   return begin({ ...fresh(), q, words });
 }
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) { $('q').blur(); search(q); } else $('q').focus(); };
-function begin(l) { list = l; watching(); return step(l.pos + 1); }
+function begin(l) { clearKept(); list = l; watching(); return step(l.pos + 1); }
 function surprise() {
   watching();
   if (S.set.mode === 'full') goFull();
