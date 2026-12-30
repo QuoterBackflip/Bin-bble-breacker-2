@@ -142,7 +142,13 @@ const EN = {// Oberfläche
 
 'YouTube-Nutzungsbedingungen':'YouTube Terms of Service',
 'YouTube verrät nicht, wie lang sie sind. Bei Playlists nach Zeit oder mit gewählter Videolänge fehlen sie deshalb.':'YouTube doesn’t say how long they are, so they’re left out of timed playlists or when you pick a video length.',
-'Weltraum':'Space','Meer':'Ocean','Musik':'Music','Geschichte':'History','Handwerk':'Crafts','Tiere':'Animals','Trickfilm':'Animation','Kochen':'Cooking','Technik':'Tech','Reisen':'Travel','Kunst':'Art','Natur':'Nature','Eisenbahn':'Railway','Garten':'Garden','Philosophie':'Philosophy','Retro-Spiele':'Retro games','Fotografie':'Photography','Fahrrad':'Cycling','Theater':'Theatre','Kurzfilm':'Short film','Wissenschaft':'Science','Stadt':'City','Berge':'Mountains','Interview':'Interviews'
+'Weltraum':'Space','Meer':'Ocean','Musik':'Music','Geschichte':'History','Handwerk':'Crafts','Tiere':'Animals','Trickfilm':'Animation','Kochen':'Cooking','Technik':'Tech','Reisen':'Travel','Kunst':'Art','Natur':'Nature','Eisenbahn':'Railway','Garten':'Garden','Philosophie':'Philosophy','Retro-Spiele':'Retro games','Fotografie':'Photography','Fahrrad':'Cycling','Theater':'Theatre','Kurzfilm':'Short film','Wissenschaft':'Science','Stadt':'City','Berge':'Mountains','Interview':'Interviews',
+"Sucht neue Videoseiten, Kanäle und Sammlungen. Geprüfte schaltet die App gleich ein, andere zeigt sie dir als Vorschlag.":"Looks for new video sites, channels and collections. Reviewed ones are turned on right away, others are shown as suggestions.",
+"Nimmt Videos aus Ländern dazu, die du auswählst.":"Adds videos from the countries you choose.",
+"Keine gewählt":"None selected",
+"Mit dem Schalter machst du eine Quelle an oder aus. Über die drei Punkte kannst du sie ordnen und eigene entfernen.":"Use the switch to turn a source on or off. Tap the three dots to organize it or remove your own.",
+"Diese Quelle gehört zur App und lässt sich nicht löschen. Mit dem Schalter machst du sie aus.":"This source comes with the app and can’t be deleted. Use the switch to turn it off.",
+"Etwas Neues gefunden. Es steht unter „Automatisch gefunden“.":"Found something new. It’s listed under “Found automatically”."
 };
 // Fehlt in einer Sprache etwas, steht es auf Englisch da.
 const DICT = LANG === 'de' ? null : { ...EN, ...(MORE[LANG] ? Object.fromEntries(MORE_KEYS.map((k, i) => [k, MORE[LANG][i]])) : {}) };

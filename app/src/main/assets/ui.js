@@ -50,7 +50,7 @@ function drawAsk() {
 const landsOn = () => lands().filter(landOn), landTag = c => flag(c) + ' ' + landName(c);
 function drawLands() { // eine Zeile unter „Quellen“, eine kleine Anzeige auf der Startseite; beide öffnen die Auswahl
   const on = landsOn(), text = on.length > 2 ? on.map(flag).slice(0, 6).join(' ') + (on.length > 6 ? ' +' + (on.length - 6) : '') : on.map(landTag).join(', ');
-  $('lands').hidden = !lands().length; $('lands').replaceChildren(h('button', { className: 'landrow', onclick: openLands }, h('span', {}, LT[3]), h('b', {}, text || tx`Aus`), icon('down')));
+  $('lands').hidden = !lands().length; $('lands').replaceChildren(h('button', { className: 'landrow', onclick: openLands }, h('span', {}, LT[3]), h('b', {}, text || tx`Keine gewählt`), icon('down')), h('p', { className: 'note' }, tx`Nimmt Videos aus Ländern dazu, die du auswählst.`));
   $('landnow').hidden = !on.length; $('landnow').replaceChildren(h('button', { 'aria-label': LT[3] + ': ' + on.map(landName).join(', '), onclick: openLands }, icon('check'), h('span', {}, text), icon('down')));
 }
 // Ziel für die Markierung nach dem Schließen: Die Zeile wird beim Umschalten neu gebaut, deshalb erst dann suchen
@@ -472,7 +472,7 @@ function importList(t) {
   }
   if (!items.length) { toast(tx`Darin ist kein Video, das die App abspielen kann.`); return true; }
   if (!mayList()) return true;
-  const l = newList(head[1].trim(), items); openList = l.id; $('url').value = ''; show('gemerkt'); toast(tx`„${l.name}“ ist da. Du findest die Playlist unter „Gemerkt“.`); return true;
+  const l = newList(head[1].trim(), items); openList = l.id; $('url').value = ''; addReady(); show('gemerkt'); toast(tx`„${l.name}“ ist da. Du findest die Playlist unter „Gemerkt“.`); return true;
 }
 
 /* ---------- Menü „Mehr“ und Sprache ---------- */
@@ -527,7 +527,7 @@ const card = s => h('div', { className: 'item' }, thumb(s.poster), h('button', {
 function more(b, s) { // eigene Quelle: teilen, vorschlagen, entfernen
   const item = b.closest('.item'); if (b.getAttribute('aria-expanded') === 'true') { while (item.nextElementSibling && item.nextElementSibling.className === 'sub2') item.nextElementSibling.remove(); b.setAttribute('aria-expanded', 'false'); return; }
   b.setAttribute('aria-expanded', 'true');
-  if (s.preset) return void item.after(groupBox(s));
+  if (s.preset) { item.after(groupBox(s)); return void item.after(h('div', { className: 'sub2' }, h('p', { className: 'sub', style: 'width:100%' }, tx`Diese Quelle gehört zur App und lässt sich nicht löschen. Mit dem Schalter machst du sie aus.`))); }
   item.after(groupBox(s)); item.after(h('div', { className: 'sub2' },
     ...(document.documentElement.classList.contains('tv') ? [] : [h('button', { className: 'btn', onclick: () => shareSource(s) }, tx`Teilen`), h('button', { className: 'btn', onclick: () => suggest(s) }, tx`Für alle vorschlagen`)]),
     h('button', { className: 'btn', onclick: () => { S.sources = S.sources.filter(x => x !== s); pickGroup(S.set.group); drawSources(); } }, tx`Entfernen`)));
@@ -560,11 +560,13 @@ function drawSources() {
   // Hinzugefügte Vorschläge gehören in die normale Liste; „Von dir“ ist nur, was per Link oder über „Entdecken“ dazukam. Eingeschaltete zuerst.
   const known = s => s.preset || s.found || LISTED.offer.some(o => sid(o) === sid(s)), own = S.sources.filter(s => !known(s)), pre = S.sources.filter(s => known(s) && s.kind !== 'land').sort((a, b) => !!b.on - !!a.on || !!b.preset - !!a.preset);
   const idea = s => h('div', { className: 'item' }, h('button', { className: 't tap', onclick: () => playFrom(s) }, h('b', {}, tr(s.name)), h('small', {}, said(s.note))), h('button', { className: 'ib add', 'aria-label': tx`${tr(s.name)} als Quelle merken`, onclick: () => { addSource(s); drawSources(); } }, icon('plus'))), ideas = offers(), found = finds();
-  $('mine').replaceChildren(...(found.length ? [h('h2', {}, tx`Automatisch gefunden`), ...found.map(idea)] : []), ...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
+  $('mine').replaceChildren(...(found.length ? [h('h2', {}, tx`Automatisch gefunden`), ...found.map(idea)] : []), ...(own.length ? [h('h2', {}, tx`Von dir`), h('p', { className: 'sub' }, tx`Nur bei dir gespeichert, niemand sonst sieht sie.`), ...own.map(row)] : []), h('h2', {}, tx`Alle`), h('p', { className: 'sub' }, tx`Mit dem Schalter machst du eine Quelle an oder aus. Über die drei Punkte kannst du sie ordnen und eigene entfernen.`), ...pre.map(row), ...(ideas.length ? [h('h2', {}, tx`Vorschläge`), ...ideas.map(idea)] : []));
 }
+const addReady = () => { $('add').querySelector('.main').disabled = !$('url').value.trim(); }; // Plus erst, wenn etwas im Feld steht
+$('url').addEventListener('input', addReady); addReady();
 async function addLink(text) {
   const n = $('addnote'); n.className = 'note'; n.textContent = tx`Schaue mir den Link an …`;
-  try { const s = await fromLink(text); addSource(s); $('url').value = ''; n.textContent = ''; drawSources(); }
+  try { const s = await fromLink(text); addSource(s); $('url').value = ''; addReady(); n.textContent = ''; drawSources(); }
   catch (e) { n.className = 'note bad'; n.textContent = e.status === 404 || e.status === 410 ? tx`Unter diesem Link gibt es nichts. Prüfe, ob er vollständig ist.` : why(e); }
 }
 $('url').addEventListener('paste', e => { // ganze Nachricht eingefügt: Playlist übernehmen oder nur den Link herausnehmen
@@ -572,11 +574,11 @@ $('url').addEventListener('paste', e => { // ganze Nachricht eingefügt: Playlis
   const m = /\n/.test(t.trim()) && t.match(/https?:\/\/\S+/); if (m) { e.preventDefault(); $('url').value = m[0]; $('url').dispatchEvent(new Event('input', { bubbles: true })); }
 });
 $('auto2').onclick = async () => { // Quellen automatisch suchen
-  const b = $('auto2'), n = $('addnote'); b.disabled = true; n.className = 'note'; n.textContent = tx`Suche etwas Neues …`;
+  const b = $('auto2'), n = $('autonote'); b.disabled = true; n.className = 'note'; n.textContent = tx`Suche etwas Neues …`;
   try { const r = await scout(true), bad = r === null, add = (r || []).filter(s => s.trust && !has(s));
     if (add.length) { S.sources.push(...add.map(s => ({ ...s, on: true }))); save(); retune(); }
     n.className = bad ? 'note bad' : 'note';
-    n.textContent = bad ? (navigator.onLine ? tx`Die Suche ist gerade nicht erreichbar.` : tx`Kein Internet.`) : add.length ? add.map(s => tx`${s.name} ist jetzt eine Quelle.`).join(' ') : r.length ? '' : tx`Diesmal nichts Neues gefunden. Tippe nochmal, dann kommen andere Themen dran.`;
+    n.textContent = bad ? (navigator.onLine ? tx`Die Suche ist gerade nicht erreichbar.` : tx`Kein Internet.`) : add.length ? add.map(s => tx`${s.name} ist jetzt eine Quelle.`).join(' ') : r.length ? tx`Etwas Neues gefunden. Es steht unter „Automatisch gefunden“.` : tx`Diesmal nichts Neues gefunden. Tippe nochmal, dann kommen andere Themen dran.`;
     if (!bad && r.length) drawSources();
   } finally { b.disabled = false; b.focus({ preventScroll: true }); }
 };

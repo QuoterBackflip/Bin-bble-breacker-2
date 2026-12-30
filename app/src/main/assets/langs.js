@@ -267,7 +267,13 @@ const MORE_KEYS = [
 "Ist es an, startet deine Playlist gleich im Vollbild. Ist es aus, läuft sie in der App, und du siehst darunter Titel und Knöpfe.",
 "Mehr Abwechslung",
 "Es kommen dann nur Videos in dieser Länge. „Egal“ mischt kurze und lange.",
-"Sprache der Knöpfe und Texte. In welcher Sprache die Videos sind, stellst du bei „Videosprache“ ein."
+"Sprache der Knöpfe und Texte. In welcher Sprache die Videos sind, stellst du bei „Videosprache“ ein.",
+"Sucht neue Videoseiten, Kanäle und Sammlungen. Geprüfte schaltet die App gleich ein, andere zeigt sie dir als Vorschlag.",
+"Nimmt Videos aus Ländern dazu, die du auswählst.",
+"Keine gewählt",
+"Mit dem Schalter machst du eine Quelle an oder aus. Über die drei Punkte kannst du sie ordnen und eigene entfernen.",
+"Diese Quelle gehört zur App und lässt sich nicht löschen. Mit dem Schalter machst du sie aus.",
+"Etwas Neues gefunden. Es steht unter „Automatisch gefunden“."
 ];
 const MORE = {
 ar: [
@@ -537,7 +543,13 @@ ar: [
 "عند التفعيل تبدأ قائمتك مباشرة بملء الشاشة. عند الإيقاف تعمل داخل التطبيق ويظهر العنوان والأزرار أسفلها.",
 "تنوع أكثر",
 "ستظهر فقط فيديوهات بهذه المدة. «أي مدة» يمزج بين القصيرة والطويلة.",
-"لغة الأزرار والنصوص. لاختيار لغة الفيديوهات استخدم «لغة الفيديو»."
+"لغة الأزرار والنصوص. لاختيار لغة الفيديوهات استخدم «لغة الفيديو».",
+"يبحث عن مواقع فيديو وقنوات ومجموعات جديدة. تُفعَّل المصادر المُراجَعة فورًا، وتظهر البقية كاقتراحات.",
+"يضيف فيديوهات من البلدان التي تختارها.",
+"لم يُحدَّد شيء",
+"استخدم المفتاح لتفعيل المصدر أو إيقافه. اضغط على النقاط الثلاث لتنظيمه أو لإزالة مصادرك الخاصة.",
+"هذا المصدر جزء من التطبيق ولا يمكن حذفه. يمكنك إيقافه بالمفتاح.",
+"عُثر على شيء جديد. ستجده تحت «عُثر عليها تلقائيًا»."
 ],
 es: [
 "Buscar",
@@ -806,7 +818,13 @@ es: [
 "Si está activado, tu lista empieza directamente en pantalla completa. Si está desactivado, se ve dentro de la app, con el título y los botones debajo.",
 "Más variedad",
 "Solo saldrán vídeos de esta duración. «Cualquiera» mezcla cortos y largos.",
-"Idioma de los botones y textos. El idioma de los vídeos se elige en «Idioma del vídeo»."
+"Idioma de los botones y textos. El idioma de los vídeos se elige en «Idioma del vídeo».",
+"Busca nuevos sitios de vídeo, canales y colecciones. Las fuentes revisadas se activan al momento; las demás aparecen como sugerencias.",
+"Añade vídeos de los países que elijas.",
+"Ninguno elegido",
+"Usa el interruptor para activar o desactivar una fuente. Toca los tres puntos para organizarla o quitar las tuyas.",
+"Esta fuente viene con la app y no se puede eliminar. Desactívala con el interruptor.",
+"Hay algo nuevo. Está en «Encontradas automáticamente»."
 ],
 fr: [
 "Chercher",
@@ -1075,7 +1093,13 @@ fr: [
 "Si c’est activé, ta playlist démarre directement en plein écran. Sinon, elle se lit dans l’appli, avec le titre et les boutons en dessous.",
 "Plus de variété",
 "Seules des vidéos de cette durée seront proposées. « Peu importe » mélange courtes et longues.",
-"Langue des boutons et des textes. Pour la langue des vidéos, utilise « Langue des vidéos »."
+"Langue des boutons et des textes. Pour la langue des vidéos, utilise « Langue des vidéos ».",
+"Cherche de nouveaux sites vidéo, chaînes et collections. Les sources vérifiées sont activées aussitôt, les autres sont proposées en suggestion.",
+"Ajoute des vidéos des pays que tu choisis.",
+"Aucun choisi",
+"L’interrupteur active ou désactive une source. Touche les trois points pour la classer ou supprimer les tiennes.",
+"Cette source fait partie de l’appli et ne peut pas être supprimée. Désactive-la avec l’interrupteur.",
+"Il y a du nouveau. C’est sous « Trouvées automatiquement »."
 ],
 hi: [
 "खोजें",
@@ -1344,7 +1368,13 @@ hi: [
 "चालू होने पर प्लेलिस्ट सीधे फ़ुल स्क्रीन में शुरू होती है। बंद होने पर वह ऐप में चलती है और नीचे शीर्षक और बटन दिखते हैं।",
 "ज़्यादा विविधता",
 "सिर्फ़ इसी लंबाई के वीडियो आएँगे। “कोई भी” छोटे और लंबे दोनों मिलाता है।",
-"बटन और टेक्स्ट की भाषा। वीडियो की भाषा “वीडियो की भाषा” में चुनें।"
+"बटन और टेक्स्ट की भाषा। वीडियो की भाषा “वीडियो की भाषा” में चुनें।",
+"नई वीडियो साइटें, चैनल और संग्रह खोजता है। जाँचे हुए स्रोत तुरंत चालू हो जाते हैं, बाकी सुझाव के रूप में दिखते हैं।",
+"आपके चुने हुए देशों के वीडियो जोड़ता है।",
+"कोई नहीं चुना",
+"स्विच से स्रोत चालू या बंद करें। उसे व्यवस्थित करने या अपने स्रोत हटाने के लिए तीन बिंदुओं पर टैप करें।",
+"यह स्रोत ऐप का हिस्सा है और हटाया नहीं जा सकता। इसे स्विच से बंद करें।",
+"कुछ नया मिला। वह “अपने आप मिले” के नीचे है।"
 ],
 id: [
 "Cari",
@@ -1613,7 +1643,13 @@ id: [
 "Jika aktif, playlist langsung mulai di layar penuh. Jika nonaktif, playlist diputar di dalam aplikasi dengan judul dan tombol di bawahnya.",
 "Lebih beragam",
 "Hanya video dengan durasi ini yang muncul. “Bebas” mencampur yang pendek dan panjang.",
-"Bahasa tombol dan teks. Bahasa video diatur di “Bahasa video”."
+"Bahasa tombol dan teks. Bahasa video diatur di “Bahasa video”.",
+"Mencari situs video, kanal, dan koleksi baru. Yang sudah diperiksa langsung dinyalakan, yang lain ditampilkan sebagai saran.",
+"Menambahkan video dari negara yang kamu pilih.",
+"Belum dipilih",
+"Gunakan sakelar untuk menyalakan atau mematikan sumber. Ketuk tiga titik untuk mengaturnya atau menghapus sumbermu sendiri.",
+"Sumber ini bawaan aplikasi dan tidak bisa dihapus. Matikan dengan sakelar.",
+"Ada yang baru. Lihat di bawah “Ditemukan otomatis”."
 ],
 it: [
 "Cerca",
@@ -1882,7 +1918,13 @@ it: [
 "Se è attivo, la playlist parte subito a schermo intero. Se è disattivato, si vede nell’app, con titolo e pulsanti sotto.",
 "Più varietà",
 "Arrivano solo video di questa durata. “Qualsiasi” mescola brevi e lunghi.",
-"Lingua di pulsanti e testi. La lingua dei video si sceglie in “Lingua dei video”."
+"Lingua di pulsanti e testi. La lingua dei video si sceglie in “Lingua dei video”.",
+"Cerca nuovi siti video, canali e raccolte. Le fonti verificate si attivano subito, le altre appaiono come suggerimenti.",
+"Aggiunge video dai paesi che scegli.",
+"Nessuno scelto",
+"Con l’interruttore attivi o disattivi una fonte. Tocca i tre puntini per organizzarla o rimuovere le tue.",
+"Questa fonte fa parte dell’app e non si può eliminare. Disattivala con l’interruttore.",
+"C’è qualcosa di nuovo. Lo trovi sotto “Trovate automaticamente”."
 ],
 ja: [
 "検索",
@@ -2151,7 +2193,13 @@ ja: [
 "オンにすると、プレイリストが最初から全画面で始まります。オフにするとアプリ内で再生され、下にタイトルとボタンが表示されます。",
 "もっと幅広く",
 "この長さの動画だけが出ます。「指定なし」は短いものと長いものを混ぜます。",
-"ボタンや文字の言語です。動画の言語は「動画の言語」で選べます。"
+"ボタンや文字の言語です。動画の言語は「動画の言語」で選べます。",
+"新しい動画サイト、チャンネル、コレクションを探します。確認済みのソースはすぐオンになり、それ以外は候補として表示されます。",
+"選んだ国の動画を追加します。",
+"未選択",
+"スイッチでソースをオン・オフできます。3つの点をタップすると、整理したり、自分で追加したものを削除したりできます。",
+"このソースはアプリに付属しているため削除できません。スイッチでオフにできます。",
+"新しいものが見つかりました。「自動で見つけました」に表示されています。"
 ],
 ko: [
 "검색",
@@ -2420,7 +2468,13 @@ ko: [
 "켜면 재생목록이 바로 전체 화면으로 시작됩니다. 끄면 앱 안에서 재생되고 아래에 제목과 버튼이 보입니다.",
 "더 다양하게",
 "이 길이의 동영상만 나옵니다. ‘상관없음’은 짧은 것과 긴 것을 섞습니다.",
-"버튼과 글자의 언어입니다. 동영상 언어는 ‘동영상 언어’에서 고르세요."
+"버튼과 글자의 언어입니다. 동영상 언어는 ‘동영상 언어’에서 고르세요.",
+"새로운 동영상 사이트, 채널, 모음을 찾아요. 검토된 소스는 바로 켜지고, 나머지는 추천으로 표시돼요.",
+"선택한 나라의 영상을 추가해요.",
+"선택 안 함",
+"스위치로 소스를 켜거나 끌 수 있어요. 점 세 개를 누르면 정리하거나 직접 추가한 소스를 삭제할 수 있어요.",
+"이 소스는 앱에 포함되어 있어 삭제할 수 없어요. 스위치로 끌 수 있어요.",
+"새로운 것을 찾았어요. ‘자동으로 찾음’ 아래에 있어요."
 ],
 pl: [
 "Szukaj",
@@ -2689,7 +2743,13 @@ pl: [
 "Gdy włączone, playlista od razu rusza na pełnym ekranie. Gdy wyłączone, gra w aplikacji, a pod nią widać tytuł i przyciski.",
 "Więcej różnorodności",
 "Pojawią się tylko filmy tej długości. „Dowolna” miesza krótkie i długie.",
-"Język przycisków i tekstów. Język filmów wybierzesz w „Język filmów”."
+"Język przycisków i tekstów. Język filmów wybierzesz w „Język filmów”.",
+"Szuka nowych stron z filmami, kanałów i kolekcji. Sprawdzone są od razu włączane, inne pojawiają się jako propozycje.",
+"Dodaje filmy z wybranych przez ciebie krajów.",
+"Nie wybrano",
+"Przełącznikiem włączasz lub wyłączasz źródło. Dotknij trzech kropek, aby je uporządkować lub usunąć własne.",
+"To źródło należy do aplikacji i nie można go usunąć. Wyłączysz je przełącznikiem.",
+"Jest coś nowego. Znajdziesz to pod „Znalezione automatycznie”."
 ],
 pt: [
 "Buscar",
@@ -2958,7 +3018,13 @@ pt: [
 "Se estiver ligado, sua playlist já começa em tela cheia. Se estiver desligado, ela toca dentro do app, com o título e os botões abaixo.",
 "Mais variedade",
 "Só aparecem vídeos com essa duração. “Qualquer” mistura curtos e longos.",
-"Idioma dos botões e textos. O idioma dos vídeos você escolhe em “Idioma do vídeo”."
+"Idioma dos botões e textos. O idioma dos vídeos você escolhe em “Idioma do vídeo”.",
+"Procura novos sites de vídeo, canais e coleções. As fontes verificadas são ativadas na hora; as outras aparecem como sugestões.",
+"Adiciona vídeos dos países que você escolher.",
+"Nenhum escolhido",
+"Use o botão deslizante para ativar ou desativar uma fonte. Toque nos três pontos para organizá-la ou remover as suas.",
+"Esta fonte faz parte do app e não pode ser excluída. Desative-a com o botão deslizante.",
+"Há algo novo. Está em “Encontradas automaticamente”."
 ],
 ru: [
 "Найти",
@@ -3227,7 +3293,13 @@ ru: [
 "Если включено, плейлист сразу открывается на весь экран. Если выключено, он идёт в приложении, а под ним видны название и кнопки.",
 "Больше разнообразия",
 "Будут только видео такой длины. «Любая» смешивает короткие и длинные.",
-"Язык кнопок и текстов. Язык видео выбирается в пункте «Язык видео»."
+"Язык кнопок и текстов. Язык видео выбирается в пункте «Язык видео».",
+"Ищет новые видеосайты, каналы и коллекции. Проверенные включаются сразу, остальные показываются как предложения.",
+"Добавляет видео из выбранных тобой стран.",
+"Не выбрано",
+"Переключатель включает и выключает источник. Нажми на три точки, чтобы упорядочить его или удалить свой.",
+"Этот источник входит в приложение, удалить его нельзя. Его можно выключить переключателем.",
+"Есть кое-что новое. Смотри в разделе «Найдено автоматически»."
 ],
 tr: [
 "Ara",
@@ -3496,7 +3568,13 @@ tr: [
 "Açıkken listen doğrudan tam ekranda başlar. Kapalıyken uygulama içinde oynar, altında başlık ve düğmeler görünür.",
 "Daha fazla çeşitlilik",
 "Yalnızca bu uzunlukta videolar gelir. “Fark etmez” kısa ve uzunları karıştırır.",
-"Düğmelerin ve metinlerin dili. Videoların dilini “Video dili” bölümünden seçersin."
+"Düğmelerin ve metinlerin dili. Videoların dilini “Video dili” bölümünden seçersin.",
+"Yeni video siteleri, kanallar ve koleksiyonlar arar. İncelenmiş olanlar hemen açılır, diğerleri öneri olarak gösterilir.",
+"Seçtiğin ülkelerden videolar ekler.",
+"Seçilmedi",
+"Anahtarla bir kaynağı açıp kapatabilirsin. Düzenlemek veya kendi kaynaklarını kaldırmak için üç noktaya dokun.",
+"Bu kaynak uygulamayla birlikte gelir ve silinemez. Anahtarla kapatabilirsin.",
+"Yeni bir şey bulundu. “Otomatik bulundu” altında."
 ],
 zh: [
 "搜索",
@@ -3765,6 +3843,12 @@ zh: [
 "开启后，播放列表会直接全屏播放。关闭后，在应用内播放，下方显示标题和按钮。",
 "更多样化",
 "只会出现这个时长的视频。“不限”会混合长短视频。",
-"按钮和文字的语言。视频的语言请在“视频语言”中选择。"
+"按钮和文字的语言。视频的语言请在“视频语言”中选择。",
+"寻找新的视频网站、频道和合集。审核过的会立即打开，其他的作为建议显示。",
+"添加你所选国家和地区的视频。",
+"未选择",
+"用开关打开或关闭来源。点三个点可以整理来源，或移除你自己添加的来源。",
+"这个来源是应用自带的，无法删除。可以用开关关闭。",
+"有新发现，就在“自动发现”下面。"
 ],
 };
