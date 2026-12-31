@@ -28,7 +28,7 @@ const EN = {// Oberfläche
 'YouTube geht am schnellsten so':'The fastest way to add YouTube',
 'So bekommst du die 15 neuesten Videos eines Kanals.':'This gives you a channel’s 15 newest videos.',
 'Gelb ist, was du diese Woche geschaut hast. Die Zahl zeigt, wie viele Videos es waren.':'Yellow topics are ones you’ve watched this week. The number shows how many videos.',
-'Thema wählen und neue Kanäle finden':'Choose a topic to find new channels',
+'{} gesehen':'{} watched',
 'Zufällig gezogen: {}':'Randomly picked: {}',
 'Kanäle von unabhängigen Videoseiten, die du wahrscheinlich nicht kennst. Name antippen: reinschauen. Plus: als Quelle merken.':'Channels from independent video sites you probably don’t know. Tap a name to take a look, or plus to add it as a source.',
 'Playlist':'Playlist',
@@ -148,7 +148,8 @@ const EN = {// Oberfläche
 "Keine gewählt":"None selected",
 "Mit dem Schalter machst du eine Quelle an oder aus. Über die drei Punkte kannst du sie ordnen und eigene entfernen.":"Use the switch to turn a source on or off. Tap the three dots to organize it or remove your own.",
 "Diese Quelle gehört zur App und lässt sich nicht löschen. Mit dem Schalter machst du sie aus.":"This source comes with the app and can’t be deleted. Use the switch to turn it off.",
-"Etwas Neues gefunden. Es steht unter „Automatisch gefunden“.":"Found something new. It’s listed under “Found automatically”."
+"Etwas Neues gefunden. Es steht unter „Automatisch gefunden“.":"Found something new. It’s listed under “Found automatically”.",
+"Das dauert ungewöhnlich lange. Vielleicht ist die Verbindung gerade langsam.":"This is taking unusually long. Your connection may be slow right now."
 };
 // Fehlt in einer Sprache etwas, steht es auf Englisch da.
 const DICT = LANG === 'de' ? null : { ...EN, ...(MORE[LANG] ? Object.fromEntries(MORE_KEYS.map((k, i) => [k, MORE[LANG][i]])) : {}) };

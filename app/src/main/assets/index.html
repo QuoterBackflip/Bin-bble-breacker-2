@@ -41,7 +41,7 @@ p.sub{color:var(--mute)}
 #era{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;display:block;cursor:pointer}
 #era::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--pop) var(--p),var(--line) var(--p))}
 #era::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--ink)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bubs3 i{animation:glow 1s ease-in-out infinite alternate!important}}@keyframes glow{from{opacity:.25}to{opacity:1}}
 #v-zufall{display:flex;flex-direction:column;min-height:100%}#v-zufall[hidden]{display:none}#find{margin:0 0 8px;gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px}#find:focus-within{border-color:var(--pop)}#find input{border:0;background:none;outline:0}#find .btn{background:var(--line);border-radius:11px;min-height:48px;padding:0 18px}
 #start{flex:1;display:grid;justify-items:center;align-content:space-evenly;text-align:center;gap:16px;padding:4px 0}
 #go{width:144px;height:144px;margin:20px 0 12px;border-radius:50%;background:var(--pop);color:var(--popink);font-size:20px;font-weight:800;line-height:1.15;animation:breathe 2.4s ease-in-out infinite alternate;transition:scale .15s}
@@ -54,8 +54,8 @@ p.sub{color:var(--mute)}
 .btn,.chips button,#bubs button{transition:scale .15s,background .2s,color .2s}.btn:active,.chips button:active,#bubs button:active{scale:.95}
 .btn{white-space:nowrap;flex:none;background:var(--card);border-radius:14px;padding:10px 16px;font-weight:650}
 .main{background:var(--pop);color:var(--popink)}
-#bubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:12px 0 26px}#topics{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}#topics>*{flex:1 1 150px}#topics select{border:1.5px solid var(--edge);font-weight:650}
-#bubs button,#topics button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:46px;padding:4px 6px;border:1.5px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);font-size:14px;line-height:1.15;text-align:center;overflow-wrap:anywhere}#bubs .full{background:var(--pop);border-color:var(--pop);color:var(--popink);font-weight:700}#bubs small{position:absolute;top:-7px;inset-inline-end:-5px;min-width:22px;padding:3px 5px;border-radius:11px;background:var(--ink);color:var(--bg);font-size:12px;line-height:16px;font-weight:700}
+#bubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:12px 0 26px}#topics{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}#topics>*{flex:1 1 150px}
+#bubs button,#topics button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:46px;padding:4px 6px;border:1.5px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);font-size:14px;line-height:1.15;text-align:center;overflow-wrap:anywhere}#bubs .full{background:var(--pop);border-color:var(--pop);color:var(--popink);font-weight:700}#bubs button{flex-direction:column;gap:1px;min-height:52px}#bubs small{font-size:12px;line-height:15px;font-weight:600}.seek{display:flex;align-items:center;gap:16px;min-height:64px;color:var(--mute)}.seek .bubs3{flex:none;gap:7px}.seek .bubs3 i{width:13px;height:13px}
 #topics #dice{font-weight:700}#dice svg{width:20px;height:20px}#picked{font-weight:700;font-size:17px}#picked:empty{display:none}
 .link{color:var(--pop);overflow-wrap:anywhere}details form{padding:0 16px;margin-top:6px}details form input[type=text]{background:var(--bg)}details .quiet{margin:0 16px}
 .line{display:flex;align-items:center;gap:6px}.line h1{margin:0;font-size:22px}
@@ -178,7 +178,7 @@ nav::after{content:"";position:absolute;inset:auto 0 100%;height:32px;background
   <section id="v-entdecken" hidden>
     <div data-info><div class="line"><h1>Deine Blase diese Woche</h1><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><p class="sub" id="bubsum"></p><p class="info" hidden>Gelb ist, was du diese Woche geschaut hast. Die Zahl zeigt, wie viele Videos es waren.</p></div><p class="sub">Thema antippen und Playlist starten</p><div id="bubs"></div>
     <div data-info><div class="line"><h1>Neue Quellen finden</h1><button class="i" type="button" aria-label="Erklärung" aria-expanded="false">i</button></div><p class="info" hidden>Kanäle von unabhängigen Videoseiten, die du wahrscheinlich nicht kennst. Name antippen: reinschauen. Plus: als Quelle merken.</p></div>
-    <p class="sub">Thema wählen und neue Kanäle finden</p><div id="topics"></div><p id="picked" role="status"></p><div id="found"></div>
+    <div id="topics"></div><p id="picked" role="status"></p><div id="found"></div>
   </section>
   <section id="v-gemerkt" hidden><h1>Gemerkt</h1><div id="saved"></div></section>
   <section id="v-optionen" hidden><h1>Optionen</h1>

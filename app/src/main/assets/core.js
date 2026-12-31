@@ -19,6 +19,15 @@ async function get(url, type = 'json') {
   } finally { clearTimeout(t); }
 }
 
+/* Wartet auf mehrere Quellen, aber nicht auf die langsamste: Sobald eine etwas hat, bekommen die anderen noch kurz Zeit, nach cap ist Schluss. */
+const SLOW = new Error('zu langsam');
+const late = () => tx`Das dauert ungewöhnlich lange. Vielleicht ist die Verbindung gerade langsam.`;
+const soon = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(no, ms, SLOW); })]).finally(() => clearTimeout(t)); };
+const gather = (jobs, { grace = 3000, cap = 12000, some = x => arr(x).length > 0 } = {}) => new Promise(done => {
+  const r = jobs.map(() => ({ status: 'rejected', reason: SLOW })); let left = jobs.length, g = 0; const end = () => { clearTimeout(c); clearTimeout(g); done(r.slice()); }, c = setTimeout(end, cap); if (!left) return end();
+  jobs.forEach((p, i) => Promise.resolve(p).then(value => { r[i] = { status: 'fulfilled', value }; if (!g && some(value)) g = setTimeout(end, grace); }, reason => { r[i] = { status: 'rejected', reason }; }).then(() => { if (!--left) end(); }));
+});
+
 const DB = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem('bb.' + k)); return v ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('bb.' + k, JSON.stringify(v)); } catch {} }
@@ -414,7 +423,7 @@ async function draw(skip) {
 /* ---------- Suche nach Stichwörtern, nur in eingeschalteten Quellen ---------- */
 // Themen immer auf Deutsch und Englisch; eigene Wörter so, wie sie getippt sind.
 async function searchBoth(q, words) {
-  const list = [...new Set((words || [q]).map(x => x.trim()).filter(Boolean))], r = await Promise.allSettled(list.map(searchAll)), out = new Map(), ok = r.filter(x => x.status === 'fulfilled').map(x => x.value);
+  const list = [...new Set((words || [q]).map(x => x.trim()).filter(Boolean))], r = await gather(list.map(searchAll), { cap: 15000 }), out = new Map(), ok = r.filter(x => x.status === 'fulfilled').map(x => x.value);
   if (!ok.length) throw words ? new Hint(r[0].reason instanceof Hint && r.every(x => x.reason instanceof Hint) ? r[0].reason.message.replace(list[0], q) : tx`Die Suche ist gerade nicht erreichbar.`) : r[0].reason;
   for (let i = 0; ok.some(l => l[i]); i++) for (const l of ok) if (l[i] && !out.has(l[i].key)) out.set(l[i].key, l[i]);
   return [...out.values()];
@@ -430,16 +439,17 @@ async function searchAll(q) {
     ptinst: s => get(`https://${s.ref}/api/v1/search/videos?search=${enc(words)}&count=30&nsfw=false&isLocal=true${s.preset ? langQ() : ''}`).then(d => arr(d.data).map(v => ptItem(v, s.ref))),
     archive: s => iaQ(`(${s.ref})${iaQ2(s)} AND mediatype:movies${iaEra()}${s.preset ? iaLang() : ''} AND (${w.map(x => `"${x}"`).join(' AND ')})`, 1, 30).then(d => iaItems(d.docs, s)),
     nasa: () => get(`https://images-api.nasa.gov/search?q=${enc(words)}&media_type=video&page_size=30`).then(nasaItems),
-    land: async s => (await Promise.allSettled(landOf(s.ref).map(x => x.kind === 'youtube' ? tubeItems(x).then(l => l.filter(v => low.every(y => v.title.toLowerCase().includes(y)))) : x.kind === 'commons' ? landCommons(x.ref, {}, 'relevance', ' ' + words) : run[x.kind] ? run[x.kind](x) : []))).flatMap(r => r.status === 'fulfilled' ? r.value : []),
+    land: async s => (await gather(landOf(s.ref).map(x => x.kind === 'youtube' ? tubeItems(x).then(l => l.filter(v => low.every(y => v.title.toLowerCase().includes(y)))) : x.kind === 'commons' ? landCommons(x.ref, {}, 'relevance', ' ' + words) : run[x.kind] ? run[x.kind](x) : []), { grace: 2000, cap: 9000 })).flatMap(r => r.status === 'fulfilled' ? r.value : []),
     ccc: s => get('https://api.media.ccc.de/public/events/search?q=' + enc(words)).then(d => arr(d.events).filter(e => !s.ref || String(e.conference_url).endsWith('/' + s.ref)).map(e => cccItem(e))),
     loc: () => locList(words, 1).then(locItems),
     commons: s => commonsList((s.ref ? `incategory:"${s.ref}" ` : '') + words, 'relevance')
   };
-  const r = await Promise.allSettled(on.map(async s => (run[s.kind] ? await run[s.kind](s) : (await PROV[s.kind](s, {})).filter(v => v && low.every(x => v.title.toLowerCase().includes(x))))
+  const r = await gather(on.map(async s => (run[s.kind] ? await run[s.kind](s) : (await PROV[s.kind](s, {})).filter(v => v && low.every(x => v.title.toLowerCase().includes(x))))
     .filter(v => v && fits(v) && !isTrash(v)).map(v => ({ ...v, from: { id: sid(s), name: s.name } }))));
   if (on.length && r.every(x => x.status === 'rejected')) throw new Hint(navigator.onLine ? tx`Die Suche ist gerade nicht erreichbar.` : tx`Kein Internet.`);
   const piles = r.filter(x => x.status === 'fulfilled').map(x => shuffle(x.value)).filter(x => x.length), out = new Map();
   while (piles.some(x => x.length)) for (const x of shuffle(piles)) { const v = x.pop(); if (v && !out.has(v.key)) out.set(v.key, v); } // Quellen abwechselnd
+  if (!out.size && r.some(x => x.reason === SLOW)) throw new Hint(late());
   if (!out.size) throw new Hint(tx`Zu „${q}“ haben deine Quellen nichts.`);
   return [...out.values()];
 }
@@ -456,8 +466,9 @@ async function discover(words, notId) {
   const put = v => { const c = v && v.channel; if (!c || known.has(sid(c)) || bannedSrc(c)) return; const e = out.get(sid(c)); if (e) e.n++; else out.set(sid(c), { ...c, n: 1, sample: v.title, poster: v.poster }); };
   const jobs = [...words.map(w => sepia(w, 0, 50).then(d => arr(d.data).map(v => put(ptItem(v))))),
     ...[...LISTED.allow.keys()].filter(h => !bannedHost(h)).map(h => get(`https://${h}/api/v1/search/videos?search=${enc(words[0])}&count=20&nsfw=false&isLocal=true`).then(d => arr(d.data).map(v => put(ptItem(v, h)))))];
-  const r = await Promise.allSettled(jobs);
+  const r = await gather(jobs, { some: () => out.size > 2 });
   if (r.every(x => x.status === 'rejected')) throw new Hint(tx`Die Suche ist gerade nicht erreichbar.`);
+  if (!out.size && r.some(x => x.reason === SLOW)) throw new Hint(late());
   const all = shuffle([...out.values()]).sort((a, b) => b.n - a.n), pt = all.filter(x => x.kind === 'ptchan'), ia = all.filter(x => x.kind === 'archive');
   return [...pt.slice(0, 6), ...ia.slice(0, 2)];
 }

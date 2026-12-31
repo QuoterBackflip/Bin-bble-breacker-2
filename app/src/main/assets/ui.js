@@ -96,7 +96,8 @@ addEventListener('message', e => {
   if (e.origin !== 'https://www.youtube.com' || !cur || cur.kind !== 'yt') return;
   try { const d = JSON.parse(e.data); tubeInfo(d.info); if (d.event === 'onError' && !cur.ended) { cur.ended = true; toast(tx`Das Video lässt sich nicht abspielen, weiter geht’s.`); return void next(); } if (d.info && d.info.playerState === 0 && !cur.ended) { cur.ended = true; ended(); } } catch {}
 });
-const busy = m => $('screen').replaceChildren(h('div', { className: 'msg' }, h('div', { className: 'bubs3' }, h('i'), h('i'), h('i')), m));
+const dots = () => h('div', { className: 'bubs3', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+const busy = m => $('screen').replaceChildren(h('div', { className: 'msg' }, dots(), m));
 function frame(u) {
   return h('iframe', { src: u, allow: 'autoplay; encrypted-media; picture-in-picture', referrerPolicy: 'strict-origin-when-cross-origin', title: 'Video', onload: e => { const w = e.target.contentWindow; if (!w) return; w.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); if (cur && cur.kind === 'yt') w.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onError'], id: 1 }), 'https://www.youtube.com'); } });
 }
@@ -313,7 +314,9 @@ async function grab(l, now) {
 }
 async function fromSearch(l, now) { // nächster abspielbarer Treffer, null = keine mehr
   l.pool ||= searchBoth(l.q, l.words); const pool = await l.pool.catch(e => { l.pool = null; throw e; });
-  while (pool.length && l === list) { const v = pool.shift(); try { const play = await resolve(v); if (await measured(v, play)) { const x = { ...v, play }, r = await test(x, now); if (r === 'ok') return x; if (r === 'slow') (l.slow ||= []).push(x); } } catch {} }
+  l.since ||= Date.now(); const waits = () => l.items.length <= l.pos; // schaut gerade jemand auf die Suche?
+  while (pool.length && l === list) { if (waits() && Date.now() - l.since > 12000 && arr(l.slow).length) return l.slow.shift(); // lieber ein langsames als weiter warten
+    const v = pool.shift(); try { const play = await (now && !v.late ? soon(resolve(v), 8000) : resolve(v)); if (await measured(v, play)) { const x = { ...v, play }, r = await test(x, now); if (r === 'ok') return x; if (r === 'slow') (l.slow ||= []).push(x); } } catch (e) { if (e === SLOW) { v.late = true; pool.push(v); } } }
   if (arr(l.slow).length) return l.slow.shift(); if (l.items.length || l.jobs.size > 1) return null; throw new Hint(tx`Zu „${l.q}“ war nichts abspielbar.`);
 }
 const topicList = t => { $('q').value = tr(t[0]); search(tr(t[0]), topicWords(t)); };
@@ -328,16 +331,22 @@ function surprise() {
   if (S.set.mode === 'full') goFull();
   cool.clear(); return begin(fresh());
 }
+function stalled(l, pos, text) {
+  const again = () => { cool.clear(); if (l.items.length || l.fixed) return step(pos); return l.q ? search(l.q, l.words) : surprise(); };
+  $('screen').replaceChildren(h('div', { className: 'msg' }, text, h('button', { className: 'btn', onclick: again }, tx`Nochmal versuchen`), l.q ? h('button', { className: 'btn main', onclick: surprise }, tx`Überrasch mich`) : null));
+}
 async function step(pos) {
   const l = list, t = ++ticket; if (!l) return surprise();
   cur = null; $('title').textContent = ''; $('meta').textContent = ''; $('chain').replaceChildren(); marks(); drawControls();
   if (l.max && pos >= l.max || l.fixed && pos >= l.items.length) return finish();
   $('about').hidden = !l.q; $('about').textContent = l.q ? tx`Playlist zu ${l.q}` : '';
   l.pos = pos; busy(l.q ? tx`Suche „${l.q}“ …` : tx`Suche etwas Neues …`); fill(l);
+  /* Nie endlos suchen lassen: Nach einer halben Minute gibt es eine Meldung mit Knöpfen. Kommt doch noch ein Video, startet es. */
+  setTimeout(() => { if (t === ticket && l === list && !l.items[pos] && l.run) stalled(l, pos, late()); }, 30000);
   while (!l.items[pos] && l.run) { await new Promise(r => l.wake = r); l.wake = null; if (t !== ticket) return; }
   if (t !== ticket) return;
   let v = l.items[pos];
-  if (!v) { if (pos > 0 && l.max && l.items.length) return finish(); return void $('screen').replaceChildren(h('div', { className: 'msg' }, why(l.err), h('button', { className: 'btn', onclick: () => { cool.clear(); step(pos); } }, tx`Nochmal versuchen`), l.q ? h('button', { className: 'btn main', onclick: surprise }, tx`Überrasch mich`) : null)); }
+  if (!v) { if (pos > 0 && l.max && l.items.length) return finish(); return stalled(l, pos, why(l.err)); }
   if (!v.play) { try { v = l.items[pos] = { ...v, play: await resolve(v) }; } catch { if (t !== ticket) return; toast(tx`„${v.title}“ ist nicht mehr abrufbar.`); return step(pos + 1); } if (t !== ticket) return; }
   play(v); fill(l); drawQueue();
 }
@@ -673,26 +682,27 @@ function drawBubble() {
   const w = week(), n = [...w.values()].reduce((a, b) => a + b, 0), hit = TOPICS.filter(t => w.get(t[0])).length;
   const top = [...w].filter(x => x[0] !== 'Sonstiges').sort((a, b) => b[1] - a[1])[0];
   $('bubsum').textContent = !n ? tx`Noch leer. Schau ein paar Videos, dann füllt sich das hier.` : (n === 1 ? tx`Ein Video, ${hit} von ${TOPICS.length} Themen.` : tx`${n} Videos, ${hit} von ${TOPICS.length} Themen.`) + (n >= 6 && top && top[1] / n >= .4 ? ' ' + tx`Ziemlich viel ${tr(top[0])}.` + (S.set.steer === 'yes' ? ' ' + tx`„Überrasch mich“ steuert jetzt gegen.` : '') : '');
-  $('bubs').replaceChildren(...TOPICS.map(t => { const c = w.get(t[0]) || 0; return h('button', { className: c ? 'full' : '', style: fit(tr(t[0])), 'aria-label': tx`${tr(t[0])}, ${c} gesehen, Playlist starten`, onclick: e => { burst(e.currentTarget, tone(t[0])); show('zufall'); topicList(t); } }, h('span', {}, tr(t[0])), ...(c ? [h('small', {}, String(c))] : [])); }));
+  $('bubs').replaceChildren(...TOPICS.map(t => { const c = w.get(t[0]) || 0; return h('button', { className: c ? 'full' : '', style: fit(tr(t[0])), 'aria-label': tx`${tr(t[0])}, ${c} gesehen, Playlist starten`, onclick: e => { burst(e.currentTarget, tone(t[0])); wish = t; show('zufall'); topicList(t); } }, h('span', {}, tr(t[0])), ...(c ? [h('small', {}, tx`${c} gesehen`)] : [])); }));
   cascade($('bubs'));
 }
-let topicT = 0;
+let topicT = 0, wish = null; // wish: oben angetipptes Thema, dazu passen beim nächsten Besuch die Kanäle
 const fit = name => { const n = Math.max(...name.split(/[\s-]/).map(x => x.length)); return n > 14 ? 'font-size:9.5px;letter-spacing:-.02em' : n > 13 ? 'font-size:10.5px' : n > 10 ? 'font-size:12.5px' : ''; }; // lange Wörter kleiner statt mitten im Wort umbrechen
+/* Die Themen stehen nur einmal da, oben als Knöpfe. Hier kommen Kanäle zum zuletzt angetippten oder zu einem gezogenen Thema. */
+async function findChannels(topic, drawn) {
+  const t = ++topicT, still = () => t === topicT, say = (text, again) => $('found').replaceChildren(h('p', { className: 'note' }, text), ...(again ? [h('button', { className: 'btn', onclick: () => findChannels(topic, drawn) }, tx`Nochmal versuchen`)] : []));
+  $('picked').textContent = drawn ? tx`Zufällig gezogen: ${tr(topic[0])}` : tr(topic[0]);
+  $('found').setAttribute('aria-busy', 'true'); $('found').replaceChildren(h('div', { className: 'seek', role: 'status' }, dots(), tx`Suche Kanäle …`));
+  try { const l = await discover(topicWords(topic)); if (!still()) return; if (l.length) { $('found').replaceChildren(...l.map(card)); cascade($('found')); } else say(tx`Hier ist gerade nichts dabei. Probier ein anderes Thema.`); }
+  catch (e) { if (still()) say(why(e), true); }
+  finally { if (still()) $('found').removeAttribute('aria-busy'); }
+}
 function drawTopics() {
-  if ($('topics').childElementCount) return;
-  // Die Themen stehen schon oben als Knöpfe, hier reicht eine Auswahlliste. Der Zufallsknopf stellt sie auf das gezogene Thema.
-  const sel = h('select', { 'aria-label': tx`Thema wählen und neue Kanäle finden`, onchange: () => run(TOPICS[sel.value]) }, ...TOPICS.map((t, i) => h('option', { value: i }, tr(t[0]))));
-  const run = async (topic, drawn) => {
-    const t = ++topicT; sel.value = TOPICS.indexOf(topic);
-    $('picked').textContent = drawn ? tx`Zufällig gezogen: ${tr(topic[0])}` : '';
-    $('found').replaceChildren(h('p', { className: 'note' }, tx`Suche Kanäle …`));
-    try { const l = await discover(topicWords(topic)); if (t === topicT) $('found').replaceChildren(...(l.length ? l.map(card) : [h('p', { className: 'note' }, tx`Hier ist gerade nichts dabei. Probier ein anderes Thema.`)])); if (t === topicT) cascade($('found')); }
-    catch (e) { if (t === topicT) $('found').replaceChildren(h('p', { className: 'note' }, why(e))); }
-  };
-  const r = h('button', { id: 'dice', onclick: () => run(pickOne(TOPICS), true) }, tx`Zufälliges Thema`);
-  r.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>');
-  $('topics').append(sel, r);
-  run(pickOne(TOPICS), true);
+  if (!$('topics').childElementCount) {
+    const r = h('button', { id: 'dice', onclick: () => findChannels(pickOne(TOPICS), true) }, tx`Zufälliges Thema`);
+    r.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>');
+    $('topics').append(r); if (!wish) findChannels(pickOne(TOPICS), true);
+  }
+  if (wish) { findChannels(wish); wish = null; }
 }
 const blank = (i, text) => h('div', { className: 'empty' }, icon(i), h('p', {}, text)); // leere Liste: Symbol und ein Satz, wie sie sich füllt
 function drawSaved() {

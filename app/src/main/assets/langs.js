@@ -252,7 +252,7 @@ const MORE_KEYS = [
 "Gleiche Lautstärke",
 "Leise Videos werden lauter, laute leiser. Bei YouTube geht das nicht. Auch manche anderen Seiten lassen es nicht zu, dann bleibt der Ton, wie er ist.",
 "Thema antippen und Playlist starten",
-"Thema wählen und neue Kanäle finden",
+"{} gesehen",
 "Zufällig gezogen: {}",
 "Abspielen",
 "Pause",
@@ -273,7 +273,8 @@ const MORE_KEYS = [
 "Keine gewählt",
 "Mit dem Schalter machst du eine Quelle an oder aus. Über die drei Punkte kannst du sie ordnen und eigene entfernen.",
 "Diese Quelle gehört zur App und lässt sich nicht löschen. Mit dem Schalter machst du sie aus.",
-"Etwas Neues gefunden. Es steht unter „Automatisch gefunden“."
+"Etwas Neues gefunden. Es steht unter „Automatisch gefunden“.",
+"Das dauert ungewöhnlich lange. Vielleicht ist die Verbindung gerade langsam."
 ];
 const MORE = {
 ar: [
@@ -528,7 +529,7 @@ ar: [
 "مستوى صوت موحّد",
 "ترتفع أصوات الفيديوهات المنخفضة وتنخفض المرتفعة. لا يعمل ذلك مع YouTube. بعض المواقع الأخرى لا تسمح به أيضًا، فيبقى الصوت كما هو.",
 "اضغط على موضوع لتبدأ قائمة عنه.",
-"اختر موضوعًا للعثور على قنوات جديدة",
+"شوهد {}",
 "اختيار عشوائي: {}",
 "تشغيل",
 "إيقاف مؤقت",
@@ -549,7 +550,8 @@ ar: [
 "لم يُحدَّد شيء",
 "استخدم المفتاح لتفعيل المصدر أو إيقافه. اضغط على النقاط الثلاث لتنظيمه أو لإزالة مصادرك الخاصة.",
 "هذا المصدر جزء من التطبيق ولا يمكن حذفه. يمكنك إيقافه بالمفتاح.",
-"عُثر على شيء جديد. ستجده تحت «عُثر عليها تلقائيًا»."
+"عُثر على شيء جديد. ستجده تحت «عُثر عليها تلقائيًا».",
+"يستغرق هذا وقتًا أطول من المعتاد. ربما الاتصال بطيء الآن."
 ],
 es: [
 "Buscar",
@@ -803,7 +805,7 @@ es: [
 "Volumen uniforme",
 "Los vídeos bajos suenan más alto y los altos más bajo. Con YouTube no funciona. Algunos otros sitios tampoco lo permiten; entonces el sonido queda como está.",
 "Toca un tema para iniciar una lista.",
-"Elige un tema para encontrar canales nuevos",
+"{} vistos",
 "Elegido al azar: {}",
 "Reproducir",
 "Pausa",
@@ -824,7 +826,8 @@ es: [
 "Ninguno elegido",
 "Usa el interruptor para activar o desactivar una fuente. Toca los tres puntos para organizarla o quitar las tuyas.",
 "Esta fuente viene con la app y no se puede eliminar. Desactívala con el interruptor.",
-"Hay algo nuevo. Está en «Encontradas automáticamente»."
+"Hay algo nuevo. Está en «Encontradas automáticamente».",
+"Está tardando más de lo normal. Puede que la conexión vaya lenta."
 ],
 fr: [
 "Chercher",
@@ -1078,7 +1081,7 @@ fr: [
 "Volume égal",
 "Les vidéos faibles sont plus fortes, les fortes plus douces. Cela ne marche pas avec YouTube. D’autres sites ne le permettent pas non plus : le son reste alors tel quel.",
 "Touche un thème pour lancer une playlist.",
-"Choisis un thème pour trouver de nouvelles chaînes",
+"{} vues",
 "Tiré au hasard : {}",
 "Lire",
 "Pause",
@@ -1099,7 +1102,8 @@ fr: [
 "Aucun choisi",
 "L’interrupteur active ou désactive une source. Touche les trois points pour la classer ou supprimer les tiennes.",
 "Cette source fait partie de l’appli et ne peut pas être supprimée. Désactive-la avec l’interrupteur.",
-"Il y a du nouveau. C’est sous « Trouvées automatiquement »."
+"Il y a du nouveau. C’est sous « Trouvées automatiquement ».",
+"C’est plus long que d’habitude. La connexion est peut-être lente."
 ],
 hi: [
 "खोजें",
@@ -1353,7 +1357,7 @@ hi: [
 "एक जैसी आवाज़",
 "धीमे वीडियो तेज़ और तेज़ वीडियो धीमे हो जाते हैं। YouTube पर यह काम नहीं करता। कुछ दूसरी साइटें भी इसकी अनुमति नहीं देतीं, तब आवाज़ वैसी ही रहती है।",
 "किसी विषय पर टैप करो, प्लेलिस्ट शुरू होगी।",
-"नए चैनल खोजने के लिए कोई विषय चुनो",
+"{} देखे",
 "अपने आप चुना गया: {}",
 "चलाएँ",
 "रोकें",
@@ -1374,7 +1378,8 @@ hi: [
 "कोई नहीं चुना",
 "स्विच से स्रोत चालू या बंद करें। उसे व्यवस्थित करने या अपने स्रोत हटाने के लिए तीन बिंदुओं पर टैप करें।",
 "यह स्रोत ऐप का हिस्सा है और हटाया नहीं जा सकता। इसे स्विच से बंद करें।",
-"कुछ नया मिला। वह “अपने आप मिले” के नीचे है।"
+"कुछ नया मिला। वह “अपने आप मिले” के नीचे है।",
+"इसमें सामान्य से ज़्यादा समय लग रहा है। शायद कनेक्शन अभी धीमा है।"
 ],
 id: [
 "Cari",
@@ -1628,7 +1633,7 @@ id: [
 "Volume merata",
 "Video yang pelan jadi lebih keras, yang keras jadi lebih pelan. Tidak berfungsi di YouTube. Beberapa situs lain juga tidak mengizinkannya, maka suaranya tetap seperti semula.",
 "Ketuk tema untuk memulai playlist.",
-"Pilih tema untuk menemukan kanal baru",
+"{} ditonton",
 "Dipilih acak: {}",
 "Putar",
 "Jeda",
@@ -1649,7 +1654,8 @@ id: [
 "Belum dipilih",
 "Gunakan sakelar untuk menyalakan atau mematikan sumber. Ketuk tiga titik untuk mengaturnya atau menghapus sumbermu sendiri.",
 "Sumber ini bawaan aplikasi dan tidak bisa dihapus. Matikan dengan sakelar.",
-"Ada yang baru. Lihat di bawah “Ditemukan otomatis”."
+"Ada yang baru. Lihat di bawah “Ditemukan otomatis”.",
+"Ini lebih lama dari biasanya. Mungkin koneksi sedang lambat."
 ],
 it: [
 "Cerca",
@@ -1903,7 +1909,7 @@ it: [
 "Volume uniforme",
 "I video bassi diventano più forti, quelli forti più bassi. Con YouTube non funziona. Anche alcuni altri siti non lo permettono, allora l’audio resta com’è.",
 "Tocca un tema per avviare una playlist.",
-"Scegli un tema per trovare nuovi canali",
+"{} visti",
 "Scelto a caso: {}",
 "Riproduci",
 "Pausa",
@@ -1924,7 +1930,8 @@ it: [
 "Nessuno scelto",
 "Con l’interruttore attivi o disattivi una fonte. Tocca i tre puntini per organizzarla o rimuovere le tue.",
 "Questa fonte fa parte dell’app e non si può eliminare. Disattivala con l’interruttore.",
-"C’è qualcosa di nuovo. Lo trovi sotto “Trovate automaticamente”."
+"C’è qualcosa di nuovo. Lo trovi sotto “Trovate automaticamente”.",
+"Ci vuole più del solito. Forse la connessione è lenta."
 ],
 ja: [
 "検索",
@@ -2178,7 +2185,7 @@ ja: [
 "音量をそろえる",
 "音の小さい動画は大きく、大きい動画は小さくします。YouTube では使えません。ほかにも対応しないサイトがあり、その場合は元の音のままです。",
 "テーマをタップするとプレイリストが始まります。",
-"テーマを選んで新しいチャンネルを探す",
+"{} 本視聴",
 "ランダムに選ばれたテーマ：{}",
 "再生",
 "一時停止",
@@ -2199,7 +2206,8 @@ ja: [
 "未選択",
 "スイッチでソースをオン・オフできます。3つの点をタップすると、整理したり、自分で追加したものを削除したりできます。",
 "このソースはアプリに付属しているため削除できません。スイッチでオフにできます。",
-"新しいものが見つかりました。「自動で見つけました」に表示されています。"
+"新しいものが見つかりました。「自動で見つけました」に表示されています。",
+"いつもより時間がかかっています。接続が遅いのかもしれません。"
 ],
 ko: [
 "검색",
@@ -2453,7 +2461,7 @@ ko: [
 "일정한 음량",
 "소리가 작은 동영상은 키우고 큰 동영상은 줄여요. YouTube에서는 작동하지 않아요. 다른 일부 사이트도 허용하지 않으며, 그때는 소리가 그대로예요.",
 "주제를 누르면 재생목록이 시작돼요.",
-"주제를 골라 새 채널 찾기",
+"{}개 봄",
 "랜덤으로 뽑힌 주제: {}",
 "재생",
 "일시정지",
@@ -2474,7 +2482,8 @@ ko: [
 "선택 안 함",
 "스위치로 소스를 켜거나 끌 수 있어요. 점 세 개를 누르면 정리하거나 직접 추가한 소스를 삭제할 수 있어요.",
 "이 소스는 앱에 포함되어 있어 삭제할 수 없어요. 스위치로 끌 수 있어요.",
-"새로운 것을 찾았어요. ‘자동으로 찾음’ 아래에 있어요."
+"새로운 것을 찾았어요. ‘자동으로 찾음’ 아래에 있어요.",
+"평소보다 오래 걸리고 있어요. 연결이 느릴 수 있어요."
 ],
 pl: [
 "Szukaj",
@@ -2728,7 +2737,7 @@ pl: [
 "Równa głośność",
 "Ciche filmy stają się głośniejsze, a głośne cichsze. Na YouTube to nie działa. Niektóre inne strony też na to nie pozwalają, wtedy dźwięk się nie zmienia.",
 "Dotknij tematu, aby uruchomić playlistę.",
-"Wybierz temat, aby znaleźć nowe kanały",
+"obejrzane: {}",
 "Wylosowano: {}",
 "Odtwórz",
 "Pauza",
@@ -2749,7 +2758,8 @@ pl: [
 "Nie wybrano",
 "Przełącznikiem włączasz lub wyłączasz źródło. Dotknij trzech kropek, aby je uporządkować lub usunąć własne.",
 "To źródło należy do aplikacji i nie można go usunąć. Wyłączysz je przełącznikiem.",
-"Jest coś nowego. Znajdziesz to pod „Znalezione automatycznie”."
+"Jest coś nowego. Znajdziesz to pod „Znalezione automatycznie”.",
+"To trwa dłużej niż zwykle. Być może połączenie jest teraz wolne."
 ],
 pt: [
 "Buscar",
@@ -3003,7 +3013,7 @@ pt: [
 "Volume uniforme",
 "Os vídeos baixos ficam mais altos e os altos mais baixos. Com o YouTube não funciona. Alguns outros sites também não o permitem; nesse caso, o som fica como está.",
 "Toque em um tema para iniciar uma playlist.",
-"Escolha um tema para encontrar novos canais",
+"{} vistos",
 "Sorteado: {}",
 "Reproduzir",
 "Pausar",
@@ -3024,7 +3034,8 @@ pt: [
 "Nenhum escolhido",
 "Use o botão deslizante para ativar ou desativar uma fonte. Toque nos três pontos para organizá-la ou remover as suas.",
 "Esta fonte faz parte do app e não pode ser excluída. Desative-a com o botão deslizante.",
-"Há algo novo. Está em “Encontradas automaticamente”."
+"Há algo novo. Está em “Encontradas automaticamente”.",
+"Está demorando mais que o normal. A conexão pode estar lenta."
 ],
 ru: [
 "Найти",
@@ -3278,7 +3289,7 @@ ru: [
 "Ровная громкость",
 "Тихие видео становятся громче, громкие — тише. С YouTube это не работает. Некоторые другие сайты тоже этого не позволяют, тогда звук остаётся как есть.",
 "Нажми на тему, и начнётся плейлист.",
-"Выбери тему, чтобы найти новые каналы",
+"просмотрено: {}",
 "Случайный выбор: {}",
 "Воспроизвести",
 "Пауза",
@@ -3299,7 +3310,8 @@ ru: [
 "Не выбрано",
 "Переключатель включает и выключает источник. Нажми на три точки, чтобы упорядочить его или удалить свой.",
 "Этот источник входит в приложение, удалить его нельзя. Его можно выключить переключателем.",
-"Есть кое-что новое. Смотри в разделе «Найдено автоматически»."
+"Есть кое-что новое. Смотри в разделе «Найдено автоматически».",
+"Это занимает больше времени, чем обычно. Возможно, соединение сейчас медленное."
 ],
 tr: [
 "Ara",
@@ -3553,7 +3565,7 @@ tr: [
 "Eşit ses düzeyi",
 "Kısık videolar yükselir, yüksek sesli olanlar kısılır. YouTube’da çalışmaz. Bazı diğer siteler de izin vermez, o zaman ses olduğu gibi kalır.",
 "Bir konuya dokun, listesi başlasın.",
-"Yeni kanallar bulmak için bir konu seç",
+"{} izlendi",
 "Rastgele seçilen: {}",
 "Oynat",
 "Duraklat",
@@ -3574,7 +3586,8 @@ tr: [
 "Seçilmedi",
 "Anahtarla bir kaynağı açıp kapatabilirsin. Düzenlemek veya kendi kaynaklarını kaldırmak için üç noktaya dokun.",
 "Bu kaynak uygulamayla birlikte gelir ve silinemez. Anahtarla kapatabilirsin.",
-"Yeni bir şey bulundu. “Otomatik bulundu” altında."
+"Yeni bir şey bulundu. “Otomatik bulundu” altında.",
+"Bu normalden uzun sürüyor. Bağlantı şu anda yavaş olabilir."
 ],
 zh: [
 "搜索",
@@ -3828,7 +3841,7 @@ zh: [
 "统一音量",
 "声音小的视频会变大，声音大的会变小。对 YouTube 无效。有些其他网站也不允许，这时声音保持不变。",
 "点一个主题就会开始播放列表。",
-"选一个主题，寻找新频道",
+"已看 {} 个",
 "随机选中：{}",
 "播放",
 "暂停",
@@ -3849,6 +3862,7 @@ zh: [
 "未选择",
 "用开关打开或关闭来源。点三个点可以整理来源，或移除你自己添加的来源。",
 "这个来源是应用自带的，无法删除。可以用开关关闭。",
-"有新发现，就在“自动发现”下面。"
+"有新发现，就在“自动发现”下面。",
+"这次花的时间比平时长，可能是网络较慢。"
 ],
 };
