@@ -655,8 +655,8 @@ $('url').addEventListener('paste', e => { // ganze Nachricht eingefügt: Playlis
 });
 $('auto2').onclick = async () => { // Quellen automatisch suchen
   const b = $('auto2'), n = $('autonote'); b.disabled = true; n.className = 'note'; n.textContent = tx`Suche etwas Neues …`;
-  try { const r = await scout(true), bad = r === null, add = (r || []).filter(s => s.trust && !has(s));
-    if (add.length) { S.sources.push(...add.map(s => ({ ...s, on: true }))); save(); retune(); }
+  try { const quick = readyNow(), r = quick.length ? quick : await scout(true), bad = r === null, add = (r || []).filter(s => s.trust && !has(s));
+    if (add.length) { S.sources.push(...add.map(s => ({ ...s, on: true }))); tookNow(add); save(); retune(); }
     n.className = bad ? 'note bad' : 'note';
     n.textContent = bad ? (navigator.onLine ? tx`Die Suche ist gerade nicht erreichbar.` : tx`Kein Internet.`) : add.length ? add.map(s => tx`${s.name} ist jetzt eine Quelle.`).join(' ') : r.length ? tx`Etwas Neues gefunden. Es steht unter „Automatisch gefunden“.` : tx`Diesmal nichts Neues gefunden. Tippe nochmal, dann kommen andere Themen dran.`;
     if (!bad && r.length) drawSources();

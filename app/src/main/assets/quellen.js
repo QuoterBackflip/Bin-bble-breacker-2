@@ -1,7 +1,7 @@
 'use strict';
 /* Mitgelieferter Stand von quellen.json, falls die Liste im Internet nicht erreichbar ist. */
 const BUILTIN = {
- "stand": "2026-12-25",
+ "stand": "2026-12-31",
  "vorschlaege": [
   {
    "kind": "youtube",
@@ -338,6 +338,106 @@ const BUILTIN = {
   }
  ],
  "laender": [
+  {
+   "kind": "youtube",
+   "ref": "UCZHpIFMfoJJ_1QxNGLJTzyA",
+   "name": "MrWissen2go",
+   "url": "https://www.youtube.com/channel/UCZHpIFMfoJJ_1QxNGLJTzyA",
+   "lang": [
+    "de"
+   ],
+   "land": [
+    "DE",
+    "AT",
+    "CH"
+   ]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCesjlAoEgN_Sz_cKTvKEmmw",
+   "name": "Doktor Whatson",
+   "url": "https://www.youtube.com/channel/UCesjlAoEgN_Sz_cKTvKEmmw",
+   "lang": [
+    "de"
+   ],
+   "land": [
+    "DE",
+    "AT",
+    "CH"
+   ]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCdFkj0fA6VYJaty-v8_avvg",
+   "name": "SRF Dokus & Reportagen",
+   "url": "https://www.youtube.com/channel/UCdFkj0fA6VYJaty-v8_avvg",
+   "lang": [
+    "de"
+   ],
+   "land": [
+    "CH"
+   ]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UC6107grRI4m0o2-emgoDnAA",
+   "name": "SmarterEveryDay",
+   "url": "https://www.youtube.com/channel/UC6107grRI4m0o2-emgoDnAA",
+   "lang": [
+    "en"
+   ],
+   "land": [
+    "US"
+   ]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCzR-rom72PHN9Zg7RML9EbA",
+   "name": "PBS Eons",
+   "url": "https://www.youtube.com/channel/UCzR-rom72PHN9Zg7RML9EbA",
+   "lang": [
+    "en"
+   ],
+   "land": [
+    "US"
+   ]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCMOqf8ab-42UUQIdVoKwjlQ",
+   "name": "Practical Engineering",
+   "url": "https://www.youtube.com/channel/UCMOqf8ab-42UUQIdVoKwjlQ",
+   "lang": [
+    "en"
+   ],
+   "land": [
+    "US"
+   ]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCAL3JXZSzSm8AlZyD3nQdBA",
+   "name": "Primitive Technology",
+   "url": "https://www.youtube.com/channel/UCAL3JXZSzSm8AlZyD3nQdBA",
+   "lang": [
+    "en"
+   ],
+   "land": [
+    "AU"
+   ]
+  },
+  {
+   "kind": "youtube",
+   "ref": "UCoxcjq-8xIDTYp3uz647V5A",
+   "name": "Numberphile",
+   "url": "https://www.youtube.com/channel/UCoxcjq-8xIDTYp3uz647V5A",
+   "lang": [
+    "en"
+   ],
+   "land": [
+    "GB"
+   ]
+  },
   {
    "kind": "youtube",
    "ref": "UCHpFyLQgg4h9VZuFyby7RbQ",
