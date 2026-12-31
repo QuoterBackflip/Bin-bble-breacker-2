@@ -34,6 +34,8 @@ dependencies {
     implementation("com.google.android.play:app-update:2.1.0")
     // Freiwillige Unterstützung über Google Play
     implementation("com.android.billingclient:billing:9.2.1")
+    // Kommt sonst über die Google-Bibliotheken als veraltete 1.1.0 mit, Google Play warnt davor
+    implementation("androidx.fragment:fragment:1.8.9")
     // Gleiche Kotlin-Version für alle Bibliotheken, sonst sind Klassen doppelt
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
 }

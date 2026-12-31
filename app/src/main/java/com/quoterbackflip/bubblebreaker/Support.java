@@ -82,7 +82,7 @@ class Support {
         play.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ask).build(), (result, found) -> {
             if (!ok(result)) return;
             List<ProductDetails> list = found.getProductDetailsList();
-            activity.runOnUiThread(() -> { items.clear(); for (ProductDetails d : list) items.put(d.getProductId(), d); show(); });
+            activity.runOnUiThread(() -> { items.clear(); for (ProductDetails d : list) items.put(d.getProductId(), d); if (!items.containsKey(PLUS)) tell("BB.plusOffer('')"); show(); }); // Plus nicht (mehr) im Angebot: gemerkten Preis löschen, sonst blieben die Grenzen bestehen
         });
     }
 
