@@ -149,7 +149,8 @@ const EN = {// Oberfläche
 "Mit dem Schalter machst du eine Quelle an oder aus. Über die drei Punkte kannst du sie ordnen und eigene entfernen.":"Use the switch to turn a source on or off. Tap the three dots to organize it or remove your own.",
 "Diese Quelle gehört zur App und lässt sich nicht löschen. Mit dem Schalter machst du sie aus.":"This source comes with the app and can’t be deleted. Use the switch to turn it off.",
 "Etwas Neues gefunden. Es steht unter „Automatisch gefunden“.":"Found something new. It’s listed under “Found automatically”.",
-"Das dauert ungewöhnlich lange. Vielleicht ist die Verbindung gerade langsam.":"This is taking unusually long. Your connection may be slow right now."
+"Das dauert ungewöhnlich lange. Vielleicht ist die Verbindung gerade langsam.":"This is taking unusually long. Your connection may be slow right now.",
+"Videos zu „{}“ abspielen":"Play videos about “{}”"
 };
 // Fehlt in einer Sprache etwas, steht es auf Englisch da.
 const DICT = LANG === 'de' ? null : { ...EN, ...(MORE[LANG] ? Object.fromEntries(MORE_KEYS.map((k, i) => [k, MORE[LANG][i]])) : {}) };

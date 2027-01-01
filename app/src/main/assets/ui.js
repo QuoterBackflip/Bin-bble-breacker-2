@@ -202,12 +202,16 @@ function mount(v, at = 0, ready = null) {
       if (Date.now() - bytes > 10000 && !swap(false)) skip();
     }, 250);
   };
-  // Der Start hat eine feste Grenze. Nach drei Fehlstarts in Folge liegt es eher am eigenen Netz, dann bleibt das Video stehen.
+  // Der Start hat eine feste Grenze. Nach zwei Fehlstarts in Folge liegt es eher am eigenen Netz:
+  // Solange noch Daten kommen, darf das Video bis zu einer Minute laden, danach gibt es eine Meldung mit Knopf.
   let wait = 0; const w = setInterval(() => {
     if (!here()) { clearInterval(w); return; }
     if (!ran) {
       if (document.hidden || m.paused && wait > 2000 || !navigator.onLine) return; wait += 500; v.wait = (v.wait || 0) + 500;
-      if (v.wait >= LAST && (Date.now() - bytes > 3000 || v.wait >= MOST)) { clearInterval(w); if (stuck++ < 3) skip(); }
+      if (v.wait >= LAST && (Date.now() - bytes > 3000 || v.wait >= MOST)) {
+        if (stuck < 2) { clearInterval(w); stuck++; skip(); }
+        else if (Date.now() - bytes > 10000 || v.wait >= 60000) { clearInterval(w); off(); cool0(); free(m); stalled(list, list.pos, late()); }
+      }
       else if (wait >= FIRST && arr(v.play.light).length) { clearInterval(w); swap(true); }
       return;
     }
@@ -325,14 +329,14 @@ function search(q, words) {
   return begin({ ...fresh(), q, words });
 }
 $('find').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) { $('q').blur(); search(q); } else $('q').focus(); };
-function begin(l) { clearKept(); list = l; watching(); return step(l.pos + 1); }
+function begin(l) { stuck = 0; clearKept(); list = l; watching(); return step(l.pos + 1); }
 function surprise() {
   watching();
   if (S.set.mode === 'full') goFull();
   cool.clear(); return begin(fresh());
 }
 function stalled(l, pos, text) {
-  const again = () => { cool.clear(); if (l.items.length || l.fixed) return step(pos); return l.q ? search(l.q, l.words) : surprise(); };
+  const again = () => { cool.clear(); stuck = 0; if (l.items.length || l.fixed) return step(pos); return l.q ? search(l.q, l.words) : surprise(); };
   $('screen').replaceChildren(h('div', { className: 'msg' }, text, h('button', { className: 'btn', onclick: again }, tx`Nochmal versuchen`), l.q ? h('button', { className: 'btn main', onclick: surprise }, tx`Überrasch mich`) : null));
 }
 async function step(pos) {
@@ -682,15 +686,17 @@ function drawBubble() {
   const w = week(), n = [...w.values()].reduce((a, b) => a + b, 0), hit = TOPICS.filter(t => w.get(t[0])).length;
   const top = [...w].filter(x => x[0] !== 'Sonstiges').sort((a, b) => b[1] - a[1])[0];
   $('bubsum').textContent = !n ? tx`Noch leer. Schau ein paar Videos, dann füllt sich das hier.` : (n === 1 ? tx`Ein Video, ${hit} von ${TOPICS.length} Themen.` : tx`${n} Videos, ${hit} von ${TOPICS.length} Themen.`) + (n >= 6 && top && top[1] / n >= .4 ? ' ' + tx`Ziemlich viel ${tr(top[0])}.` + (S.set.steer === 'yes' ? ' ' + tx`„Überrasch mich“ steuert jetzt gegen.` : '') : '');
-  $('bubs').replaceChildren(...TOPICS.map(t => { const c = w.get(t[0]) || 0; return h('button', { className: c ? 'full' : '', style: fit(tr(t[0])), 'aria-label': tx`${tr(t[0])}, ${c} gesehen, Playlist starten`, onclick: e => { burst(e.currentTarget, tone(t[0])); wish = t; show('zufall'); topicList(t); } }, h('span', {}, tr(t[0])), ...(c ? [h('small', {}, tx`${c} gesehen`)] : [])); }));
+  $('bubs').replaceChildren(...TOPICS.map(t => { const c = w.get(t[0]) || 0; return h('button', { className: c ? 'full' : '', style: fit(tr(t[0])), 'aria-label': tx`${tr(t[0])}, ${c} gesehen, Playlist starten`, onclick: e => { burst(e.currentTarget, tone(t[0])); playTopic(t); } }, h('span', {}, tr(t[0])), ...(c ? [h('small', {}, tx`${c} gesehen`)] : [])); }));
   cascade($('bubs'));
 }
+const playTopic = t => { wish = t; show('zufall'); topicList(t); };
 let topicT = 0, wish = null; // wish: oben angetipptes Thema, dazu passen beim nächsten Besuch die Kanäle
 const fit = name => { const n = Math.max(...name.split(/[\s-]/).map(x => x.length)); return n > 14 ? 'font-size:9.5px;letter-spacing:-.02em' : n > 13 ? 'font-size:10.5px' : n > 10 ? 'font-size:12.5px' : ''; }; // lange Wörter kleiner statt mitten im Wort umbrechen
 /* Die Themen stehen nur einmal da, oben als Knöpfe. Hier kommen Kanäle zum zuletzt angetippten oder zu einem gezogenen Thema. */
 async function findChannels(topic, drawn) {
   const t = ++topicT, still = () => t === topicT, say = (text, again) => $('found').replaceChildren(h('p', { className: 'note' }, text), ...(again ? [h('button', { className: 'btn', onclick: () => findChannels(topic, drawn) }, tx`Nochmal versuchen`)] : []));
   $('picked').textContent = drawn ? tx`Zufällig gezogen: ${tr(topic[0])}` : tr(topic[0]);
+  $('playtopic').textContent = tx`Videos zu „${tr(topic[0])}“ abspielen`; $('playtopic').hidden = false; $('playtopic').onclick = () => playTopic(topic);
   $('found').setAttribute('aria-busy', 'true'); $('found').replaceChildren(h('div', { className: 'seek', role: 'status' }, dots(), tx`Suche Kanäle …`));
   try { const l = await discover(topicWords(topic)); if (!still()) return; if (l.length) { $('found').replaceChildren(...l.map(card)); cascade($('found')); } else say(tx`Hier ist gerade nichts dabei. Probier ein anderes Thema.`); }
   catch (e) { if (still()) say(why(e), true); }
